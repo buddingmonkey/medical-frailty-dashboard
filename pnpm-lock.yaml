@@ -266,8 +266,8 @@ importers:
         specifier: 0.1.0-beta.1
         version: 0.1.0-beta.1
       '@ui-sdk/vue':
-        specifier: 0.1.0-beta.1
-        version: 0.1.0-beta.1(@ui-sdk/core@0.1.0-beta.1)(vue@3.5.45(typescript@6.0.3))
+        specifier: 0.1.0-beta.18
+        version: 0.1.0-beta.18(@ui-sdk/core@0.1.0-beta.1)(vue@3.5.45(typescript@6.0.3))
       pdfjs-dist:
         specifier: 6.5.438
         version: 6.5.438
@@ -1387,12 +1387,12 @@ packages:
   '@ui-sdk/core@0.1.0-beta.1':
     resolution: {integrity: sha512-sWsZW8RN6Gviir7REQYuDIafm9hierHQE31OJ+2g+1Pp3lDVKp/dk0+0dxFvqOQRmBveRvlE9FiARgNlQ9dMFw==}
 
-  '@ui-sdk/vue@0.1.0-beta.1':
-    resolution: {integrity: sha512-Wpdmhe9Xa9wpCdPBW9Zb40fzWjoOBd2Y+u1PpYOTB8Edm/ain+OqtwLTvcdqas+8yN+8kzLtjGE9EGXe1htpHQ==}
+  '@ui-sdk/vue@0.1.0-beta.18':
+    resolution: {integrity: sha512-3SBe3tbrr59fCmogQorw1D4zYWt1ecQeRn+FxxkONR3jfV64j6qhSaKbgi9JphAdP0sF3LMae4TuzK9sB+bkBA==}
     peerDependencies:
       '@nuxt/kit': ^4.0.0 || ^5.0.0-0
       '@nuxt/schema': ^4.0.0 || ^5.0.0-0
-      '@ui-sdk/core': ^0.1.0-beta.1
+      '@ui-sdk/core': ^0.1.0-beta.18
       nuxt: ^4.0.0 || ^5.0.0-0
       vue: '>=3.5'
     peerDependenciesMeta:
@@ -4091,7 +4091,7 @@ snapshots:
 
   '@ui-sdk/core@0.1.0-beta.1': {}
 
-  '@ui-sdk/vue@0.1.0-beta.1(@ui-sdk/core@0.1.0-beta.1)(vue@3.5.45(typescript@6.0.3))':
+  '@ui-sdk/vue@0.1.0-beta.18(@ui-sdk/core@0.1.0-beta.1)(vue@3.5.45(typescript@6.0.3))':
     dependencies:
       '@ui-sdk/core': 0.1.0-beta.1
       vue: 3.5.45(typescript@6.0.3)
