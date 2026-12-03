@@ -108,7 +108,8 @@ ones, type the state code), or **info**.
   M2 step 8).
 
 The admin downloads the diff as CSV if they want to check it offline. The report is stored in
-`dataset_versions.check_report_json`, and publishing requires the report's token, so the admin
+`dataset_versions.check_report_json` (its diff keeps the first 1,000 changes, so a large list
+stays under D1's 2 MB row limit; totals and checks stay whole), and publishing requires the report's token, so the admin
 cannot publish rows that changed after the checks ran.
 
 ## Sending to a draft (`SendToDraft.vue`, `/admin/drafts/:id`)

@@ -255,6 +255,45 @@ Seed files were reviewed on 2026-11-01 with `pdftotext -layout`.
 - The workbook holds an external link to a staff member's local spreadsheet (left over from
   editing). It carries no data and the parser ignores it.
 
+## New Hampshire (NH)
+
+| Document | Pages | Notes |
+| --- | --- | --- |
+| [Full Medical Frailty Clinical Condition List](https://www.dhhs.nh.gov/sites/g/files/ehbemt476/files/media/media_document/community-engagement-full-clinical-condition-list.xlsx) (DHHS, "Medicaid Work/Community Engagement Requirements: Medical Frailty" page) | xlsx, 9 sheets | "Proposed Consolidated Medical Frailty Condition List". Last modified 2026-11-05. Public comment 2026-11-05 to 2026-12-07; hearings 2026-11-05 and 2026-11-10. Sent by the project lead on 2026-12-03 |
+| [Consolidated Medical Frailty Condition List](https://www.dhhs.nh.gov/sites/g/files/ehbemt476/files/media/media_document/consolidated-medical-frailty-conditions.pdf) | PDF | Plain-language roll-up of the conditions; no codes. Same text as the workbook's first sheet |
+| [Public Hearing Presentation (11/05/2026)](https://www.dhhs.nh.gov/sites/g/files/ehbemt476/files/media/media_document/medical-frailty-presentation-11052026.pdf) | PDF | Not yet read |
+
+- **A proposal.** The project lead decided (2026-12-03) to publish it like Connecticut's
+  draft: the source title says it is proposed, with comment until 2026-12-07, and a watch item
+  looks for a final list.
+- **Data-first screening.** NH screens members from claims, pharmacy, short-term disability
+  and equipment data. The workbook is the claims logic: a code on a claim inside the lookback
+  period (1 year; 5 years for substance use disorder) marks the member.
+- **The site blocks scripted downloads** (HTTP 403 to `curl`); it was read in the project
+  lead's browser.
+- **Sheets** (header in row 1 unless noted; "Classification" column empty everywhere):
+
+  | Sheet | Rows | Codes | Load? |
+  | --- | --- | --- | --- |
+  | Summary.Consolidated List | 159 | None (prose by federal category) | No |
+  | Claims Exemption Categories | 9 | None: which code types count per category, and the lookback (title in row 1, header row 2) | No |
+  | DX Codes | 10,993 | ICD-10-CM, dotted. Column D "Inpatient Hospital or Emergency Department Claim Required": Y on 29 codes | Yes |
+  | DRG Codes | 824 | MS-DRG, 3 digits as text (`001`) | Yes (DRG added for NH) |
+  | Drug Codes | 1,190 | NDC, 11 digits | Yes |
+  | Proc Codes | 3,489 | 3,200 CPT, 37 CPT Category II/III, 252 HCPCS; short and long descriptions | Yes |
+  | Proc Modifiers | 3 | `HW` state mental health agency funded, `HF` substance abuse program, `TM` individualized education program | No: a modifier is not a code by itself (project lead, 2026-12-03) |
+  | Rev Code List | 47 | Revenue codes, 4 digits | Yes |
+  | Thera Class | 52 | Specific therapeutic class codes (`C0D`, `H3W`), the same family as Louisiana's drug classes | Yes, as Drug class |
+
+- **Categories** (column C, D or E by sheet): Serious or complex medical condition, Disabling
+  mental disorder, Substance use disorder, Disability impairing an ADL, Blind or disabled SSA
+  1614, and **Pregnancy or post-partum** (113 diagnosis and 30 DRG rows). NH's summary says
+  pregnancy and postpartum are a separate exclusion, not medical frailty. The project lead
+  decided (2026-12-03) to load them anyway, mapped to the state-specific federal category.
+- **Qualification:** the 29 diagnosis codes marked Y need an inpatient or emergency claim
+  (`needs_support`, published); all other rows are enough by themselves.
+- **CPT descriptions** are NH's own published text, so they can be shown with the citation.
+
 ## Codes the seed lists contain that ICD-10-CM FY2027 does not
 
 Found by the CCSR coverage check (M5 step 2, 2026-11-02; `pnpm --filter @mfcd/reference-data
