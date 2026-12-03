@@ -84,6 +84,8 @@ const HCPCS = /^[A-V]\d{4}$/
 const REVENUE = /^\d{3,4}$/
 /** State-published drug class codes (LA): short alphanumerics. */
 const DRUG_CLASS = /^[0-9A-Z]{2,6}$/
+/** CMS MS-DRG: exactly 3 digits, stored with leading zeros. Only set from the source. */
+const DRG = /^\d{3}$/
 /** NDC in the 11-digit HIPAA form (5-4-2 without hyphens), the only form stored. */
 const NDC = /^\d{11}$/
 /** NDC as labeler-product-package with hyphens: 4-4-2, 5-3-2, 5-4-1 or 5-4-2. */
@@ -98,8 +100,12 @@ const SHAPES: Record<CodeSystem, RegExp | null> = {
   ndc: NDC,
   revenue: REVENUE,
   drug_class: DRUG_CLASS,
+  drg: DRG,
   other: OTHER,
 }
+
+/** Revenue codes and MS-DRGs lose leading zeros in numeric cells: `912` → `0912`, `1` → `001`. */
+const PAD_TO: Partial<Record<CodeSystem, number>> = { revenue: 4, drg: 3 }
 
 /** Uppercase, trimmed, without dots or inner spaces: `f20.0 ` → `F200`. */
 export function normalizeCode(raw: string): string {
@@ -198,7 +204,8 @@ function parseSingle(raw: string, options: ParseOptions): Single | CodeProblemKi
   if (options.system) {
     const shape = SHAPES[options.system]
     if (!shape) return 'unrecognized'
-    const value = options.system === 'revenue' ? norm.padStart(4, '0') : norm
+    const pad = PAD_TO[options.system]
+    const value = pad ? norm.padStart(pad, '0') : norm
     if (!shape.test(value)) return inferCodeSystem(text).system ? 'system_mismatch' : 'unrecognized'
     return { system: options.system, norm: value, wildcard: false, ambiguous: false }
   }
@@ -407,6 +414,7 @@ const URL_SLUGS: Partial<Record<CodeSystem, string>> = {
   ndc: 'ndc',
   revenue: 'revenue',
   drug_class: 'drug-class',
+  drg: 'drg',
 }
 
 /** The code page path, e.g. `/codes/icd-10-cm/F20.0`. Null for systems without pages. */

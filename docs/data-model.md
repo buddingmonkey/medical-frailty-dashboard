@@ -6,7 +6,7 @@ The design wiki says "type of code" for two different things. In code and docs w
 
 | Term | Meaning | Examples |
 | --- | --- | --- |
-| **Code system** | The coding standard a code belongs to | ICD-10-CM (diagnoses), ICD-10-PCS, CPT, HCPCS Level II, NDC, revenue code, drug class (LA pharmacy `H2G`), other |
+| **Code system** | The coding standard a code belongs to | ICD-10-CM (diagnoses), ICD-10-PCS, CPT, HCPCS Level II, NDC, revenue code, drug class (LA pharmacy `H2G`), MS-DRG (NH), other |
 | **State category** | The label a state puts on a code, exactly as published | LA "SMI", "Temporary disabling"; MT "SCMC", "SID-SDD-SPD"; NE ICD chapter headings |
 | **Federal category** | Our fixed list based on the H.R.1 medically frail definition. Each state category maps to one | See below |
 | **Entry** | One row from a state's list: a code (or wildcard/range) + its state category + published text |
@@ -507,6 +507,7 @@ Pure functions, unit-tested against every pattern found in the seed files:
 | `H2G`, `ZAF` (LA pharmacy) | drug class `H2G` | Same shape as an ICD-10-CM category (`C7A`), so the code system must come from the source's sub-category; never inferred |
 | `C96.Z`, `F03.A2`, `M35.0B` (GA) | `C96Z`, `F03A2`, `M350B` | Letters can appear in any position after the first digit |
 | `00054017613`, `0054-0176-13` (CT NDC) | `00054017613` | NDCs are stored in the 11-digit HIPAA form, exact, `includes_children=0`; see below |
+| `001`, `1` (NH MS-DRG) | drg `001` | Exactly 3 digits, padded with leading zeros. Same shape as a revenue code, so only the source or a bulk action sets it; a bare `001` without a system stays revenue |
 
 `parseCodeCell(raw, { system?, undottedIcd? })` in `packages/shared/src/codes.ts` implements this
 table (tests: `codes.test.ts`, one row per pattern). Results are **codes** (ready to store),
@@ -528,6 +529,13 @@ is never guessed; two NDCs joined by a dash are `ndc_range`. Without a code-syst
 `not_in_reference`; their names are the state's published text (FDA public data, so the CPT
 licensing rule does not apply). Display and code page URLs use the 5-4-2 form with hyphens (`00054-0176-13`,
 `/codes/ndc/00054-0176-13`); the plain 11-digit URL answers with a 301 to it.
+
+**MS-DRG** (NH, `drg`): CMS Medicare Severity DRGs, stored and shown as 3 digits (`001`, page
+`/codes/drg/001`; `/codes/drg/1` answers with a 301). Never inferred from shape. Not in
+`ref_codes`, so never `not_in_reference`; names are the state's published text. Migration 0019
+added `drg` to the code_system CHECKs (and to code-system overrides) by rebuilding entries,
+condition_members and system_mappings; read its header before rebuilding a table that others
+reference with ON DELETE CASCADE.
 
 **Coverage** (`entryCovers`): an exact entry covers itself, plus its children when
 `includes_children = 1`; a prefix covers every code that starts with it; a wildcard range
