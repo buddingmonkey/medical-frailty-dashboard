@@ -23,7 +23,7 @@ import {
   validateDraftEntry,
   verifyConfirmations,
 } from '@mfcd/shared'
-import { and, asc, count, desc, eq, inArray, min, notInArray, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, min, notInArray, sql } from 'drizzle-orm'
 import { Hono } from 'hono'
 
 import { type AuditRecord, auditInsert } from '../../db/audit'
@@ -32,7 +32,7 @@ import { suggestAfterPublish } from '../../db/federal-suggestions'
 import { recomputePlacements } from '../../db/placement'
 import { recomputeSimilarity } from '../../db/similarity'
 import { createDb, type Db } from '../../db/client'
-import { chunk, D1_MAX_PARAMS, rowsPerInsert } from '../../db/d1-limits'
+import { chunk, rowsPerInsert } from '../../db/d1-limits'
 import {
   appMeta,
   auditLog,
@@ -53,8 +53,31 @@ import { actorOf, notFound } from './request'
 // adminWriteGuard. Every write is limited to one draft (`version_id`) whose status is 'draft':
 // published and superseded versions are never changed here.
 
-/** Codes per ref_codes lookup: D1 binds at most 100 parameters, and the code system is one. */
-const LOOKUP_CHUNK = D1_MAX_PARAMS - 1
+/** Codes per ref_codes lookup: one bound JSON parameter each (`json_each`). */
+const LOOKUP_CHUNK = 1000
+
+/**
+ * Diff changes kept in `check_report_json`. D1 holds at most 2,000,000 bytes in a row, and a
+ * first upload of a 17,000-entry list lists every entry as added (2.7 MB). The stored copy is a
+ * record of what was checked: its totals and checks stay whole; the full diff can be worked out
+ * again from the versions, which stay in D1. Changes are also kept only while their JSON stays
+ * under STORED_DIFF_CHARS, since a description change can hold two 2,000-character texts.
+ */
+export const STORED_DIFF_CHANGES = 1000
+const STORED_DIFF_CHARS = 1_000_000
+
+/** The checks response as stored: the diff's change list cut to its first changes. */
+function storedReportJson(result: DraftChecksResponse): string {
+  const { diff } = result.report
+  const changes: typeof diff.changes = []
+  let chars = 0
+  for (const change of diff.changes.slice(0, STORED_DIFF_CHANGES)) {
+    chars += JSON.stringify(change).length
+    if (chars > STORED_DIFF_CHARS) break
+    changes.push(change)
+  }
+  return JSON.stringify({ ...result, report: { ...result.report, diff: { ...diff, changes } } })
+}
 
 const idParam = idParamSchema
 
@@ -218,7 +241,12 @@ async function knownIcd10cm(db: Db, codes: readonly string[]): Promise<Set<strin
     db
       .select({ codeNorm: refCodes.codeNorm })
       .from(refCodes)
-      .where(and(eq(refCodes.codeSystem, 'icd10cm'), inArray(refCodes.codeNorm, chunk)))
+      .where(
+        and(
+          eq(refCodes.codeSystem, 'icd10cm'),
+          sql`${refCodes.codeNorm} IN (SELECT value FROM json_each(${JSON.stringify(chunk)}))`,
+        ),
+      )
   const [first, ...rest] = chunk(unique, LOOKUP_CHUNK).map(select)
   if (!first) return new Set()
   const results = await db.batch([first, ...rest])
@@ -501,7 +529,7 @@ export const draftsRoute = new Hono<AppEnv>()
     if (version.status === 'draft') {
       await db
         .update(datasetVersions)
-        .set({ checkReportJson: JSON.stringify(result), updatedAt: new Date().toISOString() })
+        .set({ checkReportJson: storedReportJson(result), updatedAt: new Date().toISOString() })
         .where(and(eq(datasetVersions.id, version.id), eq(datasetVersions.status, 'draft')))
     }
     return c.json(result)
@@ -630,7 +658,7 @@ export const draftsRoute = new Hono<AppEnv>()
           publishedBy: actor,
           publishedAt: now,
           contentUpdatedAt: now,
-          checkReportJson: JSON.stringify(checks),
+          checkReportJson: storedReportJson(checks),
           rowCount: sql`(SELECT count(*) FROM entries WHERE version_id = ${version.id})`,
         })
         .where(

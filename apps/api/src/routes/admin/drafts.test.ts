@@ -1,5 +1,6 @@
 import {
   auditListResponseSchema,
+  DRAFT_CHUNK,
   type DraftEntry,
   draftChecksResponseSchema,
   draftDetailSchema,
@@ -21,6 +22,7 @@ import {
 } from '../../db/schema'
 import { ADMIN, accessToken, call } from '../../test/access-fixtures'
 import { resetDb } from '../../test/reset-db'
+import { STORED_DIFF_CHANGES } from './drafts'
 
 const db = createDb(env.DB)
 
@@ -306,6 +308,48 @@ describe('/api/admin/drafts', () => {
     expect((await send('POST', `${path}/rows`, rows)).status).toBe(400)
     await send('PUT', `${path}/sources/${String(mtSource)}`, source(1))
     expect((await send('POST', `${path}/rows`, rows)).status).toBe(400)
+  })
+
+  it('stores a long diff cut to its first changes, so the report fits in a D1 row', async () => {
+    const draft = await createDraft()
+    const path = `/api/admin/drafts/${String(draft.id)}`
+    const codes = Array.from(
+      { length: STORED_DIFF_CHANGES + 200 },
+      (_, i) => `A${String(i % 100).padStart(2, '0')}.${String(Math.floor(i / 100))}`,
+    )
+    await send('PUT', `${path}/sources/${String(mtSource)}`, source(codes.length))
+    for (let i = 0; i < codes.length; i += DRAFT_CHUNK) {
+      const res = await send('POST', `${path}/rows`, {
+        sourceDocumentId: mtSource,
+        part: 'Table 1',
+        entries: codes.slice(i, i + DRAFT_CHUNK).map((code) => entry(code)),
+      })
+      expect(res.status).toBe(200)
+    }
+    // A code past the first ref_codes lookup chunk (1,000 codes), so every chunk is read.
+    await db.insert(refCodes).values({
+      codeSystem: 'icd10cm',
+      codeNorm: 'A0011',
+      description: 'x',
+      validFrom: '2026-10-01',
+      billable: 1,
+    })
+    const result = await checks(draft.id)
+    expect(result.report.diff.changes).toHaveLength(codes.length)
+    expect(result.report.checks.find((c) => c.id === 'unknown_icd10cm')?.count).toBe(
+      codes.length - 1,
+    )
+
+    const [version] = await db
+      .select()
+      .from(datasetVersions)
+      .where(eq(datasetVersions.id, draft.id))
+    const stored = draftChecksResponseSchema.parse(JSON.parse(version?.checkReportJson ?? '{}'))
+    expect(stored.token).toBe(result.token)
+    expect(stored.report.diff.totals.added).toBe(codes.length)
+    expect(stored.report.diff.changes).toEqual(
+      result.report.diff.changes.slice(0, STORED_DIFF_CHANGES),
+    )
   })
 
   it('refuses another state’s source document', async () => {
