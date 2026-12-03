@@ -43,6 +43,12 @@ site takes, and change the software where it needs to.
    ui-sdk beta.18 grew two on-demand chunks by about 1 KiB while the first load shrank 3 KiB;
    their budgets were raised.
 
+8. **Loaded and checked.** `v0.13.0` and `v0.13.1` were approved and deployed. Connecticut's
+   numbers on production matched those recorded on 2026-11-23 exactly, so migration 0019 kept
+   the data. The project lead loaded NH; the lead checked it through the browser. Every row is
+   there (the "missing" 440 are repeats in NH's own file), federal mappings are set, but the
+   DX sheet's Y/N qualification was swapped when mapping (`docs/sources.md`, New Hampshire).
+
 ## Decisions
 
 | Decision | Why | Who decided |
@@ -78,8 +84,7 @@ site takes, and change the software where it needs to.
 
 - Release with migration 0019: `v0.13.0` tagged; ran on preview first (counts checked). The
   dependency release follows as `v0.13.1`.
-- Load NH: one sheet at a time into one draft (DX, DRG → bulk "MS-DRG", Drug, Proc, Rev, Thera
-  Class → bulk "Drug class"); qualification from the DX sheet's Y/N column; then map the six
-  categories (pregnancy → state-specific) and add the watch item.
+- ~~Load NH~~: loaded 2026-12-03 (version 2). Open: fix the swapped DX qualification with a new
+  draft; approve the comparison mappings; clear the source date or set the state's.
 - Not yet read: NH's hearing presentation PDF.
 - Full backup reads 500 rows per query; it reaches D1's 1,000-query limit at about 480,000 rows.
