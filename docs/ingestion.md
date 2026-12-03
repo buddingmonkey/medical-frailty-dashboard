@@ -53,7 +53,7 @@ Each row ends up in one of four states:
 | Dropped | The admin dropped it | Restore if needed |
 
 - **Code system** comes from, in order: the admin's edit, the source's code-system column
-  (`codeSystemFromText`: "ICD-10", "CPT", "Revenue Code", ...; unknown text is noted and the
+  (`codeSystemFromText`: "ICD-10", "CPT", "Revenue Code", "DRG", ...; unknown text is noted and the
   code's shape decides), the code's shape.
 - **Written without dots** (NE): a checkbox, first guessed from the file (`guessUndottedIcd`:
   more 6–7 character undotted ICD-10-CM codes than dotted codes).
@@ -63,7 +63,8 @@ Each row ends up in one of four states:
   → 102). Codes that are not in their system's list get a note and a "Not in the CMS lists"
   filter: LA's drug classes (`H2G`), outdated codes (NE `T40.4X1A`).
 - **Bulk actions** apply to every row the filters show (status, category / subcategory,
-  search in code, description or page): set the code system (LA Pharmacy → Drug class),
+  search in code, description or page): set the code system (LA Pharmacy → Drug class,
+  NH's "DRG Codes" sheet → MS-DRG),
   answer the category question, accept flags.
 - **Edits** are kept per row key (the locator, `#2` for a repeat) and start over for each
   new table. A row's edit holds only the fields that differ from the file.

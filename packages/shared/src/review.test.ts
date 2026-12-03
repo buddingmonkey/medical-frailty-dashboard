@@ -43,6 +43,11 @@ describe('codeSystemFromText', () => {
     ['Revenue Code', 'revenue'],
     ['NDC', 'ndc'],
     ['Drug class', 'drug_class'],
+    ['DRG', 'drg'],
+    ['DRG Code', 'drg'], // NH: the code column's header names the system
+    ['MS-DRG', 'drg'],
+    ['Diagnosis Related Groups', 'drg'],
+    ['diagnosis-related group', 'drg'],
   ])('reads “%s” as %s', (text, system) => {
     expect(codeSystemFromText(text)).toEqual({ system, known: true })
   })
@@ -254,6 +259,16 @@ describe('buildReview', () => {
     it('notes an ICD-10-CM or HCPCS code CMS does not list (LA drug class H2G)', () => {
       const rows = withRef([row('H2G'), row('F20.0'), row('A15.x')]).rows
       expect(rows.map((r) => r.notes.includes('not_in_reference'))).toEqual([true, false, false])
+    })
+
+    it('never notes or looks up an MS-DRG: the CMS lists here hold only ICD-10-CM and HCPCS', () => {
+      const drg = row('001', { codeSystemHint: 'DRG' })
+      // Even with a lookup result that would flag it if DRG were a CMS list here.
+      const reference = new Map([['001', ['hcpcs' as const]]])
+      const result = buildReview([drg], {}, { undottedIcd: false, reference })
+      expect(result.rows[0]).toMatchObject({ status: 'ready', notes: [] })
+      expect(result.rows[0]?.codes[0]).toMatchObject({ codeSystem: 'drg', codeNorm: '001' })
+      expect(referenceLookupCodes(result)).toEqual([])
     })
 
     it('does not note codes it has not looked up yet', () => {

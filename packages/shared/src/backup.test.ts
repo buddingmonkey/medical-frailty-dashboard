@@ -181,8 +181,12 @@ describe('parseBackup', () => {
       mappedBy: 'admin@example.org',
       mappedAt: '2026-11-21T00:00:00.000Z',
     }
-    backup.tables.system_mappings = [override]
-    expect(parseBackup(JSON.stringify(backup)).mappings?.['LA']?.systemMappings).toEqual([override])
+    const drg = { ...override, codeSystem: 'drg' as const }
+    backup.tables.system_mappings = [override, drg]
+    expect(parseBackup(JSON.stringify(backup)).mappings?.['LA']?.systemMappings).toEqual([
+      override,
+      drg,
+    ])
     // Written before migration 0018: no system_mappings table at all.
     const older = { ...backup.tables, system_mappings: undefined }
     const bundle = parseBackup(JSON.stringify({ ...backup, tables: older }))
@@ -241,6 +245,16 @@ describe('restorePlan', () => {
     const [part] = restorePlan(version).parts
     expect(part?.entries[0]?.stateFederalCategories).toEqual(['sud', 'serious_complex_medical'])
     expect(part?.entries[1]?.stateFederalCategories).toBeUndefined()
+  })
+
+  it('restores an MS-DRG entry (NH), stored with its leading zeros', () => {
+    const file = formatOne()
+    file.entries[0] = entryRow(1, 3, { codeSystem: 'drg', rawCode: '001', codeNorm: '001' })
+    const [version] = parseBackup(JSON.stringify(file)).versions
+    if (!version) throw new Error('no version')
+    const plan = restorePlan(version)
+    expect(plan.problems).toEqual([])
+    expect(plan.parts[0]?.entries[0]).toMatchObject({ rawCode: '001' })
   })
 
   it('names a part for entries stored without one', () => {
