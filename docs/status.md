@@ -1,7 +1,7 @@
 # Status
 
-_Last updated: 2026-11-25. M0–M7 done. M8 steps 1–4, 6 and 7 (except the restore drill) done; steps 5 (usability gate)
-and 8 (go live) wait for the project lead. Production runs `v0.12.1` (State field on watch items, dependency updates, 2026-11-25)._
+_Last updated: 2026-12-03. M0–M7 done. M8 steps 1–4, 6 and 7 (except the restore drill) done; steps 5 (usability gate)
+and 8 (go live) wait for the project lead. Production runs `v0.13.1` (MS-DRG code system, migration 0019, dependency and security updates, 2026-12-03). New Hampshire loaded 2026-12-03._
 
 The devlog (`docs/devlog/`) records how each step was built. This file keeps what is true now,
 what is still open, and the decisions behind it.
@@ -79,7 +79,9 @@ summary; the copy-state-data workflow does the same for its copy. Look there for
 | `v0.11.0` | 2026-11-17 | UI text cut across admin and public pages; legal review updated; picomatch audit ignore |
 | `v0.11.1` | 2026-11-17 | UI text in complete, professional sentences |
 | `v0.12.0` | 2026-11-21 | Migration 0018 (`system_mappings`): NDC parsing and search, header below a title block, federal override by code system |
-| `v0.12.1` | 2026-11-25 | State field on the watch item form; Dependabot updates (wrangler 4.165, jsdom 31); ui-sdk age exemption removed (live) |
+| `v0.12.1` | 2026-11-25 | State field on the watch item form; Dependabot updates (wrangler 4.165, jsdom 31); ui-sdk age exemption removed |
+| `v0.13.0` | 2026-12-03 | Migration 0019: MS-DRG code system; stored check report capped for large lists |
+| `v0.13.1` | 2026-12-03 | Dependabot updates (wrangler 4.168, ui-sdk beta.18); overrides for minimatch, glob, cross-spawn, ws (live) |
 
 ## For the project lead
 

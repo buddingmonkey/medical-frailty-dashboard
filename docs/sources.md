@@ -287,12 +287,28 @@ Seed files were reviewed on 2026-11-01 with `pdftotext -layout`.
 
 - **Categories** (column C, D or E by sheet): Serious or complex medical condition, Disabling
   mental disorder, Substance use disorder, Disability impairing an ADL, Blind or disabled SSA
-  1614, and **Pregnancy or post-partum** (113 diagnosis and 30 DRG rows). NH's summary says
+  1614, and **Pregnancy or post-partum** (113 diagnosis, 30 DRG and 17 CPT rows). NH's summary says
   pregnancy and postpartum are a separate exclusion, not medical frailty. The project lead
   decided (2026-12-03) to load them anyway, mapped to the state-specific federal category.
 - **Qualification:** the 29 diagnosis codes marked Y need an inpatient or emergency claim
   (`needs_support`, published); all other rows are enough by themselves.
 - **CPT descriptions** are NH's own published text, so they can be shown with the citation.
+- **Repeated rows:** the Drug Codes sheet lists 433 NDCs twice (same code, same category; 1,190
+  rows, 757 codes), and Proc Codes repeats 7 HCPCS codes at the end (rows 3484–3490 repeat
+  rows 11–80). Each code is stored once.
+- **Loaded on production** by the project lead on 2026-12-03 (version 2), after `v0.13.1`.
+  Checked through the browser the same day:
+  - 16,155 entries: 10,993 ICD-10-CM, 3,237 CPT, 245 HCPCS, 757 NDC, 824 MS-DRG, 47 revenue,
+    52 drug class. Every sheet row is present except the repeats above.
+  - Federal mappings set by hand for all six categories (pregnancy → state-specific, 160
+    entries); no suggestions pending. Comparison mappings not yet approved.
+  - **Qualification reversed on DX Codes:** the 29 "Y" codes are stored as enough by itself and
+    the 10,964 "N" codes as needing another code. The mapping screen labels each value
+    correctly, so the per-value choice was swapped when mapping. Fix: a new draft with the DX
+    profile corrected (N → Enough by itself, Y → Needs another code or documentation).
+  - Source date shows 2026-12-03, the day it was loaded; the workbook prints no date.
+  - `/codes/drg/001` lists New Hampshire; code search finds DRG `001`.
+  - Watch item "New Hampshire publishes final list", linked to NH, due 2026-12-21.
 
 ## Codes the seed lists contain that ICD-10-CM FY2027 does not
 
