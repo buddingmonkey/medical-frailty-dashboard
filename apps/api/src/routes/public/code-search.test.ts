@@ -125,6 +125,25 @@ describe('GET /api/public/codes/search: NDCs', () => {
   })
 })
 
+describe('GET /api/public/codes/search: MS-DRGs', () => {
+  it('finds a DRG by its 3 digits, with its page and the state text', async () => {
+    const body = await results('q=001')
+    expect(body.results).toEqual([
+      {
+        system: 'drg',
+        codeNorm: '001',
+        code: '001',
+        url: '/codes/drg/001',
+        description: 'HEART TRANSPLANT OR IMPLANT OF HEART ASSIST SYSTEM W MCC',
+        descriptionSource: 'state',
+        descriptionState: { slug: 'mt', name: 'Montana' },
+        listedBy: { count: 1, states: ['mt'] },
+      },
+    ])
+    expect(codes(await results('q=001&system=drg'))).toEqual(['drg:001'])
+  })
+})
+
 describe('GET /api/public/codes/search: words', () => {
   it('matches CMS text for codes no state lists, ranked by bm25', async () => {
     const body = await results('q=paranoid schizophrenia')

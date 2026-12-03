@@ -6412,6 +6412,7 @@ exports[`public numbers > state pages > /api/public/states/ga 1`] = `
       },
       "bySystem": {
         "cpt": 0,
+        "drg": 0,
         "drug_class": 0,
         "hcpcs": 2,
         "icd10cm": 3,
@@ -6519,6 +6520,7 @@ exports[`public numbers > state pages > /api/public/states/mt 1`] = `
       },
       "bySystem": {
         "cpt": 0,
+        "drg": 0,
         "drug_class": 0,
         "hcpcs": 1,
         "icd10cm": 2,
@@ -6634,6 +6636,7 @@ exports[`public numbers > state pages > /api/public/states/ne 1`] = `
       },
       "bySystem": {
         "cpt": 0,
+        "drg": 0,
         "drug_class": 0,
         "hcpcs": 0,
         "icd10cm": 3,
@@ -6765,6 +6768,7 @@ exports[`public numbers > state pages > /api/public/states/tx 1`] = `
       },
       "bySystem": {
         "cpt": 2,
+        "drg": 0,
         "drug_class": 0,
         "hcpcs": 2,
         "icd10cm": 5,

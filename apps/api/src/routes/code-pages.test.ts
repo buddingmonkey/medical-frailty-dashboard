@@ -185,6 +185,30 @@ describe('GET /codes/:system/:code (server-rendered)', () => {
     expect(jsonLd(html)[0]?.['mainEntity']).not.toHaveProperty('name')
   })
 
+  it('gives an MS-DRG (NH) its page, code set, canonical address and sitemap entry', async () => {
+    await addEntry('GA', {
+      codeSystem: 'drg',
+      rawCode: '001',
+      codeNorm: '001',
+      descriptionPublished: 'HEART TRANSPLANT OR IMPLANT OF HEART ASSIST SYSTEM W MCC',
+    })
+    const res = await get('/codes/drg/001', 'frailty.example.org')
+    expect(res.status).toBe(200)
+    const html = await res.text()
+    expect(html).toContain('<title>MS-DRG 001')
+    expect(jsonLd(html)[0]?.['mainEntity']).toMatchObject({
+      termCode: '001',
+      name: 'HEART TRANSPLANT OR IMPLANT OF HEART ASSIST SYSTEM W MCC',
+      inDefinedTermSet: { name: 'MS-DRG', url: expect.stringContaining('cms.gov') as unknown },
+    })
+    const short = await get('/codes/drg/1')
+    expect(short.status).toBe(301)
+    expect(short.headers.get('location')).toBe('/codes/drg/001')
+    // Its own host: the sitemap is cached per host, and the next test reads frailty.example.org.
+    const xml = await (await get('/sitemaps/codes-1.xml', 'drg.example.org')).text()
+    expect(xml).toContain('<loc>http://drg.example.org/codes/drg/001</loc>')
+  })
+
   it('answers 301 to the canonical address for other spellings', async () => {
     for (const path of [
       '/codes/icd-10-cm/f200',

@@ -251,6 +251,7 @@ export const codeSystemSetUrls: Partial<Record<CodeSystem, string>> = {
   cpt: 'https://www.ama-assn.org/practice-management/cpt',
   ndc: 'https://www.fda.gov/drugs/drug-approvals-and-databases/national-drug-code-directory',
   revenue: 'https://www.nubc.org/',
+  drg: 'https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/ms-drg-classifications-and-software',
 }
 
 /**

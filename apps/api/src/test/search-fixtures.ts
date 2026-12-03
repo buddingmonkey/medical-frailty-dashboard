@@ -33,6 +33,8 @@ const LISTS: Record<string, Entry[]> = {
   MT: [
     ['icd10cm', 'F20.9', 'F209', 'Schizophrenia, unspecified'],
     ['ndc', '00054-0177-20', '00054017720', 'Sample tablet, 20 mg'],
+    // An MS-DRG, stored with its leading zeros (codes.ts, PAD_TO), as on NH's DRG sheet.
+    ['drg', '001', '001', 'HEART TRANSPLANT OR IMPLANT OF HEART ASSIST SYSTEM W MCC'],
   ],
 }
 

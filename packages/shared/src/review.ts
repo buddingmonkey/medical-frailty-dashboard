@@ -143,6 +143,12 @@ const SYSTEM_TEXT: Record<string, CodeSystem | null> = {
   UB04: 'revenue',
   NDC: 'ndc',
   DRUGCLASS: 'drug_class',
+  DRG: 'drg',
+  DRGCODE: 'drg',
+  MSDRG: 'drg',
+  MSDRGCODE: 'drg',
+  DIAGNOSISRELATEDGROUP: 'drg',
+  DIAGNOSISRELATEDGROUPS: 'drg',
 }
 
 /** Reads a source's code-system cell ("ICD-10", "Revenue Code"). `known` is false for text we

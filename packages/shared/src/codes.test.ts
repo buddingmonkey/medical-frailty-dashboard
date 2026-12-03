@@ -91,6 +91,10 @@ describe('inferCodeSystem', () => {
     expect(inferCodeSystem('Infections')).toEqual({ system: null, ambiguous: false })
   })
 
+  it('never infers MS-DRG: a bare 3-digit code stays a revenue code', () => {
+    expect(inferCodeSystem('001')).toEqual({ system: 'revenue', ambiguous: false })
+  })
+
   it('never infers NDC from a hyphenated or shorter form', () => {
     expect(inferCodeSystem('0054-0176-13')).toEqual({ system: null, ambiguous: false })
     expect(inferCodeSystem('0054017613')).toEqual({ system: null, ambiguous: false })
@@ -134,6 +138,12 @@ describe('parseCodeCell: single codes', () => {
     ['0100', undefined, { codeSystem: 'revenue', codeNorm: '0100' }],
     ['H2G', { system: 'drug_class' }, { codeSystem: 'drug_class', codeNorm: 'H2G' }], // LA pharmacy
     ['ZAF', { system: 'drug_class' }, { codeSystem: 'drug_class', codeNorm: 'ZAF' }],
+    // NH "DRG Codes" sheet: the system comes from the sheet, never from the shape
+    ['001', { system: 'drg' }, { codeSystem: 'drg', codeNorm: '001', includesChildren: 0 }],
+    ['999', { system: 'drg' }, { codeSystem: 'drg', codeNorm: '999' }],
+    ['1', { system: 'drg' }, { codeSystem: 'drg', codeNorm: '001' }], // numeric cell lost its zeros
+    ['01', { system: 'drg' }, { codeSystem: 'drg', codeNorm: '001' }],
+    ['001', undefined, { codeSystem: 'revenue', codeNorm: '0001' }], // no system: still revenue
   ])('%s', (raw, options, expected) => {
     expect(one(raw, options)).toMatchObject({ rawCode: raw, flags: [], ...expected })
   })
@@ -224,6 +234,9 @@ describe('parseCodeCell: problems (the row stops for manual entry)', () => {
     ['Infections', 'unrecognized', undefined],
     ['SMI', 'unrecognized', undefined], // a category name in the code column is not a code
     ['F20.0', 'system_mismatch', { system: 'cpt' }],
+    ['0001', 'system_mismatch', { system: 'drg' }], // DRGs are exactly 3 digits
+    ['F20.0', 'system_mismatch', { system: 'drg' }],
+    ['DRG', 'unrecognized', { system: 'drg' }],
   ])('%s -> %s', (raw, problem, options) => {
     const result = parseCodeCell(raw, options)
     expect(result.codes).toEqual([])
@@ -306,6 +319,7 @@ describe('formatCode', () => {
     ['cpt', '28400', '28400'],
     ['revenue', '0912', '0912'],
     ['ndc', '00054017613', '00054-0176-13'], // stored as 11 digits, shown 5-4-2
+    ['drg', '001', '001'],
   ] as const)('%s %s -> %s', (system, norm, display) => {
     expect(formatCode(system, norm)).toBe(display)
   })
@@ -319,6 +333,7 @@ describe('code page URLs (docs/seo.md)', () => {
     ['revenue', '0912', '/codes/revenue/0912'],
     ['drug_class', 'H2G', '/codes/drug-class/H2G'],
     ['ndc', '00054017613', '/codes/ndc/00054-0176-13'],
+    ['drg', '001', '/codes/drg/001'],
   ] as const)('%s %s <-> %s', (system, norm, path) => {
     expect(codeUrlPath(system, norm)).toBe(path)
     const [, , slug = '', code = ''] = path.split('/')
@@ -349,6 +364,15 @@ describe('code page URLs (docs/seo.md)', () => {
     expect(parseCodeUrl('cpt', 'F20.0')).toBeNull()
     expect(parseCodeUrl('icd-10-cm', 'C34.x')).toBeNull() // wildcards have no page
     expect(parseCodeUrl('ndc', '54017613')).toBeNull() // lost leading zeros: no guess
+    expect(parseCodeUrl('drg', '0001')).toBeNull()
+  })
+
+  it('pads a short DRG in the URL and returns the canonical path', () => {
+    expect(parseCodeUrl('drg', '1')).toEqual({
+      system: 'drg',
+      codeNorm: '001',
+      canonicalPath: '/codes/drg/001',
+    })
   })
 })
 
