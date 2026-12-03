@@ -91,7 +91,7 @@ export const compareQuerySchema = z
     return { ...q, states: own === undefined ? others : [own, ...others] }
   })
   .refine((q) => q.states.length <= STATES_AND_DC, {
-    message: `At most ${String(STATES_AND_DC)} states`,
+    error: `At most ${String(STATES_AND_DC)} states`,
   })
 export type CompareQuery = z.output<typeof compareQuerySchema>
 

@@ -213,7 +213,7 @@ export const unifiedMappingPutSchema = z.union([
       .min(1)
       .max(20)
       .refine((ts) => new Set(ts.map((t) => t.unifiedId)).size === ts.length, {
-        message: 'Each unified category may be a target once',
+        error: 'Each unified category may be a target once',
       }),
   }),
   z.strictObject({

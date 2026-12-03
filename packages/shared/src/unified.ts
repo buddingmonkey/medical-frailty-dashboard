@@ -40,7 +40,7 @@ export const unifiedSlugSchema = z
   .string()
   .max(80)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
-  .refine((slug) => !isReservedUnifiedSlug(slug), { message: 'This slug is reserved' })
+  .refine((slug) => !isReservedUnifiedSlug(slug), { error: 'This slug is reserved' })
 
 /** An AHRQ CCSR category, e.g. `MBD001`. */
 export const ccsrCategorySchema = z.string().regex(/^[A-Z]{3}\d{3}$/)

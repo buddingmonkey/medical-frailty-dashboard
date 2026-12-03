@@ -254,7 +254,7 @@ export const columnProfileSaveSchema = z
     profile: columnProfileSchema,
   })
   .refine((body) => body.profile.roles.length === body.header.length, {
-    message: 'One role per column',
+    error: 'One role per column',
     path: ['profile', 'roles'],
   })
 

@@ -33,6 +33,16 @@ site takes, and change the software where it needs to.
    first 1,000 diff changes. The ICD lookup in the checks went from 116 statements to 2.
 6. `pnpm check:full` passed on the merged branch.
 
+7. **Release and dependencies.** The project lead said "tag it": `v0.13.0`. Then they asked
+   for the Dependabot updates and the security alerts in a `0.13.x` release. One branch took
+   #150 (13 minor and patch updates, wrangler 4.168), #151 and #152 (ui-sdk beta.1 → beta.18),
+   and new overrides: minimatch 11.0.9 and glob 14.0.7 (alerts 14–16, from the old overrides
+   pinning vulnerable patch versions), cross-spawn 7.1.2 and ws 8.23.1 (two new advisories
+   `pnpm audit` found in eslint and miniflare). `pnpm audit`: no known vulnerabilities. The
+   new typescript-eslint flags zod's deprecated `message` option (5 places, now `error`), and
+   ui-sdk beta.18 grew two on-demand chunks by about 1 KiB while the first load shrank 3 KiB;
+   their budgets were raised.
+
 ## Decisions
 
 | Decision | Why | Who decided |
@@ -66,7 +76,8 @@ site takes, and change the software where it needs to.
 
 ## Open threads
 
-- Release with migration 0019; it runs on preview first when this merges.
+- Release with migration 0019: `v0.13.0` tagged; ran on preview first (counts checked). The
+  dependency release follows as `v0.13.1`.
 - Load NH: one sheet at a time into one draft (DX, DRG → bulk "MS-DRG", Drug, Proc, Rev, Thera
   Class → bulk "Drug class"); qualification from the DX sheet's Y/N column; then map the six
   categories (pregnancy → state-specific) and add the watch item.
