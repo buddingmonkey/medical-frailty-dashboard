@@ -25,12 +25,22 @@ ignoredOptionalDependencies:
 # here. Each selector matches only the vulnerable range. Remove an entry once its parent
 # package depends on a patched version by itself (`pnpm why -r <pkg>` shows none in range).
 overrides:
-  # minimatch "DoS via globparts amplification" (< 11.0.1). Parents: eslint
-  # (@eslint/config-array) and others. Remove when they require minimatch >= 11.0.1.
-  'minimatch@<11.0.1': 11.0.3
-  # glob (>= 9.0.0, <= 14.0.1). Parent: js-beautify < @vue/test-utils < @testing-library/vue.
-  # Remove when js-beautify requires glob >= 14.0.2.
-  'glob@>=9.0.0 <=14.0.1': 14.0.3
+  # minimatch: "DoS via globparts amplification" (< 11.0.1), then quadratic compile time for
+  # long wildcard patterns (<= 11.0.6) and a pattern cache that keeps large expansions
+  # (<= 11.0.7), Dependabot alerts 14 and 16 (2026-12-03). Parents: eslint
+  # (@eslint/config-array) and others. Remove when they require minimatch >= 11.0.8.
+  'minimatch@<11.0.8': 11.0.9
+  # glob (>= 9.0.0, <= 14.0.1), then `ignore` patterns without the braceExpandMax limit
+  # (<= 14.0.5, Dependabot alert 15, 2026-12-03). Parent: js-beautify < @vue/test-utils <
+  # @testing-library/vue. Remove when js-beautify requires glob >= 14.0.6.
+  'glob@>=9.0.0 <14.0.6': 14.0.7
+  # cross-spawn (>= 7.0.0, < 7.1.0): command injection on Windows when spawning batch files
+  # (GHSA-ghv9-86vm-4v8m, 2026-12-03). Parent: eslint. Remove when eslint requires >= 7.1.0.
+  'cross-spawn@>=7.0.0 <7.1.0': 7.1.2
+  # ws (>= 8.0.0, < 8.23.0): memory exhaustion through unbounded pong replies
+  # (GHSA-37g9-w4hg-h9qr, 2026-12-03). Parent: miniflare < wrangler. Remove when miniflare
+  # requires ws >= 8.23.0.
+  'ws@>=8.0.0 <8.23.0': 8.23.1
   # esbuild (<= 0.24.2 and < 0.28.1). Parent: drizzle-kit 0.31 (via the @esbuild-kit loader,
   # and directly). Remove when drizzle-kit requires esbuild >= 0.28.1.
   'esbuild@<0.28.1': 0.28.2

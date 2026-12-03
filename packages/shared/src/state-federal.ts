@@ -26,7 +26,7 @@ export const stateFederalCategoriesSchema = z
   .array(lawCategorySchema)
   .min(1)
   .max(lawCategories.length)
-  .refine((list) => new Set(list).size === list.length, { message: 'Each category once' })
+  .refine((list) => new Set(list).size === list.length, { error: 'Each category once' })
 
 /** Lower case, "&" read as "and", punctuation dropped, single spaces, no leading "with a". */
 const normalize = (text: string) =>

@@ -53,8 +53,10 @@ export const BUDGETS: readonly Budget[] = [
   // shared pieces after ui-sdk's own modules, so a ui-sdk update that renames them fails here
   // ("no file in the build") and the new names need their budget. Grouping them into one named
   // chunk was tried and pulled all of ui-sdk into the first load.
-  { group: 'popup.js', brotli: 17_600, gzip: 19_300 },
-  { group: 'create-parts.js', brotli: 11_300, gzip: 12_400 },
+  // Raised 2026-12-03 for ui-sdk 0.1.0-beta.18 (popup +0.9 KiB, create-parts +0.1 KiB brotli);
+  // the same update cut the first load by about 3 KiB.
+  { group: 'popup.js', brotli: 19_300, gzip: 21_300 },
+  { group: 'create-parts.js', brotli: 11_900, gzip: 13_000 },
 ]
 
 /** `assets/runtime-core.esm-bundler-GIwZZenQ.js` → `runtime-core.esm-bundler.js`. */
