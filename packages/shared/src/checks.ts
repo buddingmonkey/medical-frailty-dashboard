@@ -4,8 +4,17 @@
 // what needs I/O: how many rows failed validation, which states the files name, and which ICD-10-CM
 // codes exist in `ref_codes`.
 import { formatCode } from './codes'
-import { codeSystemLabels, type CodeSystem, type FederalCategory, type MatchKind } from './enums'
+import {
+  codeSystemLabels,
+  type CodeSystem,
+  type FederalCategory,
+  type MatchKind,
+  type Qualification,
+  type QualificationBasis,
+} from './enums'
 import { federalCategoriesText } from './categories'
+import type { DiffChangeKind } from './drafts'
+import { qualificationBasisLabels, qualificationLabels } from './qualification'
 
 /** Thresholds from docs/ingestion.md. */
 export const CHECK_LIMITS = {
@@ -35,6 +44,9 @@ export interface CheckEntry {
   unresolvedFlags: readonly string[]
   /** The state's own federal categories for the row (Indiana); none when left out. */
   stateFederalCategories?: readonly FederalCategory[]
+  /** Whether the code counts on its own (a change shows as `qualification_changed`). */
+  qualification: Qualification
+  qualificationBasis: QualificationBasis
 }
 
 export interface CheckInput {
@@ -84,10 +96,11 @@ export interface DiffCounts {
   removed: number
   descriptionChanged: number
   categoryChanged: number
+  qualificationChanged: number
 }
 
 export interface DiffChange {
-  kind: 'added' | 'removed' | 'description_changed' | 'category_changed'
+  kind: DiffChangeKind
   codeSystem: CodeSystem
   /** Display form: `F20.0`, `C34*`, `32851-32854`. */
   code: string
@@ -147,25 +160,47 @@ function groupByCode(entries: readonly CheckEntry[]): Map<string, CheckEntry[]> 
 const sortedUnique = (values: (string | null)[]) =>
   [...new Set(values.filter((v): v is string => v !== null))].sort()
 
+const emptyCounts = (): DiffCounts => ({
+  added: 0,
+  removed: 0,
+  descriptionChanged: 0,
+  categoryChanged: 0,
+  qualificationChanged: 0,
+})
+
+/**
+ * The qualification labels of a code's rows before and after, or null when they are the same.
+ * The basis is named only when it changed, so a plain fix reads "Enough by itself" → "Needs
+ * another code or documentation".
+ */
+function qualificationChange(
+  old: readonly CheckEntry[],
+  now: readonly CheckEntry[],
+): { before: string; after: string } | null {
+  const plain = (e: CheckEntry) => qualificationLabels[e.qualification]
+  const withBasis = (e: CheckEntry) =>
+    `${plain(e)} (${qualificationBasisLabels[e.qualificationBasis]})`
+  const joined = (rows: readonly CheckEntry[], label: (e: CheckEntry) => string) =>
+    sortedUnique(rows.map(label)).join('; ')
+  if (joined(old, withBasis) === joined(now, withBasis)) return null
+  const basis = (rows: readonly CheckEntry[]) =>
+    sortedUnique(rows.map((e) => e.qualificationBasis)).join()
+  const label = basis(old) === basis(now) ? plain : withBasis
+  return { before: joined(old, label), after: joined(now, label) }
+}
+
 function diff(draft: readonly CheckEntry[], published: readonly CheckEntry[]): CheckReport['diff'] {
   const before = groupByCode(published)
   const after = groupByCode(draft)
   const changes: DiffChange[] = []
   const bySystem: Partial<Record<CodeSystem, DiffCounts>> = {}
-  const totals: DiffCounts = { added: 0, removed: 0, descriptionChanged: 0, categoryChanged: 0 }
+  const totals = emptyCounts()
   const count = (system: CodeSystem, field: keyof DiffCounts) => {
-    const counts = (bySystem[system] ??= {
-      added: 0,
-      removed: 0,
-      descriptionChanged: 0,
-      categoryChanged: 0,
-    })
+    const counts = (bySystem[system] ??= emptyCounts())
     counts[field]++
     totals[field]++
   }
-  for (const e of [...published, ...draft]) {
-    bySystem[e.codeSystem] ??= { added: 0, removed: 0, descriptionChanged: 0, categoryChanged: 0 }
-  }
+  for (const e of [...published, ...draft]) bySystem[e.codeSystem] ??= emptyCounts()
 
   for (const [key, entries] of after) {
     const [first] = entries
@@ -204,6 +239,16 @@ function diff(draft: readonly CheckEntry[], published: readonly CheckEntry[]): C
         code: displayCode(first),
         before: catBefore,
         after: catAfter,
+      })
+    }
+    const qualification = qualificationChange(old, entries)
+    if (qualification) {
+      count(first.codeSystem, 'qualificationChanged')
+      changes.push({
+        kind: 'qualification_changed',
+        codeSystem: first.codeSystem,
+        code: displayCode(first),
+        ...qualification,
       })
     }
   }
@@ -356,8 +401,11 @@ export function runChecks(input: CheckInput): CheckReport {
     flagged,
   )
 
+  // A corrected copy (docs/ingestion.md, "Correcting a published list") always has the same
+  // files; it asks only when nothing in the rows changed either.
   const sameSource =
     published !== null &&
+    diffResult.changes.length === 0 &&
     draft.sourceSha256s.length > 0 &&
     sortedUnique(draft.sourceSha256s).join() === sortedUnique(published.sourceSha256s).join()
   add(

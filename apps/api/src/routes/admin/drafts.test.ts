@@ -417,8 +417,10 @@ describe('/api/admin/drafts', () => {
     expect(hasPublished).toBe(true)
     expect(report.canPublish).toBe(false)
     expect(triggered(report)).toEqual(
-      expect.arrayContaining(['incomplete_upload', 'state_mismatch', 'same_source']),
+      expect.arrayContaining(['incomplete_upload', 'state_mismatch']),
     )
+    // Same file, but the rows differ: not "nothing changed?".
+    expect(triggered(report)).not.toContain('same_source')
     expect(report.diff.totals).toMatchObject({ added: 1, removed: 1 })
   })
 

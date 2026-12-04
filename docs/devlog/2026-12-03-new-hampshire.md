@@ -49,6 +49,22 @@ site takes, and change the software where it needs to.
    there (the "missing" 440 are repeats in NH's own file), federal mappings are set, but the
    DX sheet's Y/N qualification was swapped when mapping (`docs/sources.md`, New Hampshire).
 
+9. **Correcting a published list without the file.** The lead's fix for the swapped
+   qualification was to re-map all six sheets. The project lead: "I feel like I should be able
+   to fix this by copying the published results to a new draft and making edits." Entries
+   already keep their sheet, row and source cell value, so two builders added it:
+   - API (`draft-from-version-api`): copy a version into a new draft; list a draft's entries
+     with filters and facets; change or drop every row a filter matches, with a preview; edit
+     or drop one row. At 17,000 entries a copy takes 0.27 s. A bulk code-system change first
+     took 72 s because SQLite used the version index for each row; a unary `+` on
+     `version_id` made it 0.3 s. The checks token now covers edited fields, so an edit after
+     the checks can't be published unchecked.
+   - Web (`draft-edit-web`): "Copy vN to a new draft" on the Versions page; "Edit entries" on
+     the draft page.
+   - Two lead decisions on the checks: qualification changes now appear in the diff
+     (`qualification_changed`; a fix used to show zero changes), and "same files as the
+     published version" asks only when nothing changed (a copy always has the same files).
+
 ## Decisions
 
 | Decision | Why | Who decided |
@@ -57,6 +73,8 @@ site takes, and change the software where it needs to.
 | Load the pregnancy/postpartum rows, mapped to state-specific | Show everything the state published | Project lead |
 | Publish the proposal, saying it is proposed, with a watch item | Same as Connecticut's draft | Project lead |
 | Leave out the 3 procedure modifiers; name them in the source note | A modifier is not a code by itself | Project lead |
+| Copy a published version to a draft and edit it (bulk by filter + one row), from the Versions page | Re-mapping every sheet from the file to change one setting is slow and invites new mistakes | Project lead |
+| Qualification changes shown in the diff; "same files" asks only when nothing changed | The admin should see what they publish; a warning that always fires gets clicked through | AI (lead) |
 | Cut the stored diff, not the checks | Nothing reads the stored diff; the checks and totals stay whole | AI (builder; lead reviewed) |
 
 ## Corrections and surprises
@@ -76,7 +94,7 @@ site takes, and change the software where it needs to.
 
 ## Numbers
 
-- Tests: unit 867, component 419 (5 skipped), api 681, e2e 287.
+- Tests: unit 876, component 426 (5 skipped), api 695, e2e 287 at the last merge.
 - 17,000-entry run (miniflare): chunks 2.9 s in all, checks 148 ms, publish 0.5 to 0.8 s.
 - Money: not measured.
 
@@ -84,7 +102,7 @@ site takes, and change the software where it needs to.
 
 - Release with migration 0019: `v0.13.0` tagged; ran on preview first (counts checked). The
   dependency release follows as `v0.13.1`.
-- ~~Load NH~~: loaded 2026-12-03 (version 2). Open: fix the swapped DX qualification with a new
-  draft; approve the comparison mappings; clear the source date or set the state's.
+- ~~Load NH~~: loaded 2026-12-03 (version 2). Open: fix the swapped DX qualification (copy v2,
+  two bulk changes, publish, once the copy-and-edit release is live); approve the comparison mappings; clear the source date or set the state's.
 - Not yet read: NH's hearing presentation PDF.
 - Full backup reads 500 rows per query; it reaches D1's 1,000-query limit at about 480,000 rows.

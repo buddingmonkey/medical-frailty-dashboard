@@ -88,7 +88,7 @@ ones, type the state code), or **info**.
 | Rows the source marks as excluded (e.g. GA "Yes/No" = No) | confirm (they are stored with `attributes.included=false` and never shown as frail codes) |
 | Duplicate entries (same code + category) | info (deduplicated automatically) |
 | Rows still flagged in review | confirm |
-| Same source file hash as the published version | confirm ("nothing changed?") |
+| Same source file hash as the published version, and the diff has no changes at all | confirm ("nothing changed?") |
 | Summary: added, removed, changed description, changed category, per code system | info |
 
 **Implementation:** `runChecks` and `verifyConfirmations` in `packages/shared/src/checks.ts`
@@ -97,7 +97,8 @@ ones, type the state code), or **info**.
 - A **code** is its code system, match kind, code and range end. The same code under two
   categories (MT `Z74.09`) is one code; moving it to another category is "category changed",
   not a removal plus an addition. A range `32851-32854` and an exact `32851` are different
-  codes.
+  codes. A code whose qualification (or its basis) changed is "qualification changed"; before
+  and after show the public labels, with the basis only when the basis changed.
 - **Invalid share** = invalid rows ÷ (valid + invalid rows). "Removed" = published codes the
   draft lacks ÷ published codes. "Row count change" compares entry rows.
 - **Unknown ICD-10-CM** counts distinct codes, wildcard prefixes and range ends.
@@ -139,6 +140,43 @@ cannot publish rows that changed after the checks ran.
 
 Publishing, rollback and backups are described in `docs/data-model.md` ("Replacing a state's
 list").
+
+## Correcting a published list
+
+A list published with a mistake the rows already show (NH, 2026-12-03: the DX Codes sheet's
+Y/N column read the wrong way round) is fixed in a copy, without reading the file again.
+Schemas: `packages/shared/src/draft-edit.ts`; routes: `apps/api/src/routes/admin/draft-entries.ts`
+and the copy in `drafts.ts`.
+
+- **Copy**: `POST /api/admin/drafts` with `fromVersionId` (a published or superseded version of
+  the same state). The server copies every entry (all columns but `id` and `version_id`), the
+  version's sources, and one `draft_parts` row per (source, part) with `expected_entries` equal
+  to what was copied, so "upload stopped half way" stays quiet. Invalid-row counts and named
+  states come from the old part. Audit `draft.copy`. A state may have more than one open
+  draft, as with any draft. Until a row changes, the checks ask to confirm "same files as the
+  published version"; after an edit the diff shows it and they no longer ask.
+- **List**: `GET /api/admin/drafts/:id/entries` filters by part, state category and
+  subcategory, code system, qualification, the source's qualification cell
+  (`attributes_json.qualificationValue`) and a text search (`q`), 200 rows a page at most. Each
+  facet counts its values under every other filter, not its own.
+- **Bulk**: `POST /api/admin/drafts/:id/entries/bulk` with the same filter and `set`
+  (qualification, basis, code system, category, subcategory) or `drop: true`; `preview: true`
+  counts without writing. One request is one batch. Rows that already hold the new values are
+  not counted. A new **code system** reads each raw code again (`recodeEntry`: shape and
+  padding); rows it does not fit are left unchanged and listed (`misfits`), the rest change. A
+  **drop** lowers each part's `expected_entries` by the rows it drops. Audit `draft.edit`
+  (filter, set or drop, count).
+- **One row**: `PATCH /api/admin/drafts/:id/entries/:entryId` (the bulk fields, the raw code,
+  the published description) and `POST …/:entryId/drop`. A new raw code must read as exactly
+  one code. Audit `draft.edit_row`.
+- Every write needs status 'draft' (checked again inside each statement) and clears the stored
+  report. The checks' token now covers each entry's edited fields, so an edit after the checks
+  ran means running them again. Publish is unchanged. A qualification fix shows in the diff as
+  "Qualification changed", one line per code.
+- **Screens**: **Versions → Copy vN to a new draft** (published and earlier versions), then the
+  **Edit entries** section of the draft page (`DraftEntryEditor.vue`, its own chunk): filter
+  menus from the facets, **Change the rows shown** (preview, then apply), and per-row Edit and
+  Drop.
 
 ## Parser adapters (`apps/web/src/ingest/`)
 

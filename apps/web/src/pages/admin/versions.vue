@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  draftSummarySchema,
   rollbackResponseSchema,
   stateListResponseSchema,
   type VersionListItem,
@@ -7,7 +8,8 @@ import {
 } from '@mfcd/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref, useId, watch } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
+import { z } from 'zod'
 
 import { formatTimestampDate } from '../../lib/admin-watch'
 import InfoTip from '../../components/ui/InfoTip.vue'
@@ -16,6 +18,7 @@ import { getJson, sendJson } from '../../lib/api'
 // A state's versions, and rollback (docs/data-model.md): an earlier version becomes the public
 // list again in one step; its rows never left D1.
 const id = useId()
+const router = useRouter()
 const queryClient = useQueryClient()
 const statesQuery = useQuery({
   queryKey: ['admin', 'states'],
@@ -62,11 +65,30 @@ const rollback = useMutation({
   },
 })
 
+// A copy of a published or earlier version, to correct in the draft editor (docs/ingestion.md,
+// "Correcting a published list").
+const copyable = (v: VersionListItem) => v.status === 'published' || v.status === 'superseded'
+const copy = useMutation({
+  mutationFn: (v: VersionListItem) =>
+    sendJson(
+      'POST',
+      '/api/admin/drafts',
+      { stateId: stateId.value, fromVersionId: v.id },
+      z.object({ item: draftSummarySchema }),
+    ),
+  onSuccess: async ({ item }) => {
+    await queryClient.invalidateQueries({ queryKey: ['admin'] })
+    await router.push(`/admin/drafts/${String(item.id)}`)
+  },
+})
+
 const n = (value: number) => value.toLocaleString('en-US')
 const smallButton = 'rounded border border-border px-3 py-1 text-sm hover:bg-surface'
 /** What Restore does, in the info button at the head of the actions column. */
 const restoreHelp =
   'Restore makes an earlier version public at once, after a second click. The version that is public now becomes an earlier one and can be restored the same way.'
+const copyHelp =
+  'Copy puts every row of the version into a new draft, where you can correct rows without the file. The public list does not change until you publish the draft.'
 </script>
 
 <template>
@@ -98,6 +120,9 @@ const restoreHelp =
     <p v-if="restored !== null && rollback.data.value?.warning" role="alert" class="text-danger">
       {{ rollback.data.value.warning }}
     </p>
+    <p v-if="copy.error.value" role="alert" class="text-danger">
+      The version was not copied: {{ copy.error.value.message }}
+    </p>
     <p v-if="rollback.error.value" role="alert" class="text-danger">
       The version was not restored: {{ rollback.error.value.message }}
     </p>
@@ -124,6 +149,11 @@ const restoreHelp =
               <th scope="col" class="py-2 font-medium">
                 <span class="sr-only">Actions</span>
                 <InfoTip
+                  v-if="versionsQuery.data.value.some(copyable)"
+                  label="Copy to a new draft"
+                  :text="copyHelp"
+                />
+                <InfoTip
                   v-if="versionsQuery.data.value.some((v) => v.status === 'superseded')"
                   label="Restore"
                   :text="restoreHelp"
@@ -148,7 +178,7 @@ const restoreHelp =
                   >{{ formatTimestampDate(v.publishedAt) }} by {{ v.publishedBy }}</template
                 >
               </td>
-              <td class="py-2">
+              <td class="flex flex-wrap items-center gap-2 py-2">
                 <RouterLink
                   v-if="v.status === 'draft'"
                   :to="`/admin/drafts/${v.id}`"
@@ -178,6 +208,15 @@ const restoreHelp =
                     </button>
                   </span>
                 </template>
+                <button
+                  v-if="copyable(v)"
+                  type="button"
+                  :class="smallButton"
+                  :disabled="copy.isPending.value"
+                  @click="copy.mutate(v)"
+                >
+                  Copy v{{ v.versionNo }} to a new draft
+                </button>
               </td>
             </tr>
           </tbody>

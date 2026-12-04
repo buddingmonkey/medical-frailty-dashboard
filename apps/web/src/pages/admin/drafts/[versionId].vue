@@ -9,7 +9,7 @@ import {
   stateListResponseSchema,
 } from '@mfcd/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { computed, ref, useId, watch } from 'vue'
+import { type Component, computed, ref, shallowRef, useId, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { z } from 'zod'
 
@@ -19,8 +19,16 @@ import { formatTimestampDate } from '../../../lib/admin-watch'
 import { ApiError, getJson, sendJson } from '../../../lib/api'
 import { diffToCsv } from '../../../lib/diff-csv'
 
-// One draft version: its sources, the checks report and the diff against the published
-// version (docs/ingestion.md, step 7). Publishing comes in M2 step 8.
+// One draft version: its sources, the entry editor, the checks report and the diff against the
+// published version (docs/ingestion.md, step 7), then publishing.
+/**
+ * Its own chunk: only an admin correcting a draft needs it. A plain import(), not
+ * defineAsyncComponent, which would add about 0.5 KiB to every public page's first load.
+ */
+const DraftEntryEditor = shallowRef<Component | null>(null)
+void import('../../../components/admin/DraftEntryEditor.vue').then((m) => {
+  DraftEntryEditor.value = m.default
+})
 const route = useRoute('/admin/drafts/[versionId]')
 const versionId = computed(() => route.params.versionId)
 const id = useId()
@@ -78,6 +86,7 @@ const kindLabels: Record<Kind, string> = {
   removed: 'Removed',
   description_changed: 'Description changed',
   category_changed: 'Category changed',
+  qualification_changed: 'Qualification changed',
 }
 const kind = ref<Kind>('all')
 const page = ref(0)
@@ -130,7 +139,7 @@ const discard = useMutation({
 const n = (value: number) => value.toLocaleString('en-US')
 const smallButton = 'rounded border border-border px-3 py-1 text-sm hover:bg-surface'
 const changesHelp =
-  'A range and a code inside it count as different codes. A code that moves to another category is listed as Category changed, not as removed and added.'
+  'A range and a code inside it count as different codes. A code that moves to another category is listed as Category changed, not as removed and added. A change to whether a code counts on its own is listed as Qualification changed.'
 /** Badge beside the heading for a version that can no longer change. */
 const statusLabels: Record<string, string> = {
   discarded: 'Discarded',
@@ -214,6 +223,12 @@ const badge = 'rounded bg-surface px-2 py-0.5 text-sm font-medium'
         </p>
       </div>
 
+      <component
+        :is="DraftEntryEditor"
+        v-if="DraftEntryEditor && draft.status === 'draft'"
+        :version-id="draft.id"
+      />
+
       <section class="space-y-3" :aria-labelledby="`${id}-checks`">
         <div class="flex flex-wrap items-baseline gap-3">
           <h3 :id="`${id}-checks`" class="font-display text-xl font-medium text-heading">Checks</h3>
@@ -280,7 +295,8 @@ const badge = 'rounded bg-surface px-2 py-0.5 text-sm font-medium'
                 <th scope="col" class="py-2 pr-4 text-right font-medium">Added</th>
                 <th scope="col" class="py-2 pr-4 text-right font-medium">Removed</th>
                 <th scope="col" class="py-2 pr-4 text-right font-medium">Description changed</th>
-                <th scope="col" class="py-2 text-right font-medium">Category changed</th>
+                <th scope="col" class="py-2 pr-4 text-right font-medium">Category changed</th>
+                <th scope="col" class="py-2 text-right font-medium">Qualification changed</th>
               </tr>
             </thead>
             <tbody>
@@ -289,7 +305,8 @@ const badge = 'rounded bg-surface px-2 py-0.5 text-sm font-medium'
                 <td class="py-1.5 pr-4 text-right">{{ n(s.counts.added) }}</td>
                 <td class="py-1.5 pr-4 text-right">{{ n(s.counts.removed) }}</td>
                 <td class="py-1.5 pr-4 text-right">{{ n(s.counts.descriptionChanged) }}</td>
-                <td class="py-1.5 text-right">{{ n(s.counts.categoryChanged) }}</td>
+                <td class="py-1.5 pr-4 text-right">{{ n(s.counts.categoryChanged) }}</td>
+                <td class="py-1.5 text-right">{{ n(s.counts.qualificationChanged) }}</td>
               </tr>
             </tbody>
           </table>
