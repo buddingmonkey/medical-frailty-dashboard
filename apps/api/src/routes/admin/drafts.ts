@@ -82,7 +82,7 @@ function storedReportJson(result: DraftChecksResponse): string {
 const idParam = idParamSchema
 
 /** Matches the version only while it is still a draft: one row, or none once published. */
-const isDraft = (versionId: number) =>
+export const isDraft = (versionId: number) =>
   and(eq(datasetVersions.id, versionId), eq(datasetVersions.status, 'draft'))
 
 /** `bumpDataVersion` for a batch, applied only while the version is still a draft. */
@@ -109,7 +109,7 @@ function bumpDataVersionWhileDraft(db: Db, versionId: number) {
  * insert-select needs every column in table order: `id` NULL takes the next rowid, and `at`
  * repeats the column default.
  */
-function auditInsertWhileDraft(db: Db, versionId: number, record: AuditRecord) {
+export function auditInsertWhileDraft(db: Db, versionId: number, record: AuditRecord) {
   return db.insert(auditLog).select(
     db
       .select({
@@ -138,7 +138,7 @@ const summaryColumns = {
   rowCount: datasetVersions.rowCount,
 }
 
-async function findVersion(db: Db, id: number) {
+export async function findVersion(db: Db, id: number) {
   const [row] = await db.select().from(datasetVersions).where(eq(datasetVersions.id, id))
   return row
 }
@@ -218,10 +218,26 @@ async function sourceHashes(db: Db, versionId: number): Promise<string[]> {
   return rows.map((r) => r.sha256)
 }
 
-/** The rows' fingerprint: changes whenever an entry or a source of the draft changes. */
+/**
+ * The rows' fingerprint: changes whenever an entry or a source of the draft changes, including
+ * an edit in place (draft-entries.ts) that keeps the entry's id.
+ */
 async function draftToken(db: Db, versionId: number): Promise<string> {
   const ids = await db
-    .select({ id: entries.id })
+    .select({
+      id: entries.id,
+      codeSystem: entries.codeSystem,
+      rawCode: entries.rawCode,
+      codeNorm: entries.codeNorm,
+      matchKind: entries.matchKind,
+      rangeEndNorm: entries.rangeEndNorm,
+      includesChildren: entries.includesChildren,
+      descriptionPublished: entries.descriptionPublished,
+      stateCategory: entries.stateCategory,
+      stateSubcategory: entries.stateSubcategory,
+      qualification: entries.qualification,
+      qualificationBasis: entries.qualificationBasis,
+    })
     .from(entries)
     .where(eq(entries.versionId, versionId))
     .orderBy(asc(entries.id))
@@ -230,7 +246,7 @@ async function draftToken(db: Db, versionId: number): Promise<string> {
     .from(draftParts)
     .where(eq(draftParts.versionId, versionId))
     .orderBy(asc(draftParts.sourceDocumentId), asc(draftParts.part))
-  const text = JSON.stringify({ versionId, ids: ids.map((r) => r.id), parts })
+  const text = JSON.stringify({ versionId, ids, parts })
   return sha256Hex(new Uint8Array(new TextEncoder().encode(text)))
 }
 
@@ -276,7 +292,7 @@ function entryRow(versionId: number, sourceDocumentId: number, part: string, e: 
   }
 }
 
-const rowCountUpdate = (db: Db, versionId: number) =>
+export const rowCountUpdate = (db: Db, versionId: number) =>
   db
     .update(datasetVersions)
     .set({
@@ -331,6 +347,85 @@ async function runDraftChecks(db: Db, version: Version): Promise<DraftChecksResp
   })
 }
 
+/**
+ * Copies a version's entries, sources and parts into the new draft `draftId`, server side, in
+ * one batch (docs/ingestion.md, "Correcting a published list"). Each part's expected count is
+ * what was copied, so the half-finished-upload check stays quiet; its invalid-row count and the
+ * states the file names come from the old part when it has one. Returns the entries copied.
+ */
+async function copyVersionInto(db: Db, from: Version, draftId: number, actor: string) {
+  const src = from.id
+  const results = await db.batch([
+    db.insert(entries).select(
+      db
+        .select({
+          id: sql<number>`NULL`.as('id'),
+          versionId: sql<number>`${draftId}`.as('version_id'),
+          codeSystem: entries.codeSystem,
+          rawCode: entries.rawCode,
+          codeNorm: entries.codeNorm,
+          matchKind: entries.matchKind,
+          rangeEndNorm: entries.rangeEndNorm,
+          includesChildren: entries.includesChildren,
+          descriptionPublished: entries.descriptionPublished,
+          stateCategory: entries.stateCategory,
+          stateSubcategory: entries.stateSubcategory,
+          tier: entries.tier,
+          attributesJson: entries.attributesJson,
+          qualification: entries.qualification,
+          qualificationBasis: entries.qualificationBasis,
+          sourceDocumentId: entries.sourceDocumentId,
+          sourceLocator: entries.sourceLocator,
+          sourcePart: entries.sourcePart,
+          stateFederalCategories: entries.stateFederalCategories,
+        })
+        .from(entries)
+        .where(eq(entries.versionId, src))
+        .orderBy(asc(entries.id)),
+    ),
+    db
+      .insert(versionSources)
+      .select(
+        sql`SELECT ${draftId}, source_document_id FROM (
+          SELECT source_document_id FROM version_sources WHERE version_id = ${src}
+          UNION SELECT source_document_id FROM entries WHERE version_id = ${src}) WHERE true`,
+      )
+      .onConflictDoNothing(),
+    db.insert(draftParts).select(
+      sql`SELECT ${draftId}, e.source_document_id, e.source_part, count(*),
+          coalesce(p.invalid_row_count, 0), coalesce(p.named_state_ids_json, '[]')
+        FROM entries e
+        LEFT JOIN draft_parts p ON p.version_id = ${src}
+          AND p.source_document_id = e.source_document_id AND p.part = e.source_part
+        WHERE e.version_id = ${src}
+        GROUP BY e.source_document_id, e.source_part`,
+    ),
+    db
+      .update(datasetVersions)
+      .set({
+        effectiveDate: from.effectiveDate,
+        statePublishedDate: from.statePublishedDate,
+        rowCount: sql`(SELECT count(*) FROM entries WHERE version_id = ${draftId})`,
+        updatedAt: new Date().toISOString(),
+      })
+      .where(isDraft(draftId))
+      .returning({ rowCount: datasetVersions.rowCount }),
+    auditInsert(db, {
+      actorEmail: actor,
+      action: 'draft.copy',
+      target: `version:${String(draftId)}`,
+      details: {
+        stateId: from.stateId,
+        fromVersionId: from.id,
+        fromVersionNo: from.versionNo,
+        entries: from.rowCount,
+      },
+    }),
+  ])
+  const [updated] = results[3]
+  return updated?.rowCount ?? 0
+}
+
 export const draftsRoute = new Hono<AppEnv>()
   .get('/', async (c) => {
     const query = draftListQuerySchema.safeParse(c.req.query())
@@ -348,10 +443,20 @@ export const draftsRoute = new Hono<AppEnv>()
   .post('/', async (c) => {
     const body = draftCreateSchema.safeParse(await c.req.json().catch(() => null))
     if (!body.success) return c.json({ error: 'Invalid draft' }, 400)
-    const { stateId, label, fromBackup } = body.data
+    const { stateId, label, fromBackup, fromVersionId } = body.data
     const db = createDb(c.env.DB)
     const [state] = await db.select({ id: states.id }).from(states).where(eq(states.id, stateId))
     if (!state) return c.json({ error: 'Unknown state' }, 400)
+    const from = fromVersionId === undefined ? undefined : await findVersion(db, fromVersionId)
+    if (
+      fromVersionId !== undefined &&
+      (from?.stateId !== stateId || (from.status !== 'published' && from.status !== 'superseded'))
+    ) {
+      return c.json(
+        { error: 'Only a published or replaced version of this state can be copied.' },
+        400,
+      )
+    }
     const [created] = await db
       .insert(datasetVersions)
       .values({
@@ -364,6 +469,16 @@ export const draftsRoute = new Hono<AppEnv>()
       })
       .returning(summaryColumns)
     if (!created) return c.json({ error: 'Could not create the draft' }, 500)
+    if (from) {
+      try {
+        const copied = await copyVersionInto(db, from, created.id, actorOf(c))
+        return c.json({ item: draftSummarySchema.parse({ ...created, rowCount: copied }) }, 201)
+      } catch (error) {
+        // Never leave a half-copied draft behind (its rows go with it: ON DELETE CASCADE).
+        await db.delete(datasetVersions).where(isDraft(created.id))
+        throw error
+      }
+    }
     // Restore path 2: "draft created from backup <file date>, state X, version N".
     await auditInsert(db, {
       actorEmail: actorOf(c),

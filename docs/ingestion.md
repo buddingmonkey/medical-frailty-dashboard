@@ -140,6 +140,39 @@ cannot publish rows that changed after the checks ran.
 Publishing, rollback and backups are described in `docs/data-model.md` ("Replacing a state's
 list").
 
+## Correcting a published list
+
+A list published with a mistake the rows already show (NH, 2026-12-03: the DX Codes sheet's
+Y/N column read the wrong way round) is fixed in a copy, without reading the file again.
+Schemas: `packages/shared/src/draft-edit.ts`; routes: `apps/api/src/routes/admin/draft-entries.ts`
+and the copy in `drafts.ts`.
+
+- **Copy**: `POST /api/admin/drafts` with `fromVersionId` (a published or superseded version of
+  the same state). The server copies every entry (all columns but `id` and `version_id`), the
+  version's sources, and one `draft_parts` row per (source, part) with `expected_entries` equal
+  to what was copied, so "upload stopped half way" stays quiet. Invalid-row counts and named
+  states come from the old part. Audit `draft.copy`. A state may have more than one open
+  draft, as with any draft. The checks then ask to confirm "same files as the published
+  version".
+- **List**: `GET /api/admin/drafts/:id/entries` filters by part, state category and
+  subcategory, code system, qualification, the source's qualification cell
+  (`attributes_json.qualificationValue`) and a text search (`q`), 200 rows a page at most. Each
+  facet counts its values under every other filter, not its own.
+- **Bulk**: `POST /api/admin/drafts/:id/entries/bulk` with the same filter and `set`
+  (qualification, basis, code system, category, subcategory) or `drop: true`; `preview: true`
+  counts without writing. One request is one batch. Rows that already hold the new values are
+  not counted. A new **code system** reads each raw code again (`recodeEntry`: shape and
+  padding); rows it does not fit are left unchanged and listed (`misfits`), the rest change. A
+  **drop** lowers each part's `expected_entries` by the rows it drops. Audit `draft.edit`
+  (filter, set or drop, count).
+- **One row**: `PATCH /api/admin/drafts/:id/entries/:entryId` (the bulk fields, the raw code,
+  the published description) and `POST …/:entryId/drop`. A new raw code must read as exactly
+  one code. Audit `draft.edit_row`.
+- Every write needs status 'draft' (checked again inside each statement) and clears the stored
+  report. The checks' token now covers each entry's edited fields, so an edit after the checks
+  ran means running them again. Publish is unchanged. The diff compares codes, descriptions and
+  categories only: a qualification fix shows no changes there.
+
 ## Parser adapters (`apps/web/src/ingest/`)
 
 Each adapter: `(file: File) => Promise<RawTable[]>` (one table per PDF page group or Excel sheet).
