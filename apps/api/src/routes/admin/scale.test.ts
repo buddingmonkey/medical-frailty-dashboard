@@ -487,8 +487,9 @@ describe('a 17,000-entry state list (New Hampshire)', () => {
       filter: { part: 'ICD-10', qualificationValue: 'N' },
       set: { qualification: 'standalone' },
     })
+    // Every ICD-10 row's qualification flipped, and the diff lists each one.
     const fixedSizes = await checkAndPublish(copy.id, 'NH corrected')
-    expect(fixedSizes.changes).toBe(0)
+    expect(fixedSizes.changes).toBe(11_397)
 
     const [nh] = await db
       .select({ n: count() })

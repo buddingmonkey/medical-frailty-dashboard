@@ -9,7 +9,13 @@ import '../../test/ui-sdk-stubs'
 import { server } from '../../test/msw-server'
 import PublishPanel from './PublishPanel.vue'
 
-const counts = { added: 0, removed: 3, descriptionChanged: 0, categoryChanged: 0 }
+const counts = {
+  added: 0,
+  removed: 3,
+  descriptionChanged: 0,
+  categoryChanged: 0,
+  qualificationChanged: 0,
+}
 
 function checks(canPublish = true): DraftChecksResponse {
   return {

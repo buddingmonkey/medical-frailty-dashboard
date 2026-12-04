@@ -88,7 +88,7 @@ ones, type the state code), or **info**.
 | Rows the source marks as excluded (e.g. GA "Yes/No" = No) | confirm (they are stored with `attributes.included=false` and never shown as frail codes) |
 | Duplicate entries (same code + category) | info (deduplicated automatically) |
 | Rows still flagged in review | confirm |
-| Same source file hash as the published version | confirm ("nothing changed?") |
+| Same source file hash as the published version, and the diff has no changes at all | confirm ("nothing changed?") |
 | Summary: added, removed, changed description, changed category, per code system | info |
 
 **Implementation:** `runChecks` and `verifyConfirmations` in `packages/shared/src/checks.ts`
@@ -97,7 +97,8 @@ ones, type the state code), or **info**.
 - A **code** is its code system, match kind, code and range end. The same code under two
   categories (MT `Z74.09`) is one code; moving it to another category is "category changed",
   not a removal plus an addition. A range `32851-32854` and an exact `32851` are different
-  codes.
+  codes. A code whose qualification (or its basis) changed is "qualification changed"; before
+  and after show the public labels, with the basis only when the basis changed.
 - **Invalid share** = invalid rows ÷ (valid + invalid rows). "Removed" = published codes the
   draft lacks ÷ published codes. "Row count change" compares entry rows.
 - **Unknown ICD-10-CM** counts distinct codes, wildcard prefixes and range ends.
@@ -152,8 +153,8 @@ and the copy in `drafts.ts`.
   version's sources, and one `draft_parts` row per (source, part) with `expected_entries` equal
   to what was copied, so "upload stopped half way" stays quiet. Invalid-row counts and named
   states come from the old part. Audit `draft.copy`. A state may have more than one open
-  draft, as with any draft. The checks then ask to confirm "same files as the published
-  version".
+  draft, as with any draft. Until a row changes, the checks ask to confirm "same files as the
+  published version"; after an edit the diff shows it and they no longer ask.
 - **List**: `GET /api/admin/drafts/:id/entries` filters by part, state category and
   subcategory, code system, qualification, the source's qualification cell
   (`attributes_json.qualificationValue`) and a text search (`q`), 200 rows a page at most. Each
@@ -170,8 +171,12 @@ and the copy in `drafts.ts`.
   one code. Audit `draft.edit_row`.
 - Every write needs status 'draft' (checked again inside each statement) and clears the stored
   report. The checks' token now covers each entry's edited fields, so an edit after the checks
-  ran means running them again. Publish is unchanged. The diff compares codes, descriptions and
-  categories only: a qualification fix shows no changes there.
+  ran means running them again. Publish is unchanged. A qualification fix shows in the diff as
+  "Qualification changed", one line per code.
+- **Screens**: **Versions → Copy vN to a new draft** (published and earlier versions), then the
+  **Edit entries** section of the draft page (`DraftEntryEditor.vue`, its own chunk): filter
+  menus from the facets, **Change the rows shown** (preview, then apply), and per-row Edit and
+  Drop.
 
 ## Parser adapters (`apps/web/src/ingest/`)
 

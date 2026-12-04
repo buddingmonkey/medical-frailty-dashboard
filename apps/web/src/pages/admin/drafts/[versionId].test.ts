@@ -35,6 +35,7 @@ const counts = (added: number, removed = 0) => ({
   removed,
   descriptionChanged: 0,
   categoryChanged: 0,
+  qualificationChanged: 0,
 })
 
 const checks = {

@@ -65,4 +65,36 @@ describe('/admin/versions', () => {
     expect(rollbacks).toEqual([{ versionId: 5 }])
     expect(screen.getByRole('link', { name: 'Versions' }).getAttribute('aria-current')).toBe('page')
   })
+
+  it('copies the public version into a new draft and opens it', async () => {
+    fakeApi()
+    const copies: unknown[] = []
+    server.use(
+      http.post('/api/admin/drafts', async ({ request }) => {
+        copies.push(await request.json())
+        return HttpResponse.json(
+          { item: { ...version(12, 4, 'draft'), stateId: 'MT', label: null } },
+          { status: 201 },
+        )
+      }),
+    )
+    const user = userEvent.setup()
+    const { router } = await renderRoute('/admin/versions')
+    await screen.findByRole('option', { name: 'Montana' })
+    await user.selectOptions(screen.getByLabelText('State'), 'MT')
+    const table = await screen.findByRole('table', { name: 'Versions of Montana' })
+    expect(
+      within(table).getByRole('button', {
+        name: 'About Copy to a new draft',
+        description: /public list does not change/,
+      }),
+    ).toBeTruthy()
+    // The earlier version can be copied too; a draft cannot.
+    expect(within(table).getByRole('button', { name: 'Copy v1 to a new draft' })).toBeTruthy()
+    expect(within(table).queryByRole('button', { name: 'Copy v3 to a new draft' })).toBeNull()
+
+    await user.click(within(table).getByRole('button', { name: 'Copy v2 to a new draft' }))
+    await expect.poll(() => router.currentRoute.value.path).toBe('/admin/drafts/12')
+    expect(copies).toEqual([{ stateId: 'MT', fromVersionId: 8 }])
+  })
 })
