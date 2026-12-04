@@ -4,7 +4,9 @@ import {
   coverageRebuildResponseSchema,
   DRAFT_CHUNK,
   type DraftEntry,
+  draftBulkEditResponseSchema,
   draftChecksResponseSchema,
+  draftEntriesResponseSchema,
   draftSummarySchema,
   type LawCategory,
   parseCodeCell,
@@ -228,11 +230,16 @@ function sheetEntries(sheet: string, system: CodeSystem, raws: string[]): DraftE
       stateCategory: NH_CATEGORIES[i % NH_CATEGORIES.length] ?? '',
       stateSubcategory: '',
       tier: '',
-      // 29 ICD codes need supporting documentation (a Y/N column).
+      // 29 ICD codes need supporting documentation (a Y/N column). The column was read the
+      // wrong way round, as on production in 2026-12: "Y" rows came out standalone.
       qualification: system === 'icd10cm' && i % 379 === 0 ? 'needs_support' : 'standalone',
       qualificationBasis: 'published',
       sourceLocator: `${sheet} row ${String(i + 2)}`,
-      attributes: { included: true, flags: [] },
+      attributes: {
+        included: true,
+        flags: [],
+        ...(system === 'icd10cm' ? { qualificationValue: i % 379 === 0 ? 'N' : 'Y' } : {}),
+      },
     }
   })
 }
@@ -435,6 +442,53 @@ describe('a 17,000-entry state list (New Hampshire)', () => {
     const secondSizes = await checkAndPublish(second, 'NH second')
     // The full backup reads every version's entries, 500 rows per query.
     await timed('full backup download', '/api/admin/backup')
+
+    // Correcting the published list without the file (docs/ingestion.md, "Correcting a
+    // published list"): copy it into a draft, filter, change the code system of a whole sheet
+    // and back, fix the reversed Y/N column, then publish.
+    const { text: copyText } = await timed('copy version to draft', '/api/admin/drafts', 'POST', {
+      stateId: 'NH',
+      fromVersionId: second,
+    })
+    const copy = draftSummarySchema.parse((JSON.parse(copyText) as { item: unknown }).item)
+    expect(copy.rowCount).toBe(total)
+    const editPath = `/api/admin/drafts/${String(copy.id)}`
+    const listed = draftEntriesResponseSchema.parse(
+      JSON.parse(
+        (await timed('list draft entries', `${editPath}/entries?part=ICD-10&pageSize=200`)).text,
+      ),
+    )
+    expect(listed.total).toBe(11_397)
+    expect(listed.facets.part).toHaveLength(NH_SHEETS.length)
+    await timed('list draft entries', `${editPath}/entries?q=description&page=50&pageSize=200`)
+    const bulk = async (step: string, body: object) =>
+      draftBulkEditResponseSchema.parse(
+        JSON.parse((await timed(step, `${editPath}/entries/bulk`, 'POST', body)).text),
+      )
+    const toOther = { filter: { part: 'ICD-10' }, set: { codeSystem: 'other' } }
+    const otherPreview = await bulk('bulk code system preview', { ...toOther, preview: true })
+    // Wildcards (every 50th code) do not fit 'other' and stay as they are.
+    expect(otherPreview.misfits).toBe(227)
+    expect((await bulk('bulk code system', toOther)).changed).toBe(11_397 - 227)
+    expect(
+      (
+        await bulk('bulk code system', {
+          filter: { part: 'ICD-10', codeSystem: 'other' },
+          set: { codeSystem: 'icd10cm' },
+        })
+      ).changed,
+    ).toBe(11_397 - 227)
+    const fix = { filter: { part: 'ICD-10', qualificationValue: 'Y' } }
+    expect(
+      (await bulk('bulk qualification', { ...fix, set: { qualification: 'needs_support' } }))
+        .changed,
+    ).toBe(11_397 - 31)
+    await bulk('bulk qualification', {
+      filter: { part: 'ICD-10', qualificationValue: 'N' },
+      set: { qualification: 'standalone' },
+    })
+    const fixedSizes = await checkAndPublish(copy.id, 'NH corrected')
+    expect(fixedSizes.changes).toBe(0)
 
     const [nh] = await db
       .select({ n: count() })

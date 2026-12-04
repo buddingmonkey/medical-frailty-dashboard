@@ -18,6 +18,7 @@ import { categoriesRoute } from './routes/admin/categories'
 import { coverageRoute } from './routes/admin/coverage'
 import { columnProfilesRoute } from './routes/admin/column-profiles'
 import { conditionGroupsRoute } from './routes/admin/condition-groups'
+import { draftEntriesRoute } from './routes/admin/draft-entries'
 import { draftsRoute } from './routes/admin/drafts'
 import { launchReadinessRoute } from './routes/admin/launch-readiness'
 import { maintenanceRoute, weeklyBackupRoute } from './routes/admin/maintenance'
@@ -112,6 +113,7 @@ export function createApp({ getJwks, aiComplete = claudeComplete }: AppDeps) {
   app.route('/api/admin/column-profiles', columnProfilesRoute)
   app.route('/api/admin/ref-codes', refCodesRoute)
   app.route('/api/admin/drafts', draftsRoute)
+  app.route('/api/admin/drafts', draftEntriesRoute)
   app.route('/api/admin/ai-cleanup', aiCleanupRoute(aiComplete))
 
   // Unknown API paths get a JSON 404, never the SPA's index.html.

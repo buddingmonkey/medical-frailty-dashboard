@@ -84,6 +84,22 @@ this is the second file or table of the same list. Sending the same table again 
 Tick each confirmation, type the state code where asked, and publish. The previous list is
 backed up and stays one click away under **Versions → Restore**.
 
+## Fixing a mistake in a published list
+
+When the published list is wrong in a way you can describe by its rows (for example, every
+"Y" on one sheet was read as "does not need documentation"), you do not need the file again.
+
+1. Open **Versions** for the state and choose **Copy into a new draft** on the published
+   version. The draft holds every row as published.
+2. In the draft editor, filter the rows: by sheet, category, code system, qualification, or the
+   value the state wrote in its qualification column. The counts beside each filter show how
+   many rows match.
+3. Choose the change (for example, qualification "needs documentation") and preview it. The
+   preview says how many rows will change. Apply it. Repeat for the other value if needed.
+4. To fix or remove a single row, open it and edit or drop it.
+5. Read the checks and publish as usual (steps 5 and 6). "Same files as the published version"
+   is expected here; confirm it.
+
 ## 7. Map to comparison categories (Admin → Mappings)
 
 Choose the state. Each of its categories needs one or more comparison categories (called

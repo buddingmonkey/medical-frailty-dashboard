@@ -83,12 +83,22 @@ export const draftFromBackupSchema = z.object({
 export type DraftFromBackup = z.infer<typeof draftFromBackupSchema>
 
 /** Body of `POST /api/admin/drafts`. */
-export const draftCreateSchema = z.object({
-  stateId,
-  label: z.string().trim().max(200).default(''),
-  /** Set by restore path 2 (/admin/restore); the audit row then says which backup. */
-  fromBackup: draftFromBackupSchema.optional(),
-})
+export const draftCreateSchema = z
+  .object({
+    stateId,
+    label: z.string().trim().max(200).default(''),
+    /** Set by restore path 2 (/admin/restore); the audit row then says which backup. */
+    fromBackup: draftFromBackupSchema.optional(),
+    /**
+     * A published or superseded version of the same state: the server copies its entries,
+     * sources and parts into the new draft (docs/ingestion.md, "Correcting a published list").
+     */
+    fromVersionId: id.optional(),
+  })
+  .refine(
+    (b) => b.fromBackup === undefined || b.fromVersionId === undefined,
+    'A draft comes from a backup or from a version, not both.',
+  )
 
 /** A table or sheet of a source file ("Pages 2–294", "Sheet1"). */
 const part = z.string().trim().min(1).max(200)
