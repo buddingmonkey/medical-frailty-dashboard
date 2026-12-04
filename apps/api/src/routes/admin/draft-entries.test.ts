@@ -226,8 +226,11 @@ describe('correcting a published list in a draft', () => {
         removed: 0,
         descriptionChanged: 0,
         categoryChanged: 0,
+        qualificationChanged: 0,
       })
       expect(report.checks.find((c) => c.id === 'incomplete_upload')?.triggered).toBe(false)
+      // Same files and no change at all: the checks ask "nothing changed?".
+      expect(report.checks.find((c) => c.id === 'same_source')?.triggered).toBe(true)
 
       const [audit] = await audits('draft.copy')
       expect(audit?.target).toBe(`version:${String(copy.id)}`)
@@ -501,15 +504,25 @@ describe('correcting a published list in a draft', () => {
     await bulkOk(copy.id, DX_FIX)
     await bulkOk(copy.id, DX_FIX_N)
 
-    // The checks' diff compares codes, descriptions and categories: a qualification fix
-    // changes none of them.
+    // The diff shows each qualification fix, and the same files with changed rows are not
+    // "nothing changed?".
     const report = await publish(copy.id)
     expect(report.diff.totals).toEqual({
       added: 0,
       removed: 0,
       descriptionChanged: 0,
       categoryChanged: 0,
+      qualificationChanged: 4,
     })
+    expect(report.diff.bySystem.icd10cm?.qualificationChanged).toBe(4)
+    expect(report.diff.changes.find((c) => c.code === 'F20.0')).toEqual({
+      kind: 'qualification_changed',
+      codeSystem: 'icd10cm',
+      code: 'F20.0',
+      before: 'Enough by itself',
+      after: 'Needs another code or documentation',
+    })
+    expect(report.checks.find((c) => c.id === 'same_source')?.triggered).toBe(false)
 
     const [nh] = await db
       .select({ publishedVersionId: states.publishedVersionId })

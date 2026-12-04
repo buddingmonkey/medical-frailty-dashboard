@@ -39,9 +39,9 @@ export function getJson<T>(url: string, schema: z.ZodType<T>): Promise<T> {
   return apiRequest(url, schema)
 }
 
-/** POST or PUT a JSON body (admin writes must be JSON; docs/security.md). */
+/** POST, PUT or PATCH a JSON body (admin writes must be JSON; docs/security.md). */
 export function sendJson<T>(
-  method: 'POST' | 'PUT',
+  method: 'POST' | 'PUT' | 'PATCH',
   url: string,
   body: unknown,
   schema: z.ZodType<T>,

@@ -87,18 +87,26 @@ backed up and stays one click away under **Versions → Restore**.
 ## Fixing a mistake in a published list
 
 When the published list is wrong in a way you can describe by its rows (for example, every
-"Y" on one sheet was read as "does not need documentation"), you do not need the file again.
+"Y" on one sheet was read as "Enough by itself"), you do not need the file again.
 
-1. Open **Versions** for the state and choose **Copy into a new draft** on the published
-   version. The draft holds every row as published.
-2. In the draft editor, filter the rows: by sheet, category, code system, qualification, or the
-   value the state wrote in its qualification column. The counts beside each filter show how
-   many rows match.
-3. Choose the change (for example, qualification "needs documentation") and preview it. The
-   preview says how many rows will change. Apply it. Repeat for the other value if needed.
-4. To fix or remove a single row, open it and edit or drop it.
-5. Read the checks and publish as usual (steps 5 and 6). "Same files as the published version"
-   is expected here; confirm it.
+1. Open **Versions**, choose the state, and click **Copy v2 to a new draft** (the number is the
+   version's) on the public version. The new draft opens with every row as published.
+2. In **Edit entries**, narrow the rows with the menus: **Sheet**, **Category**, **Code
+   system**, **Qualification** and **Source value** (the value the state wrote in its
+   qualification column, shown only when the file had one). Each option shows how many rows
+   it has, and the line under the menus says how many rows match.
+3. Under **Change the rows shown**, choose what to **Change** (Qualification, Qualification
+   basis, Code system, Category, or Drop the rows) and the **New value**, then click
+   **Preview the change**. The preview says how many rows will change; for a code system it
+   also says how many codes do not fit and stay unchanged. Click **Apply to N rows**.
+4. To fix or remove one row, click its **Edit** or **Drop** button in the table.
+5. The checks run again by themselves after each change. The diff lists each changed code, for
+   example under **Qualification changed**. Publish as usual (steps 5 and 6).
+
+New Hampshire example (DX Codes sheet read the wrong way round): **Sheet** = DX Codes,
+**Source value** = Y, **Change** = Qualification, **New value** = Needs another code or
+documentation, preview, apply. Then **Source value** = N, **New value** = Enough by itself,
+preview, apply.
 
 ## 7. Map to comparison categories (Admin → Mappings)
 

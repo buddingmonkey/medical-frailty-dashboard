@@ -158,6 +158,8 @@ async function checkEntries(db: Db, versionId: number): Promise<CheckEntry[]> {
       descriptionPublished: entries.descriptionPublished,
       attributesJson: entries.attributesJson,
       stateFederalCategories: entries.stateFederalCategories,
+      qualification: entries.qualification,
+      qualificationBasis: entries.qualificationBasis,
     })
     .from(entries)
     .where(eq(entries.versionId, versionId))
@@ -175,6 +177,8 @@ async function checkEntries(db: Db, versionId: number): Promise<CheckEntry[]> {
       included: attributes.success ? attributes.data.included : true,
       unresolvedFlags: attributes.success ? attributes.data.flags : [],
       stateFederalCategories: decodeStateFederal(r.stateFederalCategories),
+      qualification: r.qualification,
+      qualificationBasis: r.qualificationBasis,
     }
   })
 }

@@ -20,6 +20,8 @@ const entry = (codeNorm: string, overrides: Partial<CheckEntry> = {}): CheckEntr
   descriptionPublished: `Description of ${codeNorm}`,
   included: true,
   unresolvedFlags: [],
+  qualification: 'standalone',
+  qualificationBasis: 'published',
   ...overrides,
 })
 
@@ -59,6 +61,7 @@ describe('runChecks', () => {
       removed: 0,
       descriptionChanged: 0,
       categoryChanged: 0,
+      qualificationChanged: 0,
     })
   })
 
@@ -204,6 +207,16 @@ describe('runChecks', () => {
     expect(triggered(input)).toContain('same_source')
   })
 
+  it('does not ask "nothing changed?" when the same files have edited rows (a corrected copy)', () => {
+    const input = base()
+    input.draft.sourceSha256s = ['a']
+    input.draft.entries = input.draft.entries.map((e, i) =>
+      i === 0 ? { ...e, qualification: 'needs_support' as const } : e,
+    )
+    input.published = { entries: codes(100), sourceSha256s: ['a'] }
+    expect(triggered(input)).not.toContain('same_source')
+  })
+
   it('handles a first upload with no published version', () => {
     const input = base({ published: null })
     const report = runChecks(input)
@@ -240,18 +253,26 @@ describe('diff', () => {
         published: { entries: published, sourceSha256s: [] },
       }),
     )
-    expect(diff.totals).toEqual({ added: 1, removed: 2, descriptionChanged: 1, categoryChanged: 1 })
+    expect(diff.totals).toEqual({
+      added: 1,
+      removed: 2,
+      descriptionChanged: 1,
+      categoryChanged: 1,
+      qualificationChanged: 0,
+    })
     expect(diff.bySystem.icd10cm).toEqual({
       added: 1,
       removed: 1,
       descriptionChanged: 1,
       categoryChanged: 1,
+      qualificationChanged: 0,
     })
     expect(diff.bySystem.cpt).toEqual({
       added: 0,
       removed: 1,
       descriptionChanged: 0,
       categoryChanged: 0,
+      qualificationChanged: 0,
     })
     expect(diff.changes.find((c) => c.kind === 'category_changed')).toMatchObject({
       code: 'F20.3',
@@ -286,6 +307,57 @@ describe('diff', () => {
         code: 'F20.0',
         before: 'Schizophrenia',
         after: 'Schizophrenia (state’s federal category: Substance use disorder)',
+      },
+    ])
+  })
+
+  const diffOf = (draft: CheckEntry[], published: CheckEntry[]) =>
+    runChecks(
+      base({
+        draft: {
+          entries: draft,
+          invalidRowCount: 0,
+          incompleteSources: [],
+          sourceSha256s: [],
+          namedStateIds: [],
+        },
+        published: { entries: published, sourceSha256s: [] },
+      }),
+    ).diff
+
+  it('reports a changed qualification with the labels the public site shows (NH fix)', () => {
+    const diff = diffOf(
+      [
+        entry('F200', { qualification: 'needs_support' }),
+        entry('F201'),
+        entry('99213', { codeSystem: 'cpt' }),
+      ],
+      [entry('F200'), entry('F201'), entry('99213', { codeSystem: 'cpt' })],
+    )
+    expect(diff.totals.qualificationChanged).toBe(1)
+    expect(diff.bySystem.icd10cm?.qualificationChanged).toBe(1)
+    expect(diff.bySystem.cpt?.qualificationChanged).toBe(0)
+    expect(diff.changes).toEqual([
+      {
+        kind: 'qualification_changed',
+        codeSystem: 'icd10cm',
+        code: 'F20.0',
+        before: 'Enough by itself',
+        after: 'Needs another code or documentation',
+      },
+    ])
+  })
+
+  it('names the basis in a qualification change only when the basis differs', () => {
+    const diff = diffOf([entry('F200', { qualificationBasis: 'inferred' })], [entry('F200')])
+    expect(diff.changes).toEqual([
+      {
+        kind: 'qualification_changed',
+        codeSystem: 'icd10cm',
+        code: 'F20.0',
+        before: 'Enough by itself (Stated by the state)',
+        after:
+          'Enough by itself (Inferred by this site from the state’s documents (not stated by the state))',
       },
     ])
   })
