@@ -82,6 +82,12 @@ const CPT = /^(?:\d{5}|\d{4}[FTU])$/
 const HCPCS = /^[A-V]\d{4}$/
 /** UB-04 revenue codes: 4 digits, often printed without the leading zero. */
 const REVENUE = /^\d{3,4}$/
+/**
+ * A UB-04 revenue code family as states write it: the first three digits with the leading zero
+ * (`065`, `065X`, `065*`) mean 0650–0659 (MN). `000`–`009` are not families: the only 4-digit
+ * codes there are `0001` and `0022`–`0024`. Stored as the prefix `065`, shown as `065X`.
+ */
+const REVENUE_FAMILY = /^(0[1-9]\d)[X*]?$/
 /** State-published drug class codes (LA): short alphanumerics. */
 const DRUG_CLASS = /^[0-9A-Z]{2,6}$/
 /** CMS MS-DRG: exactly 3 digits, stored with leading zeros. Only set from the source. */
@@ -122,7 +128,8 @@ const SHAPES: Record<CodeSystem, RegExp | null> = {
 
 /**
  * Codes that lose leading zeros in numeric cells: `912` → `0912`, `1` → `001`, `4` → `04`.
- * Types of bill are printed with 3 digits and stored in the 4-digit UB-04 form.
+ * Types of bill are printed with 3 digits and stored in the 4-digit UB-04 form. A 3-digit
+ * revenue code that kept its leading zero (`065`) is a family, read before padding.
  */
 const PAD_TO: Partial<Record<CodeSystem, number>> = { revenue: 4, drg: 3, pos: 2, tob: 4 }
 
@@ -189,7 +196,7 @@ export function inferCodeSystem(
 interface Single {
   system: CodeSystem
   norm: string
-  /** Ended in a wildcard (`.x`, `*`, trailing X). */
+  /** Ended in a wildcard (`.x`, `*`, trailing X), or a revenue code family (`065`). */
   wildcard: boolean
   ambiguous: boolean
 }
@@ -210,12 +217,16 @@ function parseSingle(raw: string, options: ParseOptions): Single | CodeProblemKi
   const text = raw.trim().toUpperCase()
   if (text === '') return 'empty'
 
-  // Wildcards exist only for ICD-10-CM. A trailing X is a wildcard; an X followed by more
+  // Wildcards exist only for ICD-10-CM and revenue families. A trailing X is a wildcard; an X followed by more
   // characters is a 7th-character placeholder (`W01.0XXA`) and part of an exact code.
   const wild = wildcardBase(text)
   if (wild && (!options.system || options.system === 'icd10cm')) {
     const norm = normalizeCode(wild)
     if (ICD_CM.test(norm)) return { system: 'icd10cm', norm, wildcard: true, ambiguous: false }
+  }
+  if (!options.system || options.system === 'revenue') {
+    const family = REVENUE_FAMILY.exec(text)?.[1]
+    if (family) return { system: 'revenue', norm: family, wildcard: true, ambiguous: false }
   }
 
   if (options.system === 'ndc') return parseNdc(text)

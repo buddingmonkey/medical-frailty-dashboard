@@ -111,6 +111,7 @@ function differs(set: Omit<DraftEntrySet, 'codeSystem'>): SQL {
     qualificationBasis: sql`entries.qualification_basis`,
     stateCategory: sql`entries.state_category`,
     stateSubcategory: sql`entries.state_subcategory`,
+    tier: sql`entries.tier`,
   } as const
   const parts = (Object.keys(column) as (keyof typeof column)[])
     .filter((key) => set[key] !== undefined)
@@ -129,6 +130,7 @@ interface Recoded {
   qualificationBasis: string
   stateCategory: string
   stateSubcategory: string
+  tier: string | null
 }
 
 /** The rows' new values in chunks of `UPDATE entries … FROM json_each(?)`. */
@@ -149,6 +151,7 @@ function recodeUpdates(db: Db, versionId: number, rows: Recoded[]) {
           r.qualificationBasis,
           r.stateCategory,
           r.stateSubcategory,
+          r.tier,
         ]),
     )
     statements.push(
@@ -164,13 +167,15 @@ function recodeUpdates(db: Db, versionId: number, rows: Recoded[]) {
           qualificationBasis: sql`j.qb`,
           stateCategory: sql`j.cat`,
           stateSubcategory: sql`j.sub`,
+          tier: sql`j.tier`,
         })
         .from(
           sql`(SELECT json_extract(value, '$[0]') AS id, json_extract(value, '$[1]') AS cs,
               json_extract(value, '$[2]') AS norm, json_extract(value, '$[3]') AS mk,
               json_extract(value, '$[4]') AS re, json_extract(value, '$[5]') AS ic,
               json_extract(value, '$[6]') AS q, json_extract(value, '$[7]') AS qb,
-              json_extract(value, '$[8]') AS cat, json_extract(value, '$[9]') AS sub
+              json_extract(value, '$[8]') AS cat, json_extract(value, '$[9]') AS sub,
+              json_extract(value, '$[10]') AS tier
             FROM json_each(${chunk})) AS j`,
         )
         .where(
@@ -331,6 +336,7 @@ export const draftEntriesRoute = new Hono<AppEnv>()
         qualificationBasis: entries.qualificationBasis,
         stateCategory: entries.stateCategory,
         stateSubcategory: entries.stateSubcategory,
+        tier: entries.tier,
       })
       .from(entries)
       .where(where)
@@ -360,6 +366,7 @@ export const draftEntriesRoute = new Hono<AppEnv>()
         qualificationBasis: plain.qualificationBasis ?? r.qualificationBasis,
         stateCategory: plain.stateCategory ?? r.stateCategory,
         stateSubcategory: plain.stateSubcategory ?? r.stateSubcategory,
+        tier: plain.tier ?? r.tier,
       }
       const same = (Object.keys(next) as (keyof Recoded)[]).every((k) => next[k] === r[k])
       if (!same) updates.push(next)

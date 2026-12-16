@@ -4,6 +4,9 @@ For admins, and for an AI assistant helping one. Written from loading the four s
 (GA, LA, MT, NE) on 2026-11-02 (`docs/devlog/2026-11-02-m2-step11-seed-run.md`). Nothing is
 public until you publish in step 6, and every step before it can be undone.
 
+For the December 2026 batch (GA, MT, ME, MA, MI, MN, NV, NC, OH, UT, WA), the hand fixes for
+each state are in `docs/load-batch-2026-12.md`.
+
 ## Before you start
 
 - Find the state's **official** list: a PDF, Excel or CSV from the state Medicaid agency's site.
@@ -63,6 +66,17 @@ The review table shows what needs you first.
 - **Not in the CMS lists**: worth a look. Louisiana's pharmacy codes (`H2G`) are drug classes:
   filter "Not in the CMS lists" plus each "… / Pharmacy" category, then set "Drug class".
   Outdated codes (`T40.4X1A`) are the state's; keep them as published.
+- **NDCs that lost their leading zeros** (a spreadsheet stored `00054017713` as `54017713`):
+  show them, set their code system to NDC if the file did not, and click **Pad N NDCs to 11
+  digits**. Check a few against the source first: the button cannot tell a lost zero from a
+  short code.
+- **A category that names the federal categories** (North Carolina's "Serious or Complex
+  Medical Condition / Physical/IDD"): **Use the category as the state's federal category**
+  copies it into each row's federal category cell, so a row keeps every category the state
+  named. The button counts only rows whose category is made of federal categories.
+- The review fixes some cells by itself, with a note: a code with a dot in a row labelled HCPCS
+  or CPT reads as ICD-10-CM, and a cell that holds a code and its description (`R63.4
+  Abnormal weight loss`, `A86 – Viral encephalitis`) or a stray dash (`0912 -`) is split.
 - When everything is answered, **Accept flags for all shown** for the rest you checked.
 
 ## 4. Send to a draft
@@ -96,7 +110,7 @@ When the published list is wrong in a way you can describe by its rows (for exam
    qualification column, shown only when the file had one). Each option shows how many rows
    it has, and the line under the menus says how many rows match.
 3. Under **Change the rows shown**, choose what to **Change** (Qualification, Qualification
-   basis, Code system, Category, or Drop the rows) and the **New value**, then click
+   basis, Code system, Category, Tier, or Drop the rows) and the **New value**, then click
    **Preview the change**. The preview says how many rows will change; for a code system it
    also says how many codes do not fit and stay unchanged. Click **Apply to N rows**.
 4. To fix or remove one row, click its **Edit** or **Drop** button in the table.

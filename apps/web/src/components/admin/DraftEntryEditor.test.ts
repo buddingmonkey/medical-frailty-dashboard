@@ -291,6 +291,24 @@ describe('draft editor', () => {
       .toContain('Needs another code or documentation')
   })
 
+  it('changes the tier of the rows shown (UT “Cardiology 2”)', async () => {
+    const calls = fakeApi()
+    const section = await openEditor()
+    const bulk = within(section).getByRole('group', { name: 'Change the rows shown' })
+    await user.selectOptions(within(bulk).getByLabelText('Change'), 'Tier')
+    const previewButton = within(bulk).getByRole('button', { name: 'Preview the change' })
+    expect((previewButton as HTMLButtonElement).disabled).toBe(true)
+    await user.type(within(bulk).getByLabelText('New tier'), ' Tier 2 ')
+    await user.click(within(bulk).getByRole('button', { name: 'Preview the change' }))
+    expect(await within(bulk).findByText('4 rows will change.')).toBeTruthy()
+    await user.click(within(bulk).getByRole('button', { name: 'Apply to 4 rows' }))
+    expect(await within(section).findByText('4 rows changed.')).toBeTruthy()
+    expect(calls.bulk).toEqual([
+      { filter: {}, set: { tier: 'Tier 2' }, preview: true },
+      { filter: {}, set: { tier: 'Tier 2' }, preview: false },
+    ])
+  })
+
   it('starts a new preview when the filter or the change moves', async () => {
     fakeApi()
     const section = await openEditor()

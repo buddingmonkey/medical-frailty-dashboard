@@ -14,6 +14,7 @@ import {
   type DraftEntry,
   draftEntrySchema,
   entryAttributesSchema,
+  legacyRevenueFamily,
   validateDraftEntry,
 } from './drafts'
 import { chosenCategory, overrideSystemSchema } from './category-mapping'
@@ -529,6 +530,17 @@ const namedStates = z
   .max(60)
   .catch([])
 
+/**
+ * A backup row stored before migration 0021 in the old revenue form (`065` as 0065) is read as
+ * the family, as 0021 did to the stored rows. Louisiana is skipped, as 0021 skips it: its rows
+ * keep the old form, which `validateDraftEntry` still accepts (docs/data-model.md).
+ */
+export function upgradeLegacyRevenueFamily(row: BackupEntryRow, stateId: string): BackupEntryRow {
+  if (stateId === 'LA') return row
+  const family = legacyRevenueFamily(row)
+  return family ? { ...row, ...family, includesChildren: 1 } : row
+}
+
 /** An entry row as the draft API takes it (the inverse of the API's `entryRow`). */
 export function toRestoredEntry(row: BackupEntryRow): unknown {
   let attributes: unknown = { included: true, flags: [] }
@@ -572,7 +584,8 @@ export function restorePlan(version: BackupVersion): RestorePlan {
   const sourceIds = new Set(version.sources.map((s) => s.id))
   const partRow = new Map(version.parts.map((p) => [`${String(p.sourceDocumentId)}|${p.part}`, p]))
   const parts = new Map<string, RestorePart>()
-  for (const [index, row] of version.entries.entries()) {
+  for (const [index, stored] of version.entries.entries()) {
+    const row = upgradeLegacyRevenueFamily(stored, version.version.stateId)
     if (!sourceIds.has(row.sourceDocumentId)) {
       note(`Entry ${String(index + 1)} cites a source the backup does not hold.`)
       continue

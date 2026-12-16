@@ -55,10 +55,19 @@ Each row ends up in one of four states:
 - **Code system** comes from, in order: the admin's edit, the source's code-system column
   (`codeSystemFromText`: "ICD-10", "CPT", "Revenue Code", "DRG", "SNOMED", "LOINC", "POS",
   "TOB", "MedID", ...; unknown text is noted and the code's shape decides), the code's shape.
-  A "HCPCS" column also holds CPT (HCPCS Level I) codes: they are read as CPT (UT).
+  A "HCPCS" column also holds CPT (HCPCS Level I) codes: they are read as CPT (UT). A code
+  with a dot is never HCPCS or CPT: in such a row, a cell that reads by shape as ICD-10-CM
+  only is ICD-10-CM (NV: `E10.10` under "HCPCS Level II" had read as the HCPCS code E1010).
+  Both readings are silent, like any code system read from the code's shape.
 - **Code and description in one cell** (MN `T40.0X1A        Poisoning by …`): when the code
   is followed by 2 or more spaces or a tab, and the description cell is empty, the review reads
-  the code and moves the rest to the description, with a note.
+  the code and moves the rest to the description, with a note. When the whole cell cannot be
+  read, it also splits after one space, with an optional dash or in parentheses (`R63.4
+  Abnormal weight loss`, `A86 – Viral encephalitis`, `054–055 (nervous system neoplasms)`),
+  if the code part reads as exactly one code or range and the rest has a 3-letter word and no
+  word that reads as a code (`F20 (excluding F20.81)` stays a problem). With a description
+  already there, only words in parentheses are added to it ("Radiation Oncology (planning)").
+  A lone dash after the code (`0912 -`) is removed, with its own note.
 - **Written without dots** (NE): a checkbox, first guessed from the file (`guessUndottedIcd`:
   more 6–7 character undotted ICD-10-CM codes than dotted codes).
 - **CMS code lists.** The page looks up every exact ICD-10-CM and HCPCS code in `ref_codes`
@@ -69,7 +78,11 @@ Each row ends up in one of four states:
 - **Bulk actions** apply to every row the filters show (status, category / subcategory,
   search in code, description or page): set the code system (LA Pharmacy → Drug class,
   NH's "DRG Codes" sheet → MS-DRG),
-  answer the category question, accept flags.
+  answer the category question, accept flags, **pad NDCs to 11 digits** (`padShortNdc`: NDC
+  rows of 1 to 10 digits only, an admin's choice; `codes.ts` never pads a bare short NDC), and
+  **use the category as the state's federal category** (rows with no federal category cell
+  whose category reads fully as law categories, NC). The state's federal category cell splits
+  on ";", and on "," or " / " when every piece is a category (`parseStateFederalCell`).
 - **Edits** are kept per row key (the locator, `#2` for a repeat) and start over for each
   new table. A row's edit holds only the fields that differ from the file.
 
@@ -164,7 +177,7 @@ and the copy in `drafts.ts`.
   (`attributes_json.qualificationValue`) and a text search (`q`), 200 rows a page at most. Each
   facet counts its values under every other filter, not its own.
 - **Bulk**: `POST /api/admin/drafts/:id/entries/bulk` with the same filter and `set`
-  (qualification, basis, code system, category, subcategory) or `drop: true`; `preview: true`
+  (qualification, basis, code system, category, subcategory, tier) or `drop: true`; `preview: true`
   counts without writing. One request is one batch. Rows that already hold the new values are
   not counted. A new **code system** reads each raw code again (`recodeEntry`: shape and
   padding); rows it does not fit are left unchanged and listed (`misfits`), the rest change. A
@@ -174,7 +187,7 @@ and the copy in `drafts.ts`.
   the published description) and `POST …/:entryId/drop`. A new raw code must read as exactly
   one code. Audit `draft.edit_row`.
 - Every write needs status 'draft' (checked again inside each statement) and clears the stored
-  report. The checks' token now covers each entry's edited fields, so an edit after the checks
+  report. The checks' token now covers each entry's edited fields (tier included), so an edit after the checks
   ran means running them again. Publish is unchanged. A qualification fix shows in the diff as
   "Qualification changed", one line per code.
 - **Screens**: **Versions → Copy vN to a new draft** (published and earlier versions), then the

@@ -255,11 +255,13 @@ export function comparePatternKey(p: Pattern): string {
 }
 
 function wildcardText(system: CodeSystem, norm: string): string {
+  // Revenue code families as UB-04 manuals and states write them: `065X`.
+  if (system === 'revenue') return `${norm}X`
   // ICD-10-CM categories take the dot: `F10.*`; longer codes already have one.
   return system === 'icd10cm' && norm.length === 3 ? `${norm}.*` : `${formatCode(system, norm)}*`
 }
 
-/** An entry as people write it: `F20.0`, `F10.*`, `F41.*–F42.*`, `32851–32854`. */
+/** An entry as people write it: `F20.0`, `F10.*`, `F41.*–F42.*`, `32851–32854`, `065X`. */
 export function displayEntryCode(p: Pattern): string {
   const one = (norm: string) =>
     isWildcard(p) ? wildcardText(p.codeSystem, norm) : formatCode(p.codeSystem, norm)

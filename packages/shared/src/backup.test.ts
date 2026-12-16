@@ -275,6 +275,81 @@ describe('restorePlan', () => {
     ])
   })
 
+  it('reads a revenue family stored the old way (`065` padded to 0065) as the family 065X', () => {
+    const file = { ...formatOne(), version: versionRow(3, 2, 'MN') }
+    file.entries[0] = entryRow(1, 3, { codeSystem: 'revenue', rawCode: '065', codeNorm: '0065' })
+    file.entries[1] = entryRow(2, 3, {
+      codeSystem: 'revenue',
+      rawCode: '065 - 069',
+      codeNorm: '0065',
+      matchKind: 'range',
+      rangeEndNorm: '0069',
+    })
+    const [version] = parseBackup(JSON.stringify(file)).versions
+    if (!version) throw new Error('no version')
+    const plan = restorePlan(version)
+    expect(plan.problems).toEqual([])
+    expect(plan.parts[0]?.entries[0]).toMatchObject({
+      rawCode: '065',
+      codeNorm: '065',
+      matchKind: 'prefix',
+      rangeEndNorm: null,
+      includesChildren: 1,
+    })
+    expect(plan.parts[0]?.entries[1]).toMatchObject({
+      rawCode: '065 - 069',
+      codeNorm: '065',
+      matchKind: 'range',
+      rangeEndNorm: '069',
+      includesChildren: 1,
+    })
+  })
+
+  it('leaves Louisiana’s old 3-digit revenue rows alone (MS-DRGs mislabelled)', () => {
+    const file = formatOne()
+    file.entries[0] = entryRow(1, 3, { codeSystem: 'revenue', rawCode: '054', codeNorm: '0054' })
+    const [version] = parseBackup(JSON.stringify(file)).versions
+    if (!version) throw new Error('no version')
+    expect(version.version.stateId).toBe('LA')
+    const plan = restorePlan(version)
+    expect(plan.problems).toEqual([])
+    expect(plan.parts[0]?.entries[0]).toMatchObject({
+      rawCode: '054',
+      codeNorm: '0054',
+      matchKind: 'exact',
+    })
+  })
+
+  it('restores revenue families stored the new way, and 4-digit codes as written', () => {
+    const file = { ...formatOne(), version: versionRow(3, 2, 'MN') }
+    file.entries[0] = entryRow(1, 3, {
+      codeSystem: 'revenue',
+      rawCode: '065X',
+      codeNorm: '065',
+      matchKind: 'prefix',
+      includesChildren: 1,
+    })
+    file.entries[1] = entryRow(2, 3, { codeSystem: 'revenue', rawCode: '0065', codeNorm: '0065' })
+    const [version] = parseBackup(JSON.stringify(file)).versions
+    if (!version) throw new Error('no version')
+    const plan = restorePlan(version)
+    expect(plan.problems).toEqual([])
+    expect(plan.parts[0]?.entries.map((e) => [e.codeNorm, e.matchKind])).toEqual([
+      ['065', 'prefix'],
+      ['0065', 'exact'],
+    ])
+  })
+
+  it('still refuses a revenue row whose stored code does not fit its raw code', () => {
+    const file = { ...formatOne(), version: versionRow(3, 2, 'MN') }
+    file.entries[0] = entryRow(1, 3, { codeSystem: 'revenue', rawCode: '065', codeNorm: '0066' })
+    const [version] = parseBackup(JSON.stringify(file)).versions
+    if (!version) throw new Error('no version')
+    expect(restorePlan(version).problems).toEqual([
+      'Entry 1: “065” does not match the code sent with it.',
+    ])
+  })
+
   it('names a part for entries stored without one', () => {
     const [version] = parseBackup(JSON.stringify(formatTwo())).versions
     if (!version) throw new Error('no version')
