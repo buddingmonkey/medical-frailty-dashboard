@@ -401,6 +401,69 @@ describe('rebuildPdfTables', () => {
     ])
   })
 
+  it('adds a section column from the heading above each repeated header (UT)', () => {
+    const p = page(
+      1,
+      [30, 130],
+      ['Code', 'Description'],
+      [
+        [55, 'R532', 'FUNCTIONAL QUADRIPLEGIA'],
+        [70, 'Z993', 'DEPENDENCE ON WHEELCHAIR'],
+        [100, 'Code', 'Description'],
+        // Wrapped text just below the header belongs to the row under it, not to Z993.
+        [115, null, 'VASCULAR DEMENTIA, UNSPECIFIED'],
+        [130, 'F0150', 'WITHOUT DISTURBANCE'],
+      ],
+    )
+    p.items.push(item('ADL Tier 1 Diagnoses', 30, 25, HEAD, 12))
+    p.items.push(item('Cancer Tier 2 Diagnoses', 30, 85, HEAD, 12))
+    const { tables } = rebuildPdfTables([p], { name: 'ut.pdf', wrap: 'below' })
+    expect(tables[0]?.header).toEqual(['Code', 'Description', 'Section', 'Tier'])
+    expect(cells(tables)).toEqual([
+      ['R532', 'FUNCTIONAL QUADRIPLEGIA', 'ADL Tier 1 Diagnoses', 'Tier 1'],
+      ['Z993', 'DEPENDENCE ON WHEELCHAIR', 'ADL Tier 1 Diagnoses', 'Tier 1'],
+      [
+        'F0150',
+        'VASCULAR DEMENTIA, UNSPECIFIED WITHOUT DISTURBANCE',
+        'Cancer Tier 2 Diagnoses',
+        'Tier 2',
+      ],
+    ])
+  })
+
+  it('drops a footer that repeats on most pages, apart from its page number (MI)', () => {
+    const pages = [1, 2, 3].map((n) => {
+      const p = page(n, [30, 130], ['Code', 'Description'], [[60, `F2${String(n)}`, 'Text']])
+      p.items.push(item('Rev. 12/8/26', 30, 750), item(`Page ${String(n)} of 3`, 250, 750))
+      return p
+    })
+    const { tables } = rebuildPdfTables(pages, { name: 'mi.pdf', wrap: 'auto' })
+    expect(cells(tables)).toEqual([
+      ['F21', 'Text'],
+      ['F22', 'Text'],
+      ['F23', 'Text'],
+    ])
+  })
+
+  it('reads "CODE - DESCRIPTION" lines as a table when there is no header (MA)', () => {
+    const lines = ['A150 - TUBERCULOSIS OF LUNG', 'A154 - TB - LYMPH NODES', 'A155 - LARYNX']
+    const p: PdfPageText = {
+      page: 2,
+      items: [
+        item('Table 1. ICD-10-CM codes', 30, 20, HEAD),
+        ...lines.map((text, i) => item(text, 30, 40 + 15 * i)),
+      ],
+    }
+    const { tables, titleText } = rebuildPdfTables([p], { name: 'ma.pdf', wrap: 'auto' })
+    expect(tables[0]?.header).toEqual(['Code', 'Description'])
+    expect(cells(tables)).toEqual([
+      ['A150', 'TUBERCULOSIS OF LUNG'],
+      ['A154', 'TB - LYMPH NODES'],
+      ['A155', 'LARYNX'],
+    ])
+    expect(titleText).toBe('Table 1. ICD-10-CM codes')
+  })
+
   it('refuses a file with no text (a scanned image)', () => {
     expect(() =>
       rebuildPdfTables([{ page: 1, items: [] }], { name: 'scan.pdf', wrap: 'auto' }),
