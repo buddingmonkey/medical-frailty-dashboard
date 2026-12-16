@@ -365,6 +365,30 @@ describe('publish and rollback', () => {
     expect(version?.rowCount).toBe(2)
   })
 
+  it('keeps one standalone entry for a code listed alone and with support (Minnesota tiers)', async () => {
+    const id = await draftWith('MT', [
+      entry('F20.0', { tier: 'Tier 2', qualification: 'needs_support', sourceLocator: 'T2 row' }),
+      entry('F20.0', { tier: 'Tier 1', sourceLocator: 'T1 row' }),
+      entry('F20.0', { tier: 'Tier 1', qualification: 'unknown', sourceLocator: 'T1 again' }),
+      // Another category, another system or no standalone twin: kept as they are.
+      entry('F20.0', { stateCategory: 'SUD', qualification: 'needs_support' }),
+      entry('F31.0', { tier: 'Tier 2', qualification: 'needs_support' }),
+      entry('F31.0', { tier: 'Tier 3', qualification: 'supporting_only' }),
+    ])
+    expect((await publishAll(id, 'MT')).status).toBe(200)
+    const rows = await publishedEntries(db, 'MT')
+    expect(
+      rows
+        .map((e) => [e.codeNorm, e.stateCategory, e.tier, e.qualification, e.sourceLocator])
+        .sort(),
+    ).toEqual([
+      ['F200', 'SMI', 'Tier 1', 'standalone', 'T1 row'],
+      ['F200', 'SUD', null, 'needs_support', 'row F20.0'],
+      ['F310', 'SMI', 'Tier 2', 'needs_support', 'row F31.0'],
+      ['F310', 'SMI', 'Tier 3', 'supporting_only', 'row F31.0'],
+    ])
+  })
+
   it('backs up the replaced version to R2 first', async () => {
     const first = await draftWith('MT', [entry('F20.0'), entry('F31.0')])
     await publishAll(first, 'MT')

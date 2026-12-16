@@ -49,6 +49,51 @@ describe('parseStateFederalCell', () => {
     ).toEqual(['sud', 'serious_complex_medical'])
   })
 
+  it('reads Washington’s abbreviations from its Cover Page', () => {
+    const read = (text: string) => parseStateFederalCell(text).categories
+    expect(read('SCMC')).toEqual(['serious_complex_medical'])
+    expect(read('DMD')).toEqual(['disabling_mental_disorder'])
+    expect(read('PD-ID-DD')).toEqual(['physical_idd_adl'])
+    expect(read('SUD')).toEqual(['sud'])
+    expect(read('blind or disabled')).toEqual(['blind_or_disabled'])
+    expect(read('pd id dd; scmc')).toEqual(['physical_idd_adl', 'serious_complex_medical'])
+  })
+
+  it('reads Ohio’s clause letters only when the whole cell is the letter', () => {
+    const read = (text: string) => parseStateFederalCell(text)
+    expect(read('aa').categories).toEqual(['blind_or_disabled'])
+    expect(read('bb').categories).toEqual(['sud'])
+    expect(read('(bb)').categories).toEqual(['sud'])
+    expect(read(' BB ').categories).toEqual(['sud'])
+    expect(read('cc').categories).toEqual(['disabling_mental_disorder'])
+    expect(read('(dd)').categories).toEqual(['physical_idd_adl'])
+    expect(read('EE').categories).toEqual(['serious_complex_medical'])
+    expect(read('Developmental Disability').categories).toEqual(['physical_idd_adl'])
+    expect(read('bb abuse')).toEqual({ categories: [], unknown: ['bb abuse'] })
+    expect(read('Feeding').unknown).toEqual(['Feeding'])
+    expect(read('ff').unknown).toEqual(['ff'])
+  })
+
+  it('reads Nevada’s and Montana’s spellings', () => {
+    const read = (text: string) => parseStateFederalCell(text).categories
+    expect(read('Serious or Complex Medical Condition*')).toEqual(['serious_complex_medical'])
+    expect(read('Physical Intellectual Developmental Disability')).toEqual(['physical_idd_adl'])
+    expect(read('Physical Intellectual or Developmental Disability')).toEqual(['physical_idd_adl'])
+    expect(read('Diabling Mental Disorder')).toEqual(['disabling_mental_disorder'])
+    expect(read('Blind or Disabled')).toEqual(['blind_or_disabled'])
+    expect(read('Blind/Disabled')).toEqual(['blind_or_disabled'])
+    expect(read('B')).toEqual(['blind_or_disabled'])
+    expect(read('SID-SDD-SPD')).toEqual(['physical_idd_adl'])
+    expect(read('SID-SDD-SPD, SCMC')).toEqual(['physical_idd_adl', 'serious_complex_medical'])
+  })
+
+  it('splits on “,” only when every part is a category', () => {
+    expect(parseStateFederalCell('SCMC, frailty')).toEqual({
+      categories: [],
+      unknown: ['SCMC, frailty'],
+    })
+  })
+
   it('reads an empty cell as none', () => {
     expect(parseStateFederalCell('')).toEqual({ categories: [], unknown: [] })
     expect(parseStateFederalCell(' ; ')).toEqual({ categories: [], unknown: [] })

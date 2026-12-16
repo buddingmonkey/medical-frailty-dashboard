@@ -377,11 +377,16 @@ export function runChecks(input: CheckInput): CheckReport {
     excluded,
   )
 
+  // As publish merges them: a row whose code is also standalone under the same category and
+  // subcategory (any tier) goes first, then repeats of the same code, category and tier.
+  const scopeKey = (e: CheckEntry) => `${codeKey(e)}|${e.stateCategory}|${e.stateSubcategory}`
+  const standalone = new Set(entries.filter((e) => e.qualification === 'standalone').map(scopeKey))
   const seen = new Set<string>()
   let duplicates = 0
   for (const e of entries) {
-    const key = `${codeKey(e)}|${e.stateCategory}|${e.stateSubcategory}|${e.tier}`
-    if (seen.has(key)) duplicates++
+    const key = `${scopeKey(e)}|${e.tier}`
+    if (e.qualification !== 'standalone' && standalone.has(scopeKey(e))) duplicates++
+    else if (seen.has(key)) duplicates++
     else seen.add(key)
   }
   add(
