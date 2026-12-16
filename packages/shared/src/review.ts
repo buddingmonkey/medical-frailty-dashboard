@@ -253,11 +253,26 @@ function parseCell(raw: string, options: ParseOptions) {
 const DASH_ONLY = /^[-\u2013\u2014]$/
 const LEADING_DASH = /^[-\u2013\u2014]\s*/
 
+const ALNUM = /[0-9A-Za-z]/
+const ALNUM_OR_STAR = /[0-9A-Za-z*]/
+
+/**
+ * The word without leading punctuation and without trailing punctuation other than `*`. A loop,
+ * not a regex: `[^…]+$` backtracks polynomially on a long run of punctuation (CodeQL).
+ */
+function trimPunctuation(word: string): string {
+  let start = 0
+  while (start < word.length && !ALNUM.test(word.charAt(start))) start += 1
+  let end = word.length
+  while (end > start && !ALNUM_OR_STAR.test(word.charAt(end - 1))) end -= 1
+  return word.slice(start, end)
+}
+
 /** True when a word of the text reads as a code by its shape (`F20.81`, `2019`). */
 function holdsCode(text: string): boolean {
   return text
     .split(/\s+/)
-    .map((word) => word.replace(/^[^0-9A-Za-z]+|[^0-9A-Za-z*]+$/g, ''))
+    .map(trimPunctuation)
     .some((word) => word !== '' && inferCodeSystem(word).system !== null)
 }
 
