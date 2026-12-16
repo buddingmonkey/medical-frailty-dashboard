@@ -262,9 +262,47 @@ export function toDraftEntries(review: ReviewResult): {
   return { entries, invalidRowCount }
 }
 
+/** A stored entry's code columns, as the database or a backup holds them. */
+interface StoredCode {
+  codeSystem: string
+  rawCode: string
+  codeNorm: string
+  matchKind: string
+  rangeEndNorm: string | null
+}
+
+/**
+ * Before migration 0021 a revenue code family written `065` was stored padded, as the code 0065
+ * (a range `065-069` as 0065–0069). 0021 converted those rows except Louisiana's, whose `054`,
+ * `055`, `064`, `065`, `066` are MS-DRGs mislabelled (docs/data-model.md). For a row in that old
+ * form this returns the family the raw code reads as now; for any other row, null.
+ */
+export function legacyRevenueFamily(entry: StoredCode): {
+  codeNorm: string
+  matchKind: DraftEntry['matchKind']
+  rangeEndNorm: string | null
+} | null {
+  if (entry.codeSystem !== 'revenue' || entry.matchKind === 'prefix') return null
+  const parsed = parseCodeCell(entry.rawCode, { system: 'revenue' })
+  const [code] = parsed.codes
+  if (!code || parsed.codes.length !== 1 || parsed.problems.length > 0) return null
+  if (code.includesChildren !== 1) return null
+  const padded = (norm: string | null) => (norm?.length === 3 ? `0${norm}` : norm)
+  const storedKind = code.matchKind === 'prefix' ? 'exact' : code.matchKind
+  if (
+    entry.matchKind !== storedKind ||
+    entry.codeNorm !== padded(code.codeNorm) ||
+    entry.rangeEndNorm !== padded(code.rangeEndNorm)
+  ) {
+    return null
+  }
+  return { codeNorm: code.codeNorm, matchKind: code.matchKind, rangeEndNorm: code.rangeEndNorm }
+}
+
 /**
  * The API's second look at an entry: its raw code, read in its code system, must give exactly
- * the code, match kind and range end the browser sent. Returns a message, or null when fine.
+ * the code, match kind and range end the browser sent, or the revenue form stored before
+ * migration 0021 (`legacyRevenueFamily`). Returns a message, or null when fine.
  */
 export function validateDraftEntry(entry: DraftEntry): string | null {
   const parsed = parseCodeCell(entry.rawCode, { system: entry.codeSystem })
@@ -280,6 +318,8 @@ export function validateDraftEntry(entry: DraftEntry): string | null {
     code.matchKind !== entry.matchKind ||
     code.rangeEndNorm !== entry.rangeEndNorm
   ) {
+    // Louisiana's rows keep the form stored before migration 0021 until the admin edits them.
+    if (legacyRevenueFamily(entry)) return null
     return `“${entry.rawCode}” does not match the code sent with it.`
   }
   return null

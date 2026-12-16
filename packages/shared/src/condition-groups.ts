@@ -119,7 +119,7 @@ export function parseConditionMember(
 /** A member as editable text that `parseConditionMember` reads back the same. */
 export function conditionMemberText(m: ConditionMember): string {
   const start = formatCode(m.codeSystem, m.codeNorm)
-  if (m.matchKind === 'prefix') return `${start}.*`
+  if (m.matchKind === 'prefix') return m.codeSystem === 'revenue' ? `${start}X` : `${start}.*`
   if (m.matchKind === 'range' && m.rangeEndNorm !== null) {
     return `${start}-${formatCode(m.codeSystem, m.rangeEndNorm)}`
   }

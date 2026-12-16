@@ -496,6 +496,7 @@ Pure functions, unit-tested against every pattern found in the seed files:
 | `Z89.*`, `F41.*-F42.*` (LA) | prefix `Z89`; prefix range `F41`–`F42` | Asterisk wildcard; a range whose ends are wildcards covers both whole categories |
 | `32851–32854`, `33230 and 33240`, `E1037-E1224 and E1229-E1295` (NE) | separate entries | Split on `and`, commas and new lines first; en-dash and hyphen are both range marks |
 | `912`, `0100` (LA revenue) | `0912`, `0100` | Revenue codes are 4 digits with leading zeros |
+| `065`, `065X`, `065*`, `065-069` (MN revenue) | prefix `065`, `includes_children=1`, shown `065X`; prefix range `065`–`069` | A 3-digit revenue code that kept its leading zero is the family 0650–0659, as UB-04 manuals write it. `000`–`009` stay padded (`001` → `0001`). Migration 0021 converted rows stored the old way (`0065`); restore converts old backups the same way. **Louisiana is excluded** from both: its `054`, `055`, `064`, `065`, `066` are MS-DRGs mislabelled as revenue codes, and the admin switches them to MS-DRG with a draft edit (project lead, 2026-12-16). Until then `validateDraftEntry` still accepts the old form (`legacyRevenueFamily`), so restore, copy, edits and publish keep those rows |
 | `D57.0X` | prefix `D570` | Trailing X after digits is a wildcard, **except** ICD-10-CM 7th-character placeholders like `W01.0XXA`, which are exact codes. Check against `ref_codes` |
 | `L89.500-L89...` | range `L89500`–? | Truncated range in the MT PDF. Flag for review; do not guess the end |
 | `F20` (3-char category) | exact `F20`, `includes_children=null` | Unclear whether the state means only that code or the whole category. Flag; admin decides per state (a state-level default) |
@@ -548,10 +549,10 @@ action, never inferred, and not in `ref_codes`, so their names are the state's p
 Code pages: `/codes/snomed-ct/…`, `/codes/loinc/100445-6`, `/codes/place-of-service/04`,
 `/codes/type-of-bill/0110`, `/codes/medid/…`. Code search reads 6 or more digits as any of
 NDC, SNOMED CT, MedID and LOINC. Migration 0020 widened the CHECKs the same way as 0019.
-ICD-10-PCS (`icd10pcs`) was allowed from the start. Two readings are left as they were, because
-stored entries are checked by reading their raw code again (`validateDraftEntry`): a CPT code
-in a "HCPCS" column is read as CPT by the review only (`review.ts`), and a 3-digit revenue code
-with its leading zero (MN `065`, meaning 0650–0659) is still padded to `0065`.
+ICD-10-PCS (`icd10pcs`) was allowed from the start. Stored entries are checked by reading their raw code
+again (`validateDraftEntry`), so a reading cannot change without a data migration: a CPT code
+in a "HCPCS" column is still read as CPT by the review only (`review.ts`). The 3-digit revenue
+family (MN `065`, meaning 0650–0659) changed with migration 0021, which rewrote the stored rows.
 
 **Coverage** (`entryCovers`): an exact entry covers itself, plus its children when
 `includes_children = 1`; a prefix covers every code that starts with it; a wildcard range

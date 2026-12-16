@@ -18,8 +18,12 @@ export default defineProject({
       miniflare: {
         bindings: { ENVIRONMENT: 'test', SITE_MODE: 'public', TEST_MIGRATIONS: migrations },
         // Empty D1s for migration tests that start from an older schema, one per test file
-        // (src/db/migration-0019.test.ts, src/db/migration-0020.test.ts).
-        d1Databases: { MIGRATION_DB: 'migration-test', MIGRATION_DB_0020: 'migration-test-0020' },
+        // (src/db/migration-0019.test.ts, -0020.test.ts, -0021.test.ts).
+        d1Databases: {
+          MIGRATION_DB: 'migration-test',
+          MIGRATION_DB_0020: 'migration-test-0020',
+          MIGRATION_DB_0021: 'migration-test-0021',
+        },
       },
     }),
   ],
