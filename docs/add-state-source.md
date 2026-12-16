@@ -4,6 +4,9 @@ For admins, and for an AI assistant helping one. Written from loading the four s
 (GA, LA, MT, NE) on 2026-11-02 (`docs/devlog/2026-11-02-m2-step11-seed-run.md`). Nothing is
 public until you publish in step 6, and every step before it can be undone.
 
+Loading the December 2026 batch (GA, MT, ME, MA, MI, MN, NV, NC, OH, UT, WA)? Its hand fixes,
+state by state, are in `docs/load-batch-2026-12.md`.
+
 ## Before you start
 
 - Find the state's **official** list: a PDF, Excel or CSV from the state Medicaid agency's site.
