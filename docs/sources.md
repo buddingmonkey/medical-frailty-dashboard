@@ -91,11 +91,12 @@ Profiled 2026-12-16 and compared with the July files row by row.
   (modified 2026-10-02) still says "significantly impair their ability to comply", has no note
   about the court ruling, and adds "ADA accessible versions of Attachment A and B are
   forthcoming." Find a source before the site says so.
-- **Reader problems, being fixed** (the July files read cleanly): in A, 67 seven-character codes
-  wrap inside the Code cell (`C50.01` + `1`) and would load as the parent code; B splits into 10
-  tables where the first row's wrapped text joins the header (pages 73, 145, 182, 232, 235); a
-  line-end hyphen moves to Yes/No on 46 rows ("- Yes"); page 303 of B misplaces columns on 11
-  rows.
+- **Reader problems, fixed 2026-12-16:** in A, 67 seven-character codes wrapped inside the Code
+  cell (`C50.01` + `1`) and would have loaded as the parent code; B split into 10 tables where
+  the first row's wrapped text joined the header (pages 73, 145, 182, 232, 235); a line-end
+  hyphen moved to Yes/No on 46 rows; page 303 of B misplaced columns on 11 rows. Now A reads
+  1,687 rows with every wrapped code joined, and B reads 4,491 rows as one table. Still for
+  review: the 11 `C7A` codes Georgia's own print cuts short.
 
 ## Louisiana (LA)
 
@@ -253,9 +254,9 @@ category and the truncated ranges are gone in the December list (see "December 2
 - The DPHHS page (fetched 2026-12-16) cites *Massachusetts v. Oz* and says "Updated Medically
   Frail CE Appendices to reflect the court's ruling will be published shortly." One code name
   still reads "Spina bifida with significant impairment" (`Q05.x`).
-- **Reader problems, being fixed:** the reader gets 3 columns and 502 rows for 314. "IFC
-  Category" prints one line below the other header words, rows are vertically centered (wrapped
-  names sit above and below the code line), and pages 2–7 have narrower columns than page 1.
+- **Reader problems, fixed 2026-12-16:** the reader got 3 columns and 502 rows for 314 ("IFC
+  Category" prints one line below the other header words; rows are vertically centered). It now
+  reads 4 columns and 314 rows, none unreadable.
 
 ## Nebraska (NE)
 
@@ -409,11 +410,11 @@ pairing go in source notes only (no new fields).
   | Exemption Categories (page 2) | 5 | None: code types per category and the qualifying window |
   | Diagnosis Codes | 3,209 | ICD-10-CM, dotted: 2,864 exact, 321 `*` wildcards (`A15.*`, `E08.1*`), 24 bare 3-character codes without `*` |
   | HCPCS Codes | 203 | HCPCS |
-  | CPT Codes | 551 | CPT, 14 ranges (`32666-32671`); no Category II/III |
+  | CPT Codes | 622 | CPT, 14 ranges (`32666-32671`); no Category II/III (the first profile counted 551) |
   | Drug Codes | 348 | NDC, 11 digits; all SUD medication |
   | Revenue Codes | 56 | Revenue, 4 digits |
 
-  4,367 rows, no repeats. Maine marks whole categories with `*`, so a bare code without `*`
+  4,438 rows, no repeats. Maine marks whole categories with `*`, so a bare code without `*`
   reads as "this code only" (inferred by us).
 - **Categories:** the five federal ones, one per row, mapping 1:1: Serious or Complex Medical
   Condition 2,208; Physical, Intellectual, or Developmental Disability 974; Substance Use
@@ -427,10 +428,10 @@ pairing go in source notes only (no new fields).
   (`O09.*`, `O60.*`, `O80.*`, `O82.*`), and `O35.5XX0`–`O35.5XX9` under SUD. Maine names no
   pregnancy exemption; NH treats pregnancy as a separate exclusion. See `docs/legal-review.md`.
 - No AMA notice; the CPT descriptions are Maine's own text.
-- **Reader problems, being fixed:** centered Excel columns lose 691 diagnosis codes on 16 pages
-  and shift cells on about a third of the rest; per-page titles and footers read as rows; the
-  CPT header merges with the wildcard note line; wrapped HCPCS and CPT text sits above and below
-  the code. The PDF is a print of an .xlsx; the workbook would avoid all of this.
+- **Reader problems, fixed 2026-12-16:** centered Excel columns lost 691 diagnosis codes and
+  shifted cells; page titles and footers read as rows; the CPT header merged with a note line.
+  The reader now gets 4,439 rows with 5 unreadable: CPT cells holding lists of codes, for AI
+  cleanup or hand edits. The PDF is a print of an .xlsx; the workbook would still be cleaner.
 
 ## Massachusetts (MA)
 
@@ -455,7 +456,8 @@ pairing go in source notes only (no new fields).
   of conditions that can qualify an individual", through "an administratively streamlined,
   data-driven process … using claims, encounter, and eligibility data". No lookback stated.
 - Overlap: 5,058 codes are also on Michigan's list.
-- **Reader problem, being fixed:** the reader stops with "no table header with a code column".
+- **Reader:** stopped with "no table header with a code column" until 2026-12-16; it now reads
+  the `CODE - DESCRIPTION` lines as a two-column table, 6,571 codes, none unreadable.
 
 ## Michigan (MI)
 
@@ -478,8 +480,8 @@ pairing go in source notes only (no new fields).
 - **Qualification: State doesn't say.** The list gives "diagnosis codes used to identify
   conditions considered medically frail. Refer to the Michigan Medicaid Provider Manual, MMP
   Bulletins and other relevant information on how these codes are used". Not yet read.
-- **Reader:** reads every code correctly. The three-part page footer reads as a row (142 rows,
-  2.5%, above the 2% publish block); being fixed.
+- **Reader:** reads every code correctly. The page footer read as a row (142 rows, 2.5%, above
+  the 2% publish block) until 2026-12-16; it is now dropped: 5,612 codes, none unreadable.
 
 ## Minnesota (MN)
 
@@ -551,10 +553,11 @@ pairing go in source notes only (no new fields).
 - **Repeats:** 83 exact repeats; 100 codes appear with **different designations** (`D70`,
   `E11311`: 0 on page 28, 1 on pages 41–42).
 - Not in ICD-10-CM FY2027: the WHO-style codes Louisiana also has (`F30.0`, `S06.7`, `R57.2` ...).
-- **Reader problems, being fixed:** the PDF prints "Code DesignationMedical Frailty Category" as
-  one run, so the category merges into the code-system cell on every row; 348 rows on pages 3,
-  12, 16, 17, 41 and 46 shift one column left. No title text, so the state-name check has
-  nothing to match.
+- **Reader problems, fixed 2026-12-16:** the PDF prints "Code DesignationMedical Frailty
+  Category" as one run, which merged the category into the code-system cell; 348 rows on pages
+  3, 12, 16, 17, 41 and 46 shifted one column left. Now 4,301 rows, 71 unreadable: short NDCs
+  (lost leading zeros) and DRGs, problems in the codes themselves. No title text, so the
+  state-name check has nothing to match.
 
 ## North Carolina (NC)
 
@@ -654,10 +657,11 @@ pairing go in source notes only (no new fields).
     say "On same claim as Other Specialized Services". Source notes only. No lookback stated.
 - **Repeats:** 12 diagnosis codes in two sections (`Z4901`, `K7011`–`K7041`, `G8254` ...); 56
   service codes across service groups.
-- **Reader problems, being fixed:** all 43 diagnosis sections merge into one table with no
-  section column, so category and tier are lost; 10 headings at a page top are dropped;
-  descriptions wrap centered on the code (about 440 wrong); page 505's header is three data rows
-  (`HZ48ZZZ`, `HZ49ZZZ`, `HZ4BZZZ` lost) and `T1012` merges with a heading.
+- **Reader problems, fixed 2026-12-16:** the 43 diagnosis sections merged into one table and
+  centered two-line descriptions were misread. The reader now adds Section, Section note and
+  Tier columns from each heading, reads all 401 centered descriptions right, and recovers
+  `HZ48ZZZ`, `HZ49ZZZ`, `HZ4BZZZ` and `T1012`: 22,216 rows, 77 unreadable before the new code
+  systems (7 glossary rows, 15 POS, 55 ICD-10-PCS).
 
 ## Washington (WA)
 
