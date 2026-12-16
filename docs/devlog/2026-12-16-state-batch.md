@@ -97,3 +97,25 @@ updated, prepare them for loading, and add whatever the admin screens lack.
 - Revenue `065` → 065X data migration, if wanted.
 - Watch items: Nevada's draft, Massachusetts' comment period (to 2027-01-15), NC Tier 2 "not
   fully finalized", Montana's court-ruling appendices.
+
+## Later the same day: revenue families, a loading guide, and helpers
+
+- `v0.15.0` tagged; waiting for the project lead's approval.
+- **Revenue families** (`revenue-families`, migration 0021): a 3-digit revenue code with a
+  leading zero (`065`, Minnesota) or a written family (`065X`) is the family 0650–0659, stored as
+  a prefix and shown as `065X`. The migration updates stored rows in place. **Louisiana is left
+  out:** its `054`, `055`, `064`, `065`, `066` are MS-DRGs stored as revenue codes; converting
+  them would have turned dead codes into false matches. The legacy form stays valid in restore,
+  copy, edits and publish (each path tested). The admin switches them to MS-DRG by hand.
+- **Loading guide** (`docs/load-batch-2026-12.md`): every state, easiest first, every hand fix
+  as clicks and expected counts, measured with the current reader on the real files.
+- **Project lead decisions:** Nevada's 0/1/2 read Louisiana's way, marked inferred; North
+  Carolina's 28 CPT codes with modifiers dropped; Nevada's asterisked pregnancy codes kept under
+  serious or complex medical condition; build the helpers below.
+- **Helpers** (`load-helpers`): pad short NDCs to 11 digits; a dotted code in a HCPCS or CPT row
+  reads as ICD-10-CM (fixes 214 Nevada rows, not the 38 first counted); " / " between federal
+  categories, and a button to use the category as the state's federal category (North
+  Carolina); bulk tier change in the draft editor (Utah); wider code-and-description split
+  (Minnesota).
+- **Surprise:** the e2e check for the admin Guide page waits until no text starts with
+  "Loading". A new guide line began "Loading the December 2026 batch…" and failed it.
