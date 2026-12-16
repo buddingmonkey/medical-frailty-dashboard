@@ -4,11 +4,15 @@ import { describe, expect, it } from 'vitest'
 import gaA from './fixtures/pdf-pages-ga-a.json'
 import gaB from './fixtures/pdf-pages-ga-b.json'
 import la from './fixtures/pdf-pages-la.json'
+import ma from './fixtures/pdf-pages-ma.json'
+import me from './fixtures/pdf-pages-me.json'
+import mi from './fixtures/pdf-pages-mi.json'
 import mt from './fixtures/pdf-pages-mt.json'
 import ne from './fixtures/pdf-pages-ne.json'
+import ut from './fixtures/pdf-pages-ut.json'
 import { pageText, type PdfPageText, rebuildPdfTables } from './pdf-layout'
 
-// Real pages from the four seed states' PDFs (text runs only; fixtures/pdf-pages.make.test.ts
+// Real pages from the states' PDFs (text runs only; fixtures/pdf-pages.make.test.ts
 // writes them). Each case below is a row this adapter once got wrong.
 
 interface Snapshot {
@@ -222,5 +226,120 @@ describe('Nebraska (contents page, chapters, CPT table)', () => {
     expect(rowFor(cpt, '90947')?.['description']).toBe(
       'Dialysis procedure other than hemodialysis requiring repeated evaluations by a physician or other qualified health care professional, with or without substantial revision of dialysis prescription',
     )
+  })
+})
+
+describe('Massachusetts (no header row: one "CODE - DESCRIPTION" run per line)', () => {
+  const { tables, titleText } = read(ma)
+
+  it('reads the lines as a Code | Description table, without the page title or number', () => {
+    expect(tables.map((t) => [t.name, t.header])).toEqual([
+      ['Pages 2–154', ['Code', 'Description']],
+    ])
+    const rows = tables[0]?.rows ?? []
+    expect(rows[0]).toEqual({ cells: ['A150', 'TUBERCULOSIS OF LUNG'], locator: 'page 2, line 1' })
+    expect(rows.every((r) => /^[A-Z]\d[0-9A-Z]{1,5}$/.test(r.cells[0] ?? ''))).toBe(true)
+    // The first " - " splits; the rest belongs to the description.
+    expect(rowFor(tables[0], 'A1781')?.['Description']).toBe('TUBERCULOMA OF BRAIN AND SPINAL CORD')
+  })
+
+  it('keeps the first page as title text', () => {
+    expect(titleText).toContain('MassHealth')
+  })
+})
+
+describe('Michigan (a footer on every page)', () => {
+  const { tables, titleText } = read(mi)
+
+  it('drops the footer "Rev. 12/8/26 | Page N of 142 | SUBJECT TO CHANGE"', () => {
+    expect(tables.map((t) => [t.name, t.header])).toEqual([
+      ['Pages 1–2', ['Diagnosis Code', 'Short Description']],
+      ['Pages 137–142', ['Code', 'Short Description']],
+    ])
+    const text = tables.flatMap((t) => t.rows.map((r) => r.cells.join(' ')))
+    expect(text.filter((t) => /SUBJECT TO CHANGE|Rev\. 12/.test(t))).toEqual([])
+    expect(tables.every((t) => t.rows.every((r) => r.cells[0] !== ''))).toBe(true)
+    expect(titleText).toContain('Michigan Department of Health and Human Services')
+  })
+})
+
+describe('Maine (a footer and a page header on every page)', () => {
+  it('drops the footer, the line under it and the "Version" and "Date" lines', () => {
+    // Page 2 (the summary, not code data) prints its footer without the colon.
+    const { tables } = read(me)
+    const codeTables = tables.filter((t) => t.name !== 'Page 2')
+    const text = codeTables.flatMap((t) => t.rows.map((r) => r.cells.join(' ')))
+    expect(text.filter((t) => /MaineCare Work Requirements|Version: 1|Date: 12/.test(t))).toEqual(
+      [],
+    )
+  })
+})
+
+describe('Utah (sections: a heading, then a header, per section)', () => {
+  const { tables } = read(ut)
+  const diagnoses = tables.find(
+    (t) => t.header.join('|') === 'Code|Description|Section|Section note|Tier',
+  )
+  const services = tables.find((t) => t.header[2] === 'Codeset')
+
+  it('adds the section heading, its second line and its tier to every row below it', () => {
+    expect(rowFor(diagnoses, 'R532')).toEqual({
+      Code: 'R532',
+      Description: 'FUNCTIONAL QUADRIPLEGIA',
+      Section: 'Activities of Daily Living (ADL) Tier 1 Diagnoses (ICD-10-CM)',
+      'Section note': '',
+      Tier: 'Tier 1',
+    })
+    expect(rowFor(diagnoses, 'S12000A')?.['Section']).toBe(
+      'Amputations and Fractures Tier 1 Diagnoses (ICD-10-CM)',
+    )
+  })
+
+  it('carries a heading at the foot of a page to the next page, with its second line', () => {
+    // The fixture skips pages 3–392, so page 393 is still in the section page 2 started.
+    expect(rowFor(diagnoses, 'S24119A')?.['Section']).toMatch(/^Amputations and Fractures/)
+    expect(rowFor(diagnoses, 'G0401')).toMatchObject({
+      Section: 'Neurological Tier 2 Diagnoses (ICD-10-CM)',
+      'Section note': 'In combination with Serious or Complex Medical Conditions (SCMC) Services',
+      Tier: 'Tier 2',
+    })
+    expect(rowFor(diagnoses, 'G10')?.['Section']).toMatch(/^Neurological Tier 2/)
+  })
+
+  it('reads a heading at the top of a page', () => {
+    const first = diagnoses?.rows.find((r) => r.locator.startsWith('page 410,'))
+    expect(first?.cells[2]).toBe('Neuromuscular Tier 2 Diagnoses (ICD-10-CM)')
+    expect(first?.cells[3]).toBe('In combination with Activities of Daily Living (ADL) Services')
+  })
+
+  it('leaves no heading or repeated header as a row', () => {
+    for (const table of [diagnoses, services]) {
+      expect(
+        table?.rows.filter((r) => /Diagnoses \(ICD|^Code$|Services$/.test(r.cells[0] ?? '')),
+      ).toEqual([])
+    }
+  })
+
+  it('keeps the service tables one table with sections, and loses no code', () => {
+    expect(services?.header).toEqual(['Code', 'Description', 'Codeset', 'Section'])
+    expect(tables.filter((t) => t.header[2] === 'Codeset')).toHaveLength(1)
+    expect(rowFor(services, '12')).toMatchObject({
+      Description: 'Home',
+      Codeset: 'POS',
+      Section: 'Activities of Daily Living (ADL) Services',
+    })
+    // Page 505 starts with ICD-10-PCS codes: not a header. (The fixture skips page 501, where
+    // the SUD section starts, so the rows stay in the section page 466 started.)
+    expect(rowFor(services, 'HZ48ZZZ')).toMatchObject({
+      Description: 'Group Counseling',
+      Codeset: 'ICD-10-PCS',
+      Section: 'Activities of Daily Living (ADL) Services',
+    })
+    // T1012 sits right above the next heading.
+    expect(rowFor(services, 'T1012')).toMatchObject({
+      Description: 'Alcohol and/or substance abuse services, skills development',
+      Section: 'Activities of Daily Living (ADL) Services',
+    })
+    expect(rowFor(services, '110')?.['Section']).toBe('Other Specialized Services')
   })
 })

@@ -47,6 +47,14 @@ const HEADER_SEARCH_LINES = 10
 /** At most this many header lines below the first (LA's "Code / Designation"). */
 const MAX_HEADER_CONTINUATION = 2
 const PAGE_NUMBER = /^(page\s+)?\d+(\s+of\s+\d+)?$/i
+/** Page headers and footers are looked for in this many lines at the top and the foot. */
+const EDGE_LINES = 3
+/** A section heading has at most this many lines (UT: the name, then the pairing line). */
+const MAX_HEADING_LINES = 3
+/** A line "CODE - DESCRIPTION" in a list with no header row (MA). */
+const CODE_DASH = /^([A-Z0-9][A-Z0-9.*]{2,9}) [-–] (\S.*)$/
+/** Lines of a headerless list from the first "CODE - DESCRIPTION" line on that must match. */
+const CODE_LIST_SHARE = 0.8
 /** A code cell that ends like this continues on the next line ("33927, 33928,"). */
 const CODE_JOINER = /([,\-–]|\band)$/i
 
@@ -130,7 +138,11 @@ function toLines(items: PdfTextItem[]): Line[] {
 /** Starts like a code: ICD-10 (`F25`, `Z99.12`), HCPCS (`J7500`) or CPT/revenue digits. */
 const CODE_LIKE = /^([A-Z]\d[0-9A-Z]|\d{3})/
 
-const hasCodeLike = (line: Line) => line.runs.some((r) => CODE_LIKE.test(r.text))
+/** An ICD-10-PCS code (`HZ48ZZZ`): 7 characters without I or O, at least one a digit. */
+const PCS_LIKE = /^(?=\D*\d)[0-9A-HJ-NP-Z]{7}$/
+
+const hasCodeLike = (line: Line) =>
+  line.runs.some((r) => CODE_LIKE.test(r.text) || PCS_LIKE.test(r.text))
 
 /** Two or more cells, one of them naming a code column. */
 const isHeaderLine = (line: Line) => {
@@ -148,6 +160,8 @@ interface PageHeader {
   index: number
   /** Index of the first line below the header. */
   bodyStart: number
+  /** Text height of the header line. */
+  height: number
 }
 
 /**
@@ -177,7 +191,7 @@ function findHeader(lines: Line[]): PageHeader | null {
     previousY = next.y
     bodyStart = i + 1
   }
-  return { cells, index, bodyStart }
+  return { cells, index, bodyStart, height: line.height }
 }
 
 function nearest<T>(values: T[], target: number, position: (v: T) => number): T | undefined {
@@ -299,6 +313,18 @@ interface BodyLine {
   cells: string[]
   first: boolean
   last: boolean
+  /** One run of text at the table's left edge, with no code: maybe a section heading (UT). */
+  heading: boolean
+  text: string
+  /** The section heading above the line, in a file printed in sections (UT). */
+  section: Section | null
+}
+
+/** A section heading: its title line, the lines under it, and the tier it names. */
+interface Section {
+  title: string
+  note: string
+  tier: string
 }
 
 interface TableDraft {
@@ -403,7 +429,12 @@ interface Step {
  * A row's cost depends on the gaps above and below it, so the splits are chosen for the whole
  * table at once (dynamic programming over the gaps).
  */
-function toRows(draft: TableDraft, wrap: WrapDirection, forced: boolean): RawTable['rows'] {
+function toRows(
+  draft: TableDraft,
+  wrap: WrapDirection,
+  forced: boolean,
+  extra: (line: BodyLine) => string[],
+): RawTable['rows'] {
   const code = guessColumnRoles(draft.header).indexOf('code')
   const width = draft.header.length
   const merge = (lines: BodyLine[]) =>
@@ -411,7 +442,7 @@ function toRows(draft: TableDraft, wrap: WrapDirection, forced: boolean): RawTab
       lines.reduce((text, line) => joinText(text, line.cells[c] ?? ''), ''),
     )
   const row = (lines: BodyLine[], at: BodyLine) => ({
-    cells: merge(lines),
+    cells: [...merge(lines), ...extra(at)],
     locator: `page ${String(at.page)}, line ${String(at.number)}`,
   })
   if (code < 0) return draft.lines.map((line) => row([line], line))
@@ -450,17 +481,25 @@ function toRows(draft: TableDraft, wrap: WrapDirection, forced: boolean): RawTab
   const m = anchors.length
   const gap = (i: number) => gaps[i] ?? []
   const splits = (i: number): GapSplit[] => {
-    const n = gap(i).length
+    const lines = gap(i)
+    const n = lines.length
+    // A line joins a row only in the same section (UT: a header ends the row above it), and
+    // nothing goes above the first anchor or below the last one (no section there).
+    const sectionAbove = anchors[i - 1]?.[0].section
+    const sectionBelow = anchors[i]?.[0].section
+    const firstOther = lines.findIndex((l) => l.section !== sectionAbove)
+    const maxUp = firstOther < 0 ? n : firstOther
+    const minDown = lines.findLastIndex((l) => l.section !== sectionBelow) + 1
     if (n > MAX_WEIGHED_GAP && i > 0 && i < m) {
-      return [wrap === 'below' ? { up: n, down: n } : { up: 0, down: 0 }]
+      return [
+        wrap === 'below'
+          ? { up: maxUp, down: Math.max(maxUp, minDown) }
+          : { up: Math.min(maxUp, minDown), down: minDown },
+      ]
     }
     const options: GapSplit[] = []
-    for (let up = 0; up <= n; up++) {
-      for (let down = up; down <= n; down++) {
-        // Nothing above the first anchor or below the last one.
-        if ((i === 0 && up > 0) || (i === m && down < n)) continue
-        options.push({ up, down })
-      }
+    for (let up = 0; up <= maxUp; up++) {
+      for (let down = Math.max(up, minDown); down <= n; down++) options.push({ up, down })
     }
     return options
   }
@@ -529,26 +568,232 @@ function toRows(draft: TableDraft, wrap: WrapDirection, forced: boolean): RawTab
   return rows
 }
 
+const lineText = (line: Line) => line.runs.map((r) => r.text).join(' ')
+
+/** A line's text with its numbers taken out ("Page 3 of 142" and "Page 4 of 142" match). */
+const furnitureKey = (line: Line) => lineText(line).replace(/\b\d+\b/g, '#')
+
+/**
+ * Drops page headers and footers: a line among the top or bottom lines of a page that
+ * repeats, the same apart from its numbers, at the same height on at least half the pages (MI
+ * "Rev. 12/8/26 | Page 3 of 142 | SUBJECT TO CHANGE", ME "Version: 1"). The lines between it
+ * and the page edge go too (ME prints the section name under its footer). A table header
+ * stays: it repeats by design, and starts the table.
+ */
+function dropPageFurniture(pages: Line[][]): Line[][] {
+  if (pages.length < 2) return pages
+  const edges = (lines: Line[]) => [
+    ...lines.slice(0, EDGE_LINES),
+    ...lines.slice(Math.max(EDGE_LINES, lines.length - EDGE_LINES)),
+  ]
+  const heights = new Map<string, number[]>()
+  for (const lines of pages) {
+    const keys = new Map(edges(lines).map((line) => [furnitureKey(line), line.y]))
+    for (const [key, y] of keys) {
+      const ys = heights.get(key)
+      if (ys) ys.push(y)
+      else heights.set(key, [y])
+    }
+  }
+  const needed = Math.max(2, pages.length / 2)
+  const repeats = (line: Line | undefined) => {
+    if (!line) return false
+    const ys = heights.get(furnitureKey(line)) ?? []
+    return ys.filter((y) => Math.abs(y - line.y) <= 2).length >= needed
+  }
+  return pages.map((lines) => {
+    // Not the header, nor lines past it (a footer can name a code column: ME "Code List").
+    const header = findHeader(lines)
+    let start = 0
+    let end = lines.length
+    for (let i = 0; i < Math.min(EDGE_LINES, header?.index ?? Infinity, lines.length); i++) {
+      if (repeats(lines[i])) start = i + 1
+    }
+    const first = Math.max(start, header?.bodyStart ?? 0, lines.length - EDGE_LINES)
+    for (let i = lines.length - 1; i >= first; i--) {
+      if (repeats(lines[i])) end = i
+    }
+    return lines.slice(start, end)
+  })
+}
+
+const headerCellsKey = (line: Line) => headerKey(headerCells(line.runs).map((c) => c.text))
+
+/** The table's header again, inside a page (UT prints it under each section heading). */
+const isRepeatedHeader = (line: Line, key: string) =>
+  !hasCodeLike(line) && isHeaderLine(line) && headerCellsKey(line) === key
+
+/** True if the header repeats below a code on some page: the file is printed in sections. */
+function hasInlineHeaders(pages: Line[][]): boolean {
+  let key = ''
+  for (const lines of pages) {
+    const header = findHeader(lines)
+    if (header) key = headerKey(header.cells.map((c) => c.text))
+    const body = lines.slice(header?.bodyStart ?? 0)
+    const firstCode = body.findIndex(hasCodeLike)
+    if (firstCode >= 0 && body.slice(firstCode + 1).some((l) => isRepeatedHeader(l, key))) {
+      return true
+    }
+  }
+  return false
+}
+
+/** One run of text at the table's left edge, with no code: a section heading line can be. */
+const isHeadingLine = (line: Line, left: number | undefined) =>
+  line.runs.length === 1 &&
+  left !== undefined &&
+  Math.abs((line.runs[0]?.x ?? Infinity) - left) <= line.height &&
+  !hasCodeLike(line) &&
+  !isPageNumber(line)
+
+const TIER = /\bTier\s*\d+\b/i
+
+interface HeadingLine {
+  text: string
+  height: number
+}
+
+/**
+ * The section a heading starts. Its title is the last line in a larger font than the table
+ * (UT "Cancer Tier 2 Diagnoses (ICD-10-CM)"; a title above it, "Qualifying Service Code
+ * Types", heads a group of sections). The lines below the title are a note ("In combination
+ * with … Services").
+ */
+function toSection(lines: HeadingLine[], bodyHeight: number): Section | null {
+  if (lines.length === 0) return null
+  const at = Math.max(
+    0,
+    lines.findLastIndex((l) => l.height > 1.1 * bodyHeight),
+  )
+  const title = lines[at]?.text ?? ''
+  return {
+    title,
+    note: lines
+      .slice(at + 1)
+      .map((l) => l.text)
+      .join(' '),
+    tier: TIER.exec(title)?.[0] ?? '',
+  }
+}
+
+/** The columns a table printed in sections gets: the heading, its note, and its tier. */
+function sectionColumns(draft: TableDraft): {
+  names: string[]
+  cells: (line: BodyLine) => string[]
+} {
+  const sections = draft.lines.flatMap((l) => (l.section ? [l.section] : []))
+  const note = sections.some((s) => s.note !== '')
+  const tier =
+    sections.some((s) => s.tier !== '') && !guessColumnRoles(draft.header).includes('tier')
+  const names = ['Section', ...(note ? ['Section note'] : []), ...(tier ? ['Tier'] : [])]
+  if (sections.length === 0 || draft.header.length + names.length > MAX_COLUMNS) {
+    return { names: [], cells: () => [] }
+  }
+  return {
+    names,
+    cells: ({ section }) => [
+      section?.title ?? '',
+      ...(note ? [section?.note ?? ''] : []),
+      ...(tier ? [section?.tier ?? ''] : []),
+    ],
+  }
+}
+
+/**
+ * A list with no header row and one "CODE - DESCRIPTION" run per line (MA), read as a
+ * Code | Description table if most lines from the first such line on are like that. The lines
+ * before it are a title; other lines after it are wrapped descriptions.
+ */
+function codeListDraft(pages: PdfPageText[], pageLines: Line[][]): TableDraft | null {
+  const header = ['Code', 'Description']
+  const draft: TableDraft = {
+    header,
+    key: headerKey(header),
+    firstPage: 0,
+    lastPage: 0,
+    lines: [],
+  }
+  let matched = 0
+  pageLines.forEach((lines, p) => {
+    const page = pages[p]?.page ?? p + 1
+    let number = 0
+    for (const line of lines) {
+      if (isPageNumber(line)) continue
+      const text = lineText(line)
+      const match = CODE_DASH.exec(text)
+      const code = match?.[1] ?? ''
+      const isCode = CODE_LIKE.test(code)
+      if (!isCode && draft.lines.length === 0) continue
+      if (isCode) matched++
+      if (draft.firstPage === 0) draft.firstPage = page
+      draft.lastPage = page
+      number++
+      const previous = draft.lines.at(-1)
+      if (previous?.page === page) previous.last = false
+      draft.lines.push({
+        page,
+        number,
+        y: line.y,
+        height: line.height,
+        cells: isCode ? [code, match?.[2] ?? ''] : ['', text],
+        first: number === 1,
+        last: true,
+        heading: false,
+        text,
+        section: null,
+      })
+    }
+  })
+  if (matched < 3 || matched < CODE_LIST_SHARE * draft.lines.length) return null
+  return draft
+}
+
 export function rebuildPdfTables(pages: PdfPageText[], options: PdfLayoutOptions): PdfLayoutResult {
   if (pages.every((p) => p.items.every((it) => it.text.trim() === ''))) {
     throw new ParseError(`${options.name} has no text to read. It may be a scanned image.`)
   }
+  const printed = pages.map((p) => toLines(p.items))
+  const pageLines = dropPageFurniture(printed)
+  const sectioned = hasInlineHeaders(pageLines)
   const drafts: TableDraft[] = []
   // Typed up front: assigned in the loop, so TypeScript must not narrow it to null.
   let current = null as TableDraft | null
+  let section = null as Section | null
   let reference: number[] = []
   let titleText = ''
   const addTitle = (lines: Line[]) => {
     for (const line of lines) {
       if (titleText.length >= MAX_TITLE_TEXT) return
-      titleText = `${titleText} ${line.runs.map((r) => r.text).join(' ')}`.trim()
+      titleText = `${titleText} ${lineText(line)}`.trim()
     }
   }
+  /**
+   * The heading above a header: one-run lines at the table's left edge just above it, and, if
+   * they reach the page top and the table goes on, such lines at the foot of the table so far
+   * (UT page 393 ends with "Neurological Tier 2 …", page 394 starts with its note).
+   */
+  const headingAbove = (above: Line[], left: number | undefined, sameTable: boolean) => {
+    const lines: HeadingLine[] = []
+    for (let i = above.length - 1; i >= 0 && lines.length < MAX_HEADING_LINES; i--) {
+      const line = above[i]
+      if (!line || !isHeadingLine(line, left)) break
+      lines.unshift({ text: lineText(line), height: line.height })
+    }
+    if (!sameTable || lines.length < above.length) return lines
+    while (lines.length < MAX_HEADING_LINES && current?.lines.at(-1)?.heading) {
+      const last = current.lines.pop()
+      if (last) lines.unshift({ text: last.text, height: last.height })
+    }
+    return lines
+  }
 
-  for (const page of pages) {
-    const lines = toLines(page.items)
+  pages.forEach((page, p) => {
+    const lines = pageLines[p] ?? []
     const header = findHeader(lines)
-    if (drafts.length === 0) addTitle(header ? lines.slice(0, header.index) : lines)
+    if (drafts.length === 0) {
+      const top = header ? (lines[header.index]?.y ?? Infinity) : Infinity
+      addTitle((printed[p] ?? []).filter((l) => l.y < top))
+    }
     if (header) {
       if (header.cells.length > MAX_COLUMNS) {
         throw new ParseError(
@@ -557,48 +802,80 @@ export function rebuildPdfTables(pages: PdfPageText[], options: PdfLayoutOptions
       }
       const texts = header.cells.map((c) => c.text)
       const key = headerKey(texts)
+      const heading = sectioned
+        ? headingAbove(lines.slice(0, header.index), header.cells[0]?.x, current?.key === key)
+        : []
       if (current?.key !== key) {
         current = { header: texts, key, firstPage: page.page, lastPage: page.page, lines: [] }
         drafts.push(current)
+        section = null
         // Centered headers (LA) start right of their data; use the left edge as a fallback.
         reference = header.cells.map((c) => c.x)
       }
+      section = toSection(heading, header.height) ?? section
     }
-    if (!current) continue // A title or contents page before the first table.
+    const draft = current
+    if (!draft) return // A title or contents page before the first table.
     const body = lines.slice(header?.bodyStart ?? 0).filter((l) => !isPageNumber(l))
-    if (body.length === 0) continue
-    const starts = columnStarts(body, current.header.length, reference)
+    const repeated = new Set(sectioned ? body.filter((l) => isRepeatedHeader(l, draft.key)) : [])
+    const tableLines = body.filter((l) => !repeated.has(l))
+    if (tableLines.length === 0) return
+    const starts = columnStarts(tableLines, draft.header.length, reference)
     if (starts.every(Number.isFinite)) reference = starts
-    current.lastPage = page.page
-    body.forEach((line, i) => {
-      current?.lines.push({
+    draft.lastPage = page.page
+    let number = 0
+    for (const line of body) {
+      if (repeated.has(line)) {
+        section = toSection(headingAbove([], line.runs[0]?.x, true), line.height) ?? section
+        continue
+      }
+      number++
+      draft.lines.push({
         page: page.page,
-        number: i + 1,
+        number,
         y: line.y,
         height: line.height,
         cells: toCells(line, starts),
-        first: i === 0,
-        last: i === body.length - 1,
+        first: number === 1,
+        last: number === tableLines.length,
+        heading: isHeadingLine(line, starts[0]),
+        text: lineText(line),
+        section,
       })
-    })
-  }
+    }
+  })
 
   if (drafts.length === 0) {
-    throw new ParseError(
-      `${options.name} has no table header with a code column (such as “Code” or “Diagnosis code”).`,
-    )
+    const list = codeListDraft(pages, pageLines)
+    if (!list) {
+      throw new ParseError(
+        `${options.name} has no table header with a code column (such as “Code” or “Diagnosis code”).`,
+      )
+    }
+    drafts.push(list)
+    // The title is what comes before the list.
+    const first = list.lines[0]
+    titleText = ''
+    pages.forEach((page, p) => {
+      if (first && page.page <= first.page) {
+        addTitle((printed[p] ?? []).filter((l) => page.page < first.page || l.y < first.y))
+      }
+    })
   }
   const wrap = options.wrap === 'auto' ? detectWrap(drafts) : options.wrap
   return {
     wrap,
     titleText: titleText.slice(0, MAX_TITLE_TEXT),
-    tables: drafts.map((d) => ({
-      name:
-        d.firstPage === d.lastPage
-          ? `Page ${String(d.firstPage)}`
-          : `Pages ${String(d.firstPage)}–${String(d.lastPage)}`,
-      header: d.header,
-      rows: toRows(d, wrap, options.wrap !== 'auto'),
-    })),
+    tables: drafts.map((d) => {
+      const extra = sectionColumns(d)
+      return {
+        name:
+          d.firstPage === d.lastPage
+            ? `Page ${String(d.firstPage)}`
+            : `Pages ${String(d.firstPage)}–${String(d.lastPage)}`,
+        header: [...d.header, ...extra.names],
+        rows: toRows(d, wrap, options.wrap !== 'auto', extra.cells),
+      }
+    }),
   }
 }
