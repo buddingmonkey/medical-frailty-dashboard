@@ -205,6 +205,39 @@ country. It sets no cookies, stores nothing in your browser and does not track y
 
 **Question:** Approve the Privacy page (full text in the appendix)?
 
+### 14. Michigan's CPT text, printed under the AMA's notice (added 2026-12-16)
+
+Michigan's list (revised 2026-12-08) has 8 CPT codes (`77300`, `77334`, `77427`, `96413`,
+`96415`, `96416`, `99291`, `99292`). Their descriptions are AMA short descriptors, for example
+"Chemo iv infusion 1 hr". Every page of Michigan's PDF says: "CPT codes, descriptions and
+two-digit modifiers only are copyright American Medical Association. All Rights Reserved."
+
+Our rule (item 6) is to show only the text the state published, with its citation. Here the
+state's published text is the AMA's own, and the state says so. The other states' CPT text is
+their own wording.
+
+**Question:** Does item 6 cover AMA text that a state reprints under the AMA's notice? Or should
+the site show these 8 codes without descriptions?
+
+### 15. Pregnancy codes filed as a medical frailty category (added 2026-12-16)
+
+Maine's list (2026-12-08) files 43 pregnancy and delivery codes under "Serious or Complex
+Medical Condition", for example `O09.*` (supervision of high-risk pregnancy), `O60.*` (preterm
+labor) and `O80.*` ("Encounter for full-term uncomplicated delivery"). It also lists
+`O35.5XX0`–`O35.5XX9` under Substance Use Disorder. Maine names no separate pregnancy exemption.
+
+New Hampshire treats pregnancy and postpartum as a separate exclusion, not medical frailty. The
+site shows NH's pregnancy rows under a state-specific category (project lead, 2026-12-03).
+Massachusetts and Minnesota also say pregnancy is handled outside their lists. Nevada marks 78
+pregnancy codes "Serious or Complex Medical Condition\*" with an asterisk it does not explain.
+
+**Questions:**
+
+1. May the site show Maine's pregnancy codes under Serious or Complex Medical Condition, as
+   Maine filed them?
+2. Should the site add a note where a state counts pregnancy as medical frailty and another
+   treats it as a separate exclusion?
+
 ---
 
 ## Part 2: Public wording by page
