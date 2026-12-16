@@ -284,6 +284,9 @@ describe('/admin/ingest', () => {
     const wrap = screen.getByLabelText<HTMLSelectElement>('Wrapped lines')
     expect(wrap.value).toBe('auto')
     expect(wrap.selectedOptions[0]?.textContent).toContain('found: below the code')
+    expect(
+      within(wrap).getByRole('option', { name: 'Extra lines sit above and below the code' }),
+    ).toBeTruthy()
 
     await user.selectOptions(wrap, 'above')
     // The select stays put (and keeps focus) while the file is read again.
