@@ -23,7 +23,7 @@ import {
   validateDraftEntry,
   verifyConfirmations,
 } from '@mfcd/shared'
-import { and, asc, count, desc, eq, min, notInArray, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, min, ne, notInArray, sql } from 'drizzle-orm'
 import { Hono } from 'hono'
 
 import { type AuditRecord, auditInsert } from '../../db/audit'
@@ -719,6 +719,19 @@ export const draftsRoute = new Hono<AppEnv>()
         : []
     })
 
+    // A code listed both as enough by itself and with another qualification (Minnesota's
+    // Tier 1 and Tier 2) under the same category and subcategory, in any tier: only the
+    // standalone rows stay (project lead, 2026-12-16). Runs before the merge below, so that
+    // merge keeps a standalone row. The dropped row's tier and source locator are not kept.
+    const standaloneTwin = sql`EXISTS (SELECT 1 FROM entries AS twin
+      WHERE twin.version_id = ${version.id}
+        AND twin.qualification = 'standalone'
+        AND twin.code_system = ${entries.codeSystem}
+        AND twin.match_kind = ${entries.matchKind}
+        AND twin.code_norm = ${entries.codeNorm}
+        AND coalesce(twin.range_end_norm, '') = coalesce(${entries.rangeEndNorm}, '')
+        AND twin.state_category = ${entries.stateCategory}
+        AND twin.state_subcategory = ${entries.stateSubcategory})`
     // Duplicates (same code, category, subcategory and tier): keep the first.
     const firsts = db
       .select({ id: min(entries.id) })
@@ -738,6 +751,16 @@ export const draftsRoute = new Hono<AppEnv>()
     // submit), the second batch changes nothing and gets a 409.
     const stillDraft = sql`(SELECT status FROM dataset_versions WHERE id = ${version.id}) = 'draft'`
     const results = await db.batch([
+      db
+        .delete(entries)
+        .where(
+          and(
+            eq(entries.versionId, version.id),
+            ne(entries.qualification, 'standalone'),
+            standaloneTwin,
+            stillDraft,
+          ),
+        ),
       db
         .delete(entries)
         .where(and(eq(entries.versionId, version.id), notInArray(entries.id, firsts), stillDraft)),

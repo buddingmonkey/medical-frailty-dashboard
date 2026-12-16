@@ -144,6 +144,33 @@ describe('GET /api/public/codes/search: MS-DRGs', () => {
   })
 })
 
+describe('GET /api/public/codes/search: SNOMED CT and LOINC', () => {
+  it('finds an 11-digit SNOMED CT code, not only NDCs', async () => {
+    const body = await results('q=44054006123')
+    expect(body.results).toEqual([
+      expect.objectContaining({
+        system: 'snomed',
+        code: '44054006123',
+        url: '/codes/snomed-ct/44054006123',
+        description: 'Sample SNOMED concept',
+      }),
+    ])
+  })
+
+  it('finds a LOINC code typed with its hyphen, shown with it', async () => {
+    for (const q of ['100445-6', '1004456']) {
+      const body = await results(`q=${q}`)
+      expect(body.results).toEqual([
+        expect.objectContaining({
+          system: 'loinc',
+          code: '100445-6',
+          url: '/codes/loinc/100445-6',
+        }),
+      ])
+    }
+  })
+})
+
 describe('GET /api/public/codes/search: words', () => {
   it('matches CMS text for codes no state lists, ranked by bm25', async () => {
     const body = await results('q=paranoid schizophrenia')
@@ -230,7 +257,7 @@ describe('GET /api/public/codes/search: requests', () => {
     ['a q over 100 characters', `q=${'a'.repeat(101)}`],
     ['a bad state list', 'q=F20&states=georgia'],
     ['an unknown state', 'q=F20&states=zz'],
-    ['an unknown code system', 'q=F20&system=snomed'],
+    ['an unknown code system', 'q=F20&system=icd9'],
     ['a limit over the cap', 'q=F20&limit=51'],
   ])('answers 400 for %s', async (_, query) => {
     const res = await search(query)

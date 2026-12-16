@@ -86,6 +86,17 @@ const REVENUE = /^\d{3,4}$/
 const DRUG_CLASS = /^[0-9A-Z]{2,6}$/
 /** CMS MS-DRG: exactly 3 digits, stored with leading zeros. Only set from the source. */
 const DRG = /^\d{3}$/
+/** SNOMED CT concept IDs (NC): 6 to 18 digits. Only set from the source: 11 digits look like an NDC. */
+const SNOMED = /^\d{6,18}$/
+/** LOINC as published: up to 7 digits, a hyphen and a check digit. Stored without the hyphen. */
+const LOINC_TEXT = /^(\d{1,7})-(\d)$/
+const LOINC = /^\d{2,8}$/
+/** CMS place of service: 2 digits (`12` home). Only set from the source. */
+const POS = /^\d{2}$/
+/** UB-04 type of bill: a leading zero, facility type, care type, frequency (`0110`). Only set from the source. */
+const TOB = /^0[1-9]\d{2}$/
+/** First Databank MedID (NV): digits. Only set from the source. */
+const MEDID = /^\d{1,9}$/
 /** NDC in the 11-digit HIPAA form (5-4-2 without hyphens), the only form stored. */
 const NDC = /^\d{11}$/
 /** NDC as labeler-product-package with hyphens: 4-4-2, 5-3-2, 5-4-1 or 5-4-2. */
@@ -101,11 +112,19 @@ const SHAPES: Record<CodeSystem, RegExp | null> = {
   revenue: REVENUE,
   drug_class: DRUG_CLASS,
   drg: DRG,
+  snomed: SNOMED,
+  loinc: LOINC,
+  pos: POS,
+  tob: TOB,
+  medid: MEDID,
   other: OTHER,
 }
 
-/** Revenue codes and MS-DRGs lose leading zeros in numeric cells: `912` → `0912`, `1` → `001`. */
-const PAD_TO: Partial<Record<CodeSystem, number>> = { revenue: 4, drg: 3 }
+/**
+ * Codes that lose leading zeros in numeric cells: `912` → `0912`, `1` → `001`, `4` → `04`.
+ * Types of bill are printed with 3 digits and stored in the 4-digit UB-04 form.
+ */
+const PAD_TO: Partial<Record<CodeSystem, number>> = { revenue: 4, drg: 3, pos: 2, tob: 4 }
 
 /** Uppercase, trimmed, without dots or inner spaces: `f20.0 ` → `F200`. */
 export function normalizeCode(raw: string): string {
@@ -200,6 +219,7 @@ function parseSingle(raw: string, options: ParseOptions): Single | CodeProblemKi
   }
 
   if (options.system === 'ndc') return parseNdc(text)
+  if (options.system === 'loinc') return parseLoinc(text)
   const norm = normalizeCode(text)
   if (options.system) {
     const shape = SHAPES[options.system]
@@ -218,6 +238,19 @@ function parseSingle(raw: string, options: ParseOptions): Single | CodeProblemKi
     wildcard: false,
     ambiguous,
   }
+}
+
+/** `100445-6` → `1004456`. The hyphen and check digit are required: digits alone are not read. */
+function parseLoinc(text: string): Single | CodeProblemKind {
+  const match = LOINC_TEXT.exec(text)
+  if (match)
+    return {
+      system: 'loinc',
+      norm: `${match[1] ?? ''}${match[2] ?? ''}`,
+      wildcard: false,
+      ambiguous: false,
+    }
+  return inferCodeSystem(text).system ? 'system_mismatch' : 'unrecognized'
 }
 
 /**
@@ -376,14 +409,20 @@ export function parseCodeCell(raw: string, options: ParseOptions = {}): ParsedCe
     const parsed =
       options.system === 'ndc'
         ? parseNdcPart(part, ends)
-        : ends.length === 2
-          ? parseRange(part, ends[0] ?? '', ends[1] ?? '', options)
-          : ends.length === 1
-            ? (() => {
-                const single = parseSingle(part, options)
-                return typeof single === 'string' ? single : fromSingle(part, single)
-              })()
-            : 'unrecognized'
+        : options.system === 'loinc'
+          ? (() => {
+              // The hyphen is the check digit's, never a range.
+              const single = parseLoinc(part.toUpperCase().trim())
+              return typeof single === 'string' ? single : fromSingle(part, single)
+            })()
+          : ends.length === 2
+            ? parseRange(part, ends[0] ?? '', ends[1] ?? '', options)
+            : ends.length === 1
+              ? (() => {
+                  const single = parseSingle(part, options)
+                  return typeof single === 'string' ? single : fromSingle(part, single)
+                })()
+              : 'unrecognized'
     if (typeof parsed === 'string')
       result.problems.push({ raw: part, problem: parsed, message: MESSAGES[parsed] })
     else result.codes.push(parsed)
@@ -395,14 +434,15 @@ export function parseCodeCell(raw: string, options: ParseOptions = {}): ParsedCe
 // Display and URLs (docs/seo.md: URLs never change once published)
 
 /**
- * `F200` → `F20.0` for ICD-10-CM; `00054017613` → `00054-0176-13` (5-4-2) for NDC; other systems
- * display as stored.
+ * `F200` → `F20.0` for ICD-10-CM; `00054017613` → `00054-0176-13` (5-4-2) for NDC;
+ * `1004456` → `100445-6` for LOINC; other systems display as stored.
  */
 export function formatCode(system: CodeSystem, norm: string): string {
   if (system === 'icd10cm' && norm.length > 3) return `${norm.slice(0, 3)}.${norm.slice(3)}`
   if (system === 'ndc' && NDC.test(norm)) {
     return `${norm.slice(0, 5)}-${norm.slice(5, 9)}-${norm.slice(9)}`
   }
+  if (system === 'loinc' && LOINC.test(norm)) return `${norm.slice(0, -1)}-${norm.slice(-1)}`
   return norm
 }
 
@@ -415,6 +455,11 @@ const URL_SLUGS: Partial<Record<CodeSystem, string>> = {
   revenue: 'revenue',
   drug_class: 'drug-class',
   drg: 'drg',
+  snomed: 'snomed-ct',
+  loinc: 'loinc',
+  pos: 'place-of-service',
+  tob: 'type-of-bill',
+  medid: 'medid',
 }
 
 /** The code page path, e.g. `/codes/icd-10-cm/F20.0`. Null for systems without pages. */

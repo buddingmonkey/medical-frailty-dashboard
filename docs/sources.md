@@ -26,8 +26,9 @@ Seed files were reviewed on 2026-11-01 with `pdftotext -layout`.
   criteria for medical frailty"; B "contains a listing of conditions that may meet the criteria
   for medical frailty if combined with certain diagnosis", and DCH "will develop a policy and
   process" for B. Both lists "will be revised on an ongoing basis". This confirms the two tiers.
-- Open: the HIV diagnoses the Board added in 2026-08 (below) postdate these July files, and the
-  posted A and B are still the July files. Watch the notices page for a revised list.
+- ~~Open: the HIV diagnoses the Board added in 2026-08 (below) postdate these July files.~~
+  **Answered** by the December 2026 files: `B20`, `B97` and `Z21` are now on B (see "December
+  2026 update" below).
 - Columns: `Code | Code Type | Description | Yes/ No | Rationale`. Every row reviewed so far is
   "Yes". Keep `yes_no` and `rationale` in `attributes_json`. If a later file has "No" rows,
   they are **not** frail codes. Do not publish them as included (add an ingestion check).
@@ -35,7 +36,8 @@ Seed files were reviewed on 2026-11-01 with `pdftotext -layout`.
   sit anywhere after the first digit (`C7A.010`, `C96.Z`, `F03.A2`, `M35.0B`), and 7th-character
   placeholders (`S06.2X0A`, `T84.50XA`) are exact codes. No wildcards or ranges in
   Attachment A (profiled 2026-11-01, 1,684 codes).
-- **Against ICD-10-CM FY2027** (2026-11-01): A has 1 code CMS does not list (`G41`), B has 3
+- **Against ICD-10-CM FY2027** (2026-11-01, July files; December adds `B21`): A has 1 code CMS
+  does not list (`G41`), B has 3
   (`R57.2`, `T52.8X2A`, `T52.8X2S`). `G41` and `R57.2` exist in WHO ICD-10 but not in
   ICD-10-CM. A lists 42 header (non-billable) codes and B 114, probably meaning the whole
   category.
@@ -55,6 +57,46 @@ Seed files were reviewed on 2026-11-01 with `pdftotext -layout`.
   not list; the 74 bare categories (`F01`, `F20`, ...) need the whole-category question.
 - Georgia has no category column; the user will map categories (likely per ICD chapter, as for
   Nebraska) or use the rationale text as a hint.
+
+### December 2026 update
+
+Profiled 2026-12-16 and compared with the July files row by row.
+
+| Document | Pages | Notes |
+| --- | --- | --- |
+| [Medical Frailty List Schedule A](https://dch.georgia.gov/document/document/medical-frailty-list-schedule-r1/download) | 100 | 1,687 rows, 1,652 distinct codes (July: 1,686 / 1,659). SHA-256 `9f3d206c…16e6d` |
+| [Medical Frailty List Schedule B](https://dch.georgia.gov/document/document/medical-frailty-list-schedule-b0/download) | 309 | 4,491 rows, 4,392 distinct codes (July: 4,488 / 4,389). SHA-256 `b7f49859…7e0e1e` |
+
+- **No printed date.** No title block, date or footnote on any page, and the PDFs carry no
+  creation date. The posting date is not known (ask the project lead). Same columns as July;
+  still ICD-10-CM only, no category column, every row "Yes" (or "yes"); still two tiers in the
+  pathways page's words.
+- **Added:** A `B21` "HIV disease resulting in malignant neoplasms" (a WHO ICD-10 code, not in
+  ICD-10-CM, so A now has 2 codes CMS does not list: `G41`, `B21`). B `B20`, `B97`, `Z21`, all
+  with a blank rationale. In ICD-10-CM `B97` is the non-billable category "Viral agents as the
+  cause of diseases classified elsewhere"; HIV-2 is `B97.35`. Nothing else was added, removed or
+  moved between A and B.
+- **Lost to clipping, not policy (likely):** the new print has narrower columns, and Excel cut
+  text at the row height in the PDF itself. 11 codes `C7A.010`–`C7A.098` print as `C7A.01`,
+  `C7A.02`, `C7A.09`; their descriptions still name the exact site. Keep the July codes or ask
+  DCH. About 270 rationales (A 37, B 231) and some descriptions (`F03.B3`, `Z14.02`) are cut short.
+- **Rationales rewritten:** A 16 (`G10`, `G20`, `G21`, `G35`, `G71.0x`, `I27.2x`, `N18.5`,
+  `N18.6` ...), B about 30 (delirium, sickle cell, `E43` now "Severe malnutrition").
+- Unchanged: the wildcards (A `I46.x`; B `A15.x`, `A17.x`–`A19.x`), the CMS-unlisted B codes,
+  and the codeless "Nonsuicidal self-harm" row (now B page 72). Repeats: A 30 codes (11 from
+  clipping), B 99; separate entries, as before.
+- **"Significant impairment" language: not confirmed.** The project lead said Georgia updated
+  its lists to eliminate it. Neither the July nor the December files contain "significantly
+  impair" or "significant impairment" (0 hits in all four PDFs). The saved pathways page
+  (modified 2026-10-02) still says "significantly impair their ability to comply", has no note
+  about the court ruling, and adds "ADA accessible versions of Attachment A and B are
+  forthcoming." Find a source before the site says so.
+- **Reader problems, fixed 2026-12-16:** in A, 67 seven-character codes wrapped inside the Code
+  cell (`C50.01` + `1`) and would have loaded as the parent code; B split into 10 tables where
+  the first row's wrapped text joined the header (pages 73, 145, 182, 232, 235); a line-end
+  hyphen moved to Yes/No on 46 rows; page 303 of B misplaced columns on 11 rows. Now A reads
+  1,687 rows with every wrapped code joined, and B reads 4,491 rows as one table. Still for
+  review: the 11 `C7A` codes Georgia's own print cuts short.
 
 ## Louisiana (LA)
 
@@ -168,21 +210,53 @@ Seed files were reviewed on 2026-11-01 with `pdftotext -layout`.
 | --- | --- | --- |
 | [DPHHS Medically Frail Condition List](https://dphhs.mt.gov/assets/medicaidchanges/DPHHSMedicallyFrailCodeList_092926.pdf) | 8 | "Updated as of September 29, 2026", ~310 rows |
 
+The bullets below describe the **September list**. Tiers, the "Impact on Ability to Work"
+category and the truncated ranges are gone in the December list (see "December 2026 update").
+
 - Columns: `Category (tier) | Category | Condition Name | Code | Code Name`.
-- Tiers: "Tier 1 - DPHHS Approved Condition", "Tier 2 - Frailty Indicators".
+- Tiers (September only): "Tier 1 - DPHHS Approved Condition", "Tier 2 - Frailty Indicators".
 - Categories: SCMC (serious/complex medical condition), SUD, DMD (disabling mental disorder),
   SID-SDD-SPD (intellectual/developmental/physical disability), B (likely blind), and Tier 2
-  "Impact on Ability to Work".
+  "Impact on Ability to Work" (September only).
 - Wildcards: `C34.x`, `K70.X`, `D57.0X`, `Q90.x`, `Z89.x`.
-- Truncated ranges: `L89.500-L89` (the PDF cuts the column). Flag for manual entry. The review
-  (2026-11-02) shows 3 rows that cannot be read and 37 bare categories to decide; every exact
-  code is in the CMS lists.
+- Truncated ranges (September only; complete in December): `L89.500-L89` (the PDF cuts the
+  column). The review (2026-11-02) shows 3 rows that cannot be read and 37 bare categories to
+  decide; every exact code is in the CMS lists.
 - The same code can appear under several condition names (`Z74.09` three times). These are
   separate entries, not duplicates.
 - **PDF layout** (2026-11-02): title lines and a "Medically Frail IFC" line above the header,
   header only on page 1, and mixed alignment: on pages 3–4 the code is on the top line of its
   row and the tier/category on the bottom line; on page 2 the code is on the bottom line with
   the name wrapped above. 314 rows.
+
+### December 2026 update
+
+| Document | Pages | Notes |
+| --- | --- | --- |
+| [DPHHS Medically Frail Condition List](https://dphhs.mt.gov/assets/medicaidchanges/DPHHSMedicallyFrailCodeList_092926.pdf) (same URL) | 7 | Printed **"Updated as of December 7, 2026"**; the file name still says 092926. PDF created 2026-12-07. SHA-256 `1e39ba1c…0be5f` |
+
+- **Tiers removed.** Columns are now `IFC Category | Condition Name | Code | Code Name`; the word
+  "Tier" does not appear. The 44 former Tier 2 rows ("Impact on Ability to Work": gangrene,
+  pressure ulcers, falls, debility, device dependence ...) stay, now under SCMC with their
+  condition names. That category is gone. This matches dropping the vacated "ability to comply"
+  element.
+- **Ranges complete:** `L89.500-L89.529`, `L89.610-L89.619`, `L89.620-L89.629` (the code cell now
+  wraps onto two lines). No code was added or removed; 314 rows, 312 entries (`Z74.09` three
+  times under different condition names).
+- Codes: all ICD-10-CM, dotted. 246 exact (all in FY2027; 41 headers), 37 bare 3-character
+  codes, 26 `x` wildcards (same as September), 3 ranges.
+- Categories: SCMC 192, SUD 54, DMD 36, SID-SDD-SPD 20, **Blind/Disabled** 9 (was "B"), and
+  `SID-SDD-SPD, SCMC` on 3 rows (`E84.0`, `E84.19`, `E84.8`). Each maps to one federal category.
+- **Qualification** (DPHHS page): "at least one Medicaid claim with a matching code from the
+  DPHHS Medically Frail Condition List in the past twelve months"; "Individuals with one or more
+  of these conditions qualify". Every row is enough by itself (the state says so). The 12-month
+  lookback goes in the source notes only (project lead, 2026-12-16).
+- The DPHHS page (fetched 2026-12-16) cites *Massachusetts v. Oz* and says "Updated Medically
+  Frail CE Appendices to reflect the court's ruling will be published shortly." One code name
+  still reads "Spina bifida with significant impairment" (`Q05.x`).
+- **Reader problems, fixed 2026-12-16:** the reader got 3 columns and 502 rows for 314 ("IFC
+  Category" prints one line below the other header words; rows are vertically centered). It now
+  reads 4 columns and 314 rows, none unreadable.
 
 ## Nebraska (NE)
 
@@ -310,6 +384,311 @@ Seed files were reviewed on 2026-11-01 with `pdftotext -layout`.
   - `/codes/drg/001` lists New Hampshire; code search finds DRG `001`.
   - Watch item "New Hampshire publishes final list", linked to NH, due 2026-12-21.
 
+## States added 2026-12-16
+
+Sent by the project lead on 2026-12-16 and profiled the same day with the site's own reader.
+Project lead decisions that day: the PDF reader is being fixed for the layouts that break it
+(the AI cleanup path takes what is left); code systems SNOMED CT, ICD-10-PCS, place of service,
+type of bill, LOINC and FDB MedID are being added; lookback periods and Utah's same-claim
+pairing go in source notes only (no new fields).
+
+## Maine (ME)
+
+| Document | Pages | Notes |
+| --- | --- | --- |
+| [MaineCare Work Requirements Health Exemptions Code List](https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/MaineCare-Work-Requirements-Health-Exemptions-Code-List.pdf) (DHHS) | 99 | Printed "Version: 1", **"Date: 12.08.26"** on every page. The workbook name in the PDF says 12.7.2026. Use 2026-12-08 |
+
+- **The site blocks scripted downloads**; saved through a browser.
+- Page 1: built "through internal clinical review and consultation with other state health
+  departments and researchers at Harvard University" (the Harvard code list updated
+  07/31/2026). "This list is subject to change."
+- **Sections** (each a new page, header `Code | Code Type | Description | Category` on its first
+  page only):
+
+  | Section | Rows | Codes |
+  | --- | --- | --- |
+  | Exemption Categories (page 2) | 5 | None: code types per category and the qualifying window |
+  | Diagnosis Codes | 3,209 | ICD-10-CM, dotted: 2,864 exact, 321 `*` wildcards (`A15.*`, `E08.1*`), 24 bare 3-character codes without `*` |
+  | HCPCS Codes | 203 | HCPCS |
+  | CPT Codes | 622 | CPT, 14 ranges (`32666-32671`); no Category II/III (the first profile counted 551) |
+  | Drug Codes | 348 | NDC, 11 digits; all SUD medication |
+  | Revenue Codes | 56 | Revenue, 4 digits |
+
+  4,438 rows, no repeats. Maine marks whole categories with `*`, so a bare code without `*`
+  reads as "this code only" (inferred by us).
+- **Categories:** the five federal ones, one per row, mapping 1:1: Serious or Complex Medical
+  Condition 2,208; Physical, Intellectual, or Developmental Disability 974; Substance Use
+  Disorder 974; Disabling Mental Disorder 119; Blind or Disabled 92 (all glaucoma/vision; page 2
+  calls it "Blind or Disabled SSA 1614"). No tiers.
+- **Qualification: State doesn't say.** Page 1: "Each code has been assigned to one of the five
+  health exemption category conditions". Page 2 lists which code types count per category.
+- **Lookback** (page 2, "Window of Time That An Exemption Will Qualify"): 12 months; 60 months
+  for SUD. Source notes only.
+- **Pregnancy:** 43 pregnancy and delivery codes sit under Serious or Complex Medical Condition
+  (`O09.*`, `O60.*`, `O80.*`, `O82.*`), and `O35.5XX0`–`O35.5XX9` under SUD. Maine names no
+  pregnancy exemption; NH treats pregnancy as a separate exclusion. See `docs/legal-review.md`.
+- No AMA notice; the CPT descriptions are Maine's own text.
+- **Reader problems, fixed 2026-12-16:** centered Excel columns lost 691 diagnosis codes and
+  shifted cells; page titles and footers read as rows; the CPT header merged with a note line.
+  The reader now gets 4,439 rows with 5 unreadable: CPT cells holding lists of codes, for AI
+  cleanup or hand edits. The PDF is a print of an .xlsx; the workbook would still be cleaner.
+
+## Massachusetts (MA)
+
+| Document | Pages | Notes |
+| --- | --- | --- |
+| [MassHealth Medical Frailty Condition List](https://www.mass.gov/doc/masshealth-medical-frailty-condition-list/download) | 154 | Printed **"Preliminary (November 30, 2026)"** on every page. Workbook name in the PDF "…(2026-11-30)_2026-12-04 (02).xlsx"; created 2026-12-04 |
+
+- **A preliminary list, open for comment** until 2027-01-15; feedback "will be considered for
+  inclusion in early 2027". Like CT and NH, publishing it is the project lead's call, with a
+  watch item.
+- The list "applies only to the medical frailty exclusion"; pregnancy, postpartum and treatment
+  programs "are determined using other data". MassHealth joins CMS's hold-harmless period
+  (2027-01-01 to 2027-06-30).
+- **Layout:** not a table. One caption ("Table 1. ICD-10-CM codes and corresponding
+  descriptions"), then one line per code, `CODE - DESCRIPTION`, in a single text run
+  (`A150 - TUBERCULOSIS OF LUNG`). Uppercase CMS-style short descriptions.
+- **Codes:** 6,571 ICD-10-CM, **undotted**, no repeats, no ranges or wildcards; 48 bare
+  3-character codes. 1,519 letter + 4 digit codes also fit the HCPCS shape; the caption says all
+  are ICD-10-CM.
+- **No categories or tiers.** Page 1 names the federal groups but assigns none to codes.
+- **Qualification: State doesn't say.** Page 1: the list "will be used to identify the presence
+  of conditions that can qualify an individual", through "an administratively streamlined,
+  data-driven process … using claims, encounter, and eligibility data". No lookback stated.
+- Overlap: 5,058 codes are also on Michigan's list.
+- **Reader:** stopped with "no table header with a code column" until 2026-12-16; it now reads
+  the `CODE - DESCRIPTION` lines as a two-column table, 6,571 codes, none unreadable.
+
+## Michigan (MI)
+
+| Document | Pages | Notes |
+| --- | --- | --- |
+| [Medically Frail Exemption - Diagnosis Code List](https://www.michigan.gov/healthymiplan/-/media/Project/Websites/mdhhs/Assistance-Programs/Medicaid-BPHASA/Medicaid-Changes/HMP-MF-Codes-List.pdf) (MDHHS, Healthy Michigan Plan Work Requirements) | 142 | Footer **"Rev. 12/8/26 … SUBJECT TO CHANGE"**; "Effective January 2027". No date in the file name. Landing page https://www.michigan.gov/healthymiplan/medical-frailty |
+
+- **The site blocks scripted downloads**; saved through a browser.
+- **Tables:** Diagnosis codes, pages 1–136, `Diagnosis Code | Short Description`, 5,372 rows;
+  Procedure codes, pages 137–142, `Code | Short Description`, 240 rows. No repeats.
+- **Codes:** 5,372 ICD-10-CM, dotted, exact (46 bare 3-character codes); 232 HCPCS (equipment,
+  prosthetics, `T1000`, `J0571`–`J0573`); **8 CPT** (`77300`, `77334`, `77427`, `96413`, `96415`,
+  `96416`, `99291`, `99292`).
+- **AMA notice on every page:** "CPT codes, descriptions and two-digit modifiers only are
+  copyright American Medical Association." The 8 CPT descriptions are AMA short descriptors
+  ("Chemo iv infusion 1 hr"). See `docs/legal-review.md`.
+- **No categories or tiers.** 7 descriptions (`E08.3211`, `E08.3311`, ...) carry stray text
+  "Higher-acuity diabetes with complications and related condition", in the PDF itself; the
+  workbook may have an unprinted category column (a guess).
+- **Qualification: State doesn't say.** The list gives "diagnosis codes used to identify
+  conditions considered medically frail. Refer to the Michigan Medicaid Provider Manual, MMP
+  Bulletins and other relevant information on how these codes are used". Not yet read.
+- **Reader:** reads every code correctly. The page footer read as a row (142 rows, 2.5%, above
+  the 2% publish block) until 2026-12-16; it is now dropped: 5,612 codes, none unreadable.
+
+## Minnesota (MN)
+
+| Document | Pages | Notes |
+| --- | --- | --- |
+| [Overarching Medical Frailty Code List](https://mn.gov/dhs/assets/mndhs_public-overarching-medical-frailty-code-list_11-23-2026_tcm1053-775913.xlsx) (DHS) | xlsx, 25 sheets | Printed **"Last updated: 11/23/2026"**; file name 11-23-2026. The project lead's "11/30" is not in the file. SHA-256 `ed5e0006…54a7ca9e` |
+
+- Background sheet: MN is a plaintiff against the CMS rule; tiers follow the CMS guidance of
+  2026-09-03, built from the Harvard memo and the CCW algorithms. Pregnancy and postpartum are
+  "a separate … exception and are therefore not currently included".
+- **Sheets to load** (header under a title row; the rest are prose, the overarching copies
+  without a category, and 11 Tier 2 SCMC organ-system subsets that MN calls not all inclusive):
+
+  | Sheet | Rows |
+  | --- | --- |
+  | MN_Tier 1 SUD / DMD / ADL impair / SCMC | 59 / 27 / 121 / 480 (+16 section headings) |
+  | MN_Tier 2 SUD / DMD / ADL impair / SCMC ICD-10 Master | 448 / 186 / 1,183 / 4,497 |
+  | MN_Tier 2 Overarch Utilization | 1,189 |
+
+- **Codes:** ICD-10-CM, mostly undotted, some dotted; bare 3-character codes and a few `x`
+  wildcards. CPT (Tier 1 55, 28 of them ranges; Utilization 340, 76 ranges). HCPCS (Tier 1 31;
+  Utilization 271, ranges `J9000–J9999`). **ICD-10-PCS** (Tier 1 8, 5 of them truncated prefixes
+  such as `0BY`; Utilization 55). NDC 348. Revenue 52 (3-digit categories like `065`, ranges,
+  trailing dashes). MS-DRG 11 (ranges with text). **Place of service** 24. ICD-10-PCS and place of
+  service are being added as code systems.
+- **Categories:** one sheet per federal category and tier: SUD, DMD, ADL impair, SCMC. No blind
+  or disabled sheet (SSA disability is checked separately). Some codes sit on two category
+  sheets (Tier 1: 10; Tier 2: 81).
+- **Qualification** (MN Methodology sheet):
+  - Tier 1, enough by itself: "a claim with a Tier 1 ICD-10 code in the primary or secondary
+    position in the last 12 months will be determined medically frail". The sentence names
+    only ICD-10 codes; for the other Tier 1 code systems it is inferred by us.
+  - Tier 2 diagnoses, need another code: "at least one inpatient claim with a Tier 2 ICD-10 code
+    … OR at least two outpatient claims … OR a qualifying Tier 2 'Utilization' code … on the same
+    claim as a Tier 2 ICD-10 code", within 12 months.
+  - Tier 2 utilization codes, supporting only: they count "on the same claim as a Tier 2 ICD-10
+    code".
+  - "It is not a one-to-one diagnosis list." Tier 3 is self-attestation for 2027, no codes.
+  - The 12-month lookback and claim counts go in the source notes only.
+- **337 codes are on both Tier 1 and Tier 2**: shown as enough by itself (project lead,
+  2026-12-16).
+- **Repeats:** 109 on SCMC Master, 113 on Tier 2 Overarching (same code and category).
+- **Reader:** reads every sheet completely. Problems are in MN's cells: about 320 rows hold the
+  code and description in one cell (`T40.0X1A        Poisoning by opium…`, `G00.x – Bacterial
+  meningitis`); a few code-type labels are wrong (PCS labelled CPT, `450` labelled revenue).
+
+## Nevada (NV)
+
+| Document | Pages | Notes |
+| --- | --- | --- |
+| [Nevada medical frailty code set (draft)](https://www.nevadamedicaid.nv.gov/contentassets/0d240b544690472992eaf21404abb6db/nevada_medical_frailty_code_set_draft_10_8_26.pdf) | 75 | **No title, state name or date printed.** "DRAFT 10/8/26" is from the file name only; PDF created 2026-10-08. The project lead expects an update |
+
+- **One table**, header on page 1 only: `Description | Code | Code Designation | Medical
+  Frailty Category | Code System / Code Type`. About 4,300 rows, 4,101 distinct codes; no
+  legend, notes or CPT notice.
+- **Codes** (by shape; the state's code-system column is wrong on about 520 rows, e.g. 504
+  ICD-10-CM codes labelled "HCPCS Level II"): ICD-10-CM ~2,410, dotted and undotted mixed (69
+  wildcards, ranges `F41.*-F42.*`, `D80-D83`, `M30-M31.*`, 336 bare 3-character codes); CPT ~746
+  (Nevada's own text, 135 say "verify exact descriptor"); HCPCS ~539; NDC 347 (62 lost their
+  leading zeros); FDB HIC3 drug class 103; **FDB MedID** 19 (being added as a code system);
+  revenue ~105 (leading zero dropped); MS-DRG ~30.
+- **Categories** (the five federal ones, with spelling variants to merge): Serious or Complex
+  Medical Condition 2,150; Physical Intellectual (or) Developmental Disability 1,162; Substance
+  Use Disorder 605; Disabling (Diabling) Mental Disorder 218; Blind or Disabled 87; and **"Serious
+  or Complex Medical Condition\*"** 78, all pregnancy codes, the asterisk not explained. No tiers.
+- **Qualification: State doesn't say.** "Code Designation" is 0 (2,069), 1 (1,139) or 2 (1,092)
+  and is not defined. It is Louisiana's template; the pattern fits Louisiana's likely meaning
+  (every NDC is 2, diagnoses are 0 or 1). If mapped that way, mark it inferred by us.
+- **Repeats:** 83 exact repeats; 100 codes appear with **different designations** (`D70`,
+  `E11311`: 0 on page 28, 1 on pages 41–42).
+- Not in ICD-10-CM FY2027: the WHO-style codes Louisiana also has (`F30.0`, `S06.7`, `R57.2` ...).
+- **Reader problems, fixed 2026-12-16:** the PDF prints "Code DesignationMedical Frailty
+  Category" as one run, which merged the category into the code-system cell; 348 rows on pages
+  3, 12, 16, 17, 41 and 46 shifted one column left. Now 4,301 rows, 71 unreadable: short NDCs
+  (lost leading zeros) and DRGs, problems in the codes themselves. No title text, so the
+  state-name check has nothing to match.
+
+## North Carolina (NC)
+
+| Document | Pages | Notes |
+| --- | --- | --- |
+| [NC Medicaid Medically Frail Code List](https://medicaid.ncdhhs.gov/media/16377/download?attachment) (DHHS) | xlsx, 2 sheets | Printed **"Code List Effective: January 1, 2027"**; file name "…Code List 01012027.xlsx"; posted 2026-12-04. Byte-identical to the Google Sheets copy (SHA-256 `79e24045…de334aa6`); cite the DHHS URL |
+| [NC Medicaid Work Requirements- Medical Frailty](https://medicaid.ncdhhs.gov/hr-1-work-requirements-medical-frailty) (Policy No HR-1) | 5 | Posted 2026-12-04, effective 2027-01-01. Links the list and the DSS-8209 provider form |
+
+- The workbook mentions an "Appendix B" (Tailored Plan diagnoses) that it does not contain.
+- **Sheets** (8 title rows, header in row 14: `Code Type | Code | Description | Medically Frail
+  Category | Effective Date | End Date`):
+
+  | Sheet | Rows | Codes |
+  | --- | --- | --- |
+  | Tier 1 Code List | 24,377 | **SNOMED CT 11,169**, ICD-10-CM 11,020, CPT 1,092 (28 with a modifier, `90785-HG`), HCPCS 745, **ICD-10-PCS 172**, revenue 94, **LOINC 44**, MS-DRG 37, SCOS 4 (NC service categories) |
+  | Tier 2 Code List | 239 | ICD-10-CM 187, HCPCS 51, CPT 1 |
+
+  SNOMED CT, ICD-10-PCS and LOINC are being added as code systems. Without SNOMED, LOINC and
+  SCOS the two tiers hold 13,399 rows. No repeats within a sheet; 9 codes are on both tiers.
+- **Categories:** the four federal ones in the law's words (no blind or disabled); 228 rows name
+  two or three, joined with " / " ("Physical/IDD"). Policy §3.0: "Conditions may be listed in
+  more than one category."
+- **Qualification:**
+  - Tier 1, enough by itself: "Tier 1 diagnoses and services qualify an individual as
+    Medically Frail"; "Provider documentation is not required … if NC Medicaid is able to
+    confirm through available data, claims, or electronic health records" (§3.1).
+  - Tier 2, needs another code or documentation: "additional information or evaluation of other
+    factors is needed"; "Provider documentation is required" (§3.2). "This Tier 2 list is not
+    fully finalized and will be built out further and automated later in 2027."
+  - Tier 3 is provider documentation for unlisted conditions. No lookback stated.
+- **"Significant impairment" language: not confirmed removed.** The project lead said NC updated
+  to eliminate it. The ADL category still reads "…disability that **significantly impairs**
+  their ability to perform 1 or more activities of daily living", in the workbook and in policy
+  §1.1(d) and §3.0. This is the only version found (posted 2026-12-04).
+- **Reader:** correct on both sheets. Problems are in the data: SNOMED, LOINC and SCOS were
+  unknown code types (one 11-digit SNOMED code read as an NDC); CPT with a modifier; 2 truncated
+  PCS prefixes (`0FY0`, `0FYG`); `G0378`, `T1019`, `T1021` labelled CPT.
+
+## Ohio (OH)
+
+| Document | Pages | Notes |
+| --- | --- | --- |
+| [Medically Frail ICD-10 Codes](https://dam.assets.ohio.gov/image/upload/medicaid.ohio.gov/Providers/group-viii/Copy_of_Medically_Frail_ICD-10_Codes_-_10.29.2025.pdf) (ODM) | 53 | **No title or date printed.** File name dated 10.29.2025, but the PDF was created 2026-09-21; the year is doubtful. SHA-256 `544ef1ae…b44bb477` |
+
+- **One table**, header on page 1 only: `ICD-10 | ICD-10 Description | Category | Category
+  Description | Lookback Period`. 1,935 rows, sorted by code.
+- **Codes:** ICD-10-CM only, **undotted** except 26 dotted rows. 1,864 distinct; 30 bare
+  3-character codes; no wildcards or ranges. Every code is in FY2027 (37 headers). 23
+  letter + 4 digit codes are also real HCPCS codes; the header says ICD-10.
+- **Categories:** the statute clause letter, with a name: `bb` SUD 338, `cc` Disabling Mental
+  Disorder 112, `dd` Developmental Disability 79, `ee` Serious or Complex Medical Condition
+  1,406. Each maps 1:1 to a federal category. No `aa` (blind or disabled). No tiers.
+- **Qualification: State doesn't say.** The file gives only a lookback per row: "1-year
+  lookback" (`cc`, `dd`, `ee`) or "5-year lookback" (`bb`). Source notes only. An ODM webinar
+  Q&A mentions "qualifying ICD-10 diagnoses from claims data" (not read in full).
+- **Repeats:** 33 codes, 71 extra rows: 26 in both `dd` and `ee` (chromosomal), 6 in `cc` and
+  `dd` (autism), and 39 pairs with the same code and category but two descriptions (CMS
+  uppercase short form and mixed-case long form; two lists merged, it seems).
+- 299 descriptions print "." where the workbook had a line break; shown as published.
+- **Reader:** correct (1,935 of 1,935 in order).
+
+## Utah (UT)
+
+| Document | Pages | Notes |
+| --- | --- | --- |
+| [Medically Frail Codeset](https://obbba-support.medicaid.utah.gov/wp-content/uploads/2026/10/DiagnosesforMedicallyFrail_10.2026-1.pdf) (Utah Medicaid) | 514 | Printed **"October 8, 2026"**; file name "Diagnoses for Medically Frail 10.2026". Made from Google Sheets on 2026-10-13. Use 2026-10-08 |
+
+- Page 1 is a glossary of tiers and "Qualifying Service Code Types (for Tier 2
+  Combinations)". Then 47 sections, each with a heading and its own header; no CPT notice.
+- **Sections:**
+
+  | Part | Pages | Rows | Codes |
+  | --- | --- | --- | --- |
+  | Tier 1 diagnoses, 19 sections ("Cancer Tier 1 Diagnoses (ICD-10-CM)") | 2–465 | 5,175 | ICD-10-CM |
+  | Tier 2 diagnoses, 24 sections, each naming its paired service group | 2–465 | 15,174 | ICD-10-CM |
+  | Qualifying service codes: ADL, DMD, SCMC, SUD, Other Specialized Services | 466–514 | 1,860 | "HCPCS" 1,706 (1,410 are CPT), RevenueCd 68, **ICD-10-PCS** 55, **POS** 15, **TOB** 16 |
+
+  ICD-10-PCS, place of service and type of bill are being added as code systems.
+- **Codes:** 20,349 diagnoses, all ICD-10-CM, **undotted**; 59 bare 3-character codes; no
+  wildcards or ranges. 53 are not in FY2027 (the retired `S06` loss-of-consciousness set, as in
+  Connecticut, and `T404X1A`). 2,011 have the HCPCS shape. Uppercase CMS-style short
+  descriptions. CPT descriptions are Utah's own text.
+- **Categories** are the section names (Amputations and Fractures 3,044 Tier 1 and 9,845 Tier 2;
+  Cancer; Blind and Disabled (BD); Disabling Mental Disorder ...). Headings name ADL, BD, DMD and
+  SUD; the pairing lines name SCMC. Mapping the organ-system sections to federal categories is
+  our guess. "Cardiology 2" (sic) is Cardiology.
+- **Qualification** (page 1, the state says so):
+  - Tier 1, enough by itself: "Standalone ICD-10-CM diagnosis codes that independently indicate
+    substantial impairment in completing qualifying activities and classify an individual as
+    medically frail".
+  - Tier 2, needs another code: "Diagnosis codes that require combination with a secondary
+    qualifying service code to establish medical frailty". Each section names its group, e.g.
+    "In combination with Serious or Complex Medical Condition (SCMC) Services".
+  - Service codes, supporting only (our wording): "Qualifying Service Code Types (for Tier 2
+    Combinations)".
+  - **Same-claim pairing:** four Tier 2 sections (Other ADL, Other DMD, Glaucoma, Other SCMC)
+    say "On same claim as Other Specialized Services". Source notes only. No lookback stated.
+- **Repeats:** 12 diagnosis codes in two sections (`Z4901`, `K7011`–`K7041`, `G8254` ...); 56
+  service codes across service groups.
+- **Reader problems, fixed 2026-12-16:** the 43 diagnosis sections merged into one table and
+  centered two-line descriptions were misread. The reader now adds Section, Section note and
+  Tier columns from each heading, reads all 401 centered descriptions right, and recovers
+  `HZ48ZZZ`, `HZ49ZZZ`, `HZ4BZZZ` and `T1012`: 22,216 rows, 77 unreadable before the new code
+  systems (7 glossary rows, 15 POS, 55 ICD-10-PCS).
+
+## Washington (WA)
+
+| Document | Pages | Notes |
+| --- | --- | --- |
+| [Medically frail code list](https://www.hca.wa.gov/assets/billers-and-providers/medically-frail-code-list.xlsx) (HCA, linked from the [Apple Health work requirements page](https://www.hca.wa.gov/free-or-low-cost-health-care/i-need-medical-dental-or-vision-care/apple-health-medicaid-work-requirements)) | xlsx, 2 sheets | Printed **"Last Updated: 12/14/2026"** (not 12/06); no date in the file name. SHA-256 `35ba4231…a10d3d2e` |
+
+- Cover Page title: "Health care procedure, diagnosis, and prescription drug codes supporting
+  medical frailty exemptions from community engagement requirements". It lists a "Background"
+  sheet that the workbook does not contain.
+- **Sheet "Medical Frailty ICD-10 codes"**, 6,179 rows: `Diagnosis Code | Description |
+  Diagnosis Cluster | Type of Code | Statutory Category | Source (CCW, ABP) | Existing CCW
+  Diagnosis Cluster … or Newly Defined Cluster (CCW, New)`.
+- **Codes:** ICD-10-CM 5,807, dotted (46 bare 3-character codes; 72 not in FY2027, mostly the
+  retired set Connecticut has); NDC 348; HCPCS 24 (3 terminated). NDC and HCPCS are typed
+  `HCPCS/NDC`; all are opioid treatment.
+- **Categories:** "Statutory Category" is WA's federal category per code: SCMC 3,303, PD-ID-DD
+  1,179, SUD 1,163, DMD 410, blind or disabled 124. "Diagnosis Cluster" is WA's own grouping, 71
+  CCW-style names. No tiers.
+- **Qualification:** enough by itself, the state says so: "Codes that were identified as
+  suitable for automatic medical frailty exemption." The HCA page adds service and setting
+  exemptions (nursing home, MAC, MPC, CFC, PACE, private duty nursing, PASRR, four residential
+  schools) and self-attestation through 2027. No lookback stated.
+- **Repeats:** 5,761 distinct codes; 304 codes sit in several clusters (418 extra rows); 4
+  (`Z74.01`–`Z74.3`) under two statutory categories; 7 exact repeats.
+- **Reader:** correct (6,179 rows, none unreadable).
+
 ## Codes the seed lists contain that ICD-10-CM FY2027 does not
 
 Found by the CCSR coverage check (M5 step 2, 2026-11-02; `pnpm --filter @mfcd/reference-data
@@ -346,7 +725,8 @@ lists are not ICD-10-CM codes in FY2027 (normalized, no dots): `A16`, `C97`, `F3
   https://www.medicaid.gov/resources-for-states/working-families-tax-cut-legislation/community-engagement/ImplementingMedicalFrailtyDeck.pdf
 - **Current rule per seed state (2026-11-01):**
   - MT: a claim with a code from **either tier** qualifies (no combination), at least one claim
-    in 12 months (https://prod-dphhs.mt.gov/medicaidchanges/MedicallyFrail).
+    in 12 months (https://prod-dphhs.mt.gov/medicaidchanges/MedicallyFrail). The December 2026
+    list has no tiers.
   - GA: Attachment A conditions "satisfy the criteria"; Attachment B conditions "may meet the
     criteria ... if combined with certain diagnoses or documentation", and DCH "will develop a
     policy and process" for B (https://pathways.georgia.gov/hr-1-changes-pathways, verified).

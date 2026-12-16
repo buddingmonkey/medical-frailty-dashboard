@@ -98,7 +98,7 @@ describe('compareQuerySchema', () => {
       { states: '', category: 'sud' },
       { states: 'GAA', category: 'sud' },
       { states: 'GA', category: 'cancer' },
-      { states: 'GA', category: 'sud', system: 'snomed' },
+      { states: 'GA', category: 'sud', system: 'icd9' },
       { states: 'GA', category: 'sud', page: '0' },
       { states: 'GA', category: 'sud', alone: 'maybe' },
       { states: tooMany, category: 'sud' },

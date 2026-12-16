@@ -32,6 +32,11 @@ const published = (updatedAt: string | null) => ({
     revenue: 0,
     drug_class: 0,
     drg: 0,
+    snomed: 0,
+    loinc: 0,
+    pos: 0,
+    tob: 0,
+    medid: 0,
     other: 0,
   },
   byFederalCategory: {

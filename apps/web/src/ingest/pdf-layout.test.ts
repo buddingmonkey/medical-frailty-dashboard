@@ -323,6 +323,58 @@ describe('rebuildPdfTables', () => {
     expect(tables[0]?.rows[1]?.locator).toBe('page 1, line 2')
   })
 
+  it('wrap "center": each line without a code goes to the nearest code line (UT, MT, ME)', () => {
+    const { tables, wrap } = rebuildPdfTables(
+      [
+        page(
+          1,
+          [73, 122],
+          ['Code', 'Description'],
+          [
+            [60, 'F0151', 'Vascular dementia, unspecified severity'],
+            [75, null, 'VASCULAR DEMENTIA, UNSPECIFIED SEVERITY, WITHOUT BEHAVIORAL'],
+            [82, 'F0150', null],
+            [89, null, 'DISTURBANCE, MOOD'],
+            [104, 'F01511', 'VASCULAR DEMENTIA, UNSPECIFIED SEVERITY, WITH AGITATION'],
+          ],
+        ),
+      ],
+      { name: 'ut.pdf', wrap: 'center' },
+    )
+    expect(wrap).toBe('center')
+    expect(cells(tables)).toEqual([
+      ['F0151', 'Vascular dementia, unspecified severity'],
+      ['F0150', 'VASCULAR DEMENTIA, UNSPECIFIED SEVERITY, WITHOUT BEHAVIORAL DISTURBANCE, MOOD'],
+      ['F01511', 'VASCULAR DEMENTIA, UNSPECIFIED SEVERITY, WITH AGITATION'],
+    ])
+  })
+
+  it('joins a code wrapped in its cell only to a line above that lacks the rest of the row', () => {
+    const { tables } = rebuildPdfTables(
+      [
+        page(
+          1,
+          [53, 95, 166],
+          ['Code', 'Code Type', 'Description'],
+          [
+            // GA-A: "C50.01" / "1", the type on the second line.
+            [60, 'C50.01', null, 'Malignant neoplasm of nipple and areola, right'],
+            [75, '1', 'ICD-10-CM', 'female breast'],
+            // NV: two-digit DRGs are whole rows.
+            [90, '53', 'MS-DRG', 'Spinal disorders'],
+            [105, '54', 'MS-DRG', 'Nervous system neoplasms'],
+          ],
+        ),
+      ],
+      { name: 'ga.pdf', wrap: 'above' },
+    )
+    expect(cells(tables)).toEqual([
+      ['C50.011', 'ICD-10-CM', 'Malignant neoplasm of nipple and areola, right female breast'],
+      ['53', 'MS-DRG', 'Spinal disorders'],
+      ['54', 'MS-DRG', 'Nervous system neoplasms'],
+    ])
+  })
+
   it('keeps reading a code that wraps after a comma, hyphen or "and" (NE)', () => {
     const { tables } = rebuildPdfTables(
       [
@@ -399,6 +451,69 @@ describe('rebuildPdfTables', () => {
       ['A0103', 'Typhoid'],
       ['A0104', 'Arthritis'],
     ])
+  })
+
+  it('adds a section column from the heading above each repeated header (UT)', () => {
+    const p = page(
+      1,
+      [30, 130],
+      ['Code', 'Description'],
+      [
+        [55, 'R532', 'FUNCTIONAL QUADRIPLEGIA'],
+        [70, 'Z993', 'DEPENDENCE ON WHEELCHAIR'],
+        [100, 'Code', 'Description'],
+        // Wrapped text just below the header belongs to the row under it, not to Z993.
+        [115, null, 'VASCULAR DEMENTIA, UNSPECIFIED'],
+        [130, 'F0150', 'WITHOUT DISTURBANCE'],
+      ],
+    )
+    p.items.push(item('ADL Tier 1 Diagnoses', 30, 25, HEAD, 12))
+    p.items.push(item('Cancer Tier 2 Diagnoses', 30, 85, HEAD, 12))
+    const { tables } = rebuildPdfTables([p], { name: 'ut.pdf', wrap: 'below' })
+    expect(tables[0]?.header).toEqual(['Code', 'Description', 'Section', 'Tier'])
+    expect(cells(tables)).toEqual([
+      ['R532', 'FUNCTIONAL QUADRIPLEGIA', 'ADL Tier 1 Diagnoses', 'Tier 1'],
+      ['Z993', 'DEPENDENCE ON WHEELCHAIR', 'ADL Tier 1 Diagnoses', 'Tier 1'],
+      [
+        'F0150',
+        'VASCULAR DEMENTIA, UNSPECIFIED WITHOUT DISTURBANCE',
+        'Cancer Tier 2 Diagnoses',
+        'Tier 2',
+      ],
+    ])
+  })
+
+  it('drops a footer that repeats on most pages, apart from its page number (MI)', () => {
+    const pages = [1, 2, 3].map((n) => {
+      const p = page(n, [30, 130], ['Code', 'Description'], [[60, `F2${String(n)}`, 'Text']])
+      p.items.push(item('Rev. 12/8/26', 30, 750), item(`Page ${String(n)} of 3`, 250, 750))
+      return p
+    })
+    const { tables } = rebuildPdfTables(pages, { name: 'mi.pdf', wrap: 'auto' })
+    expect(cells(tables)).toEqual([
+      ['F21', 'Text'],
+      ['F22', 'Text'],
+      ['F23', 'Text'],
+    ])
+  })
+
+  it('reads "CODE - DESCRIPTION" lines as a table when there is no header (MA)', () => {
+    const lines = ['A150 - TUBERCULOSIS OF LUNG', 'A154 - TB - LYMPH NODES', 'A155 - LARYNX']
+    const p: PdfPageText = {
+      page: 2,
+      items: [
+        item('Table 1. ICD-10-CM codes', 30, 20, HEAD),
+        ...lines.map((text, i) => item(text, 30, 40 + 15 * i)),
+      ],
+    }
+    const { tables, titleText } = rebuildPdfTables([p], { name: 'ma.pdf', wrap: 'auto' })
+    expect(tables[0]?.header).toEqual(['Code', 'Description'])
+    expect(cells(tables)).toEqual([
+      ['A150', 'TUBERCULOSIS OF LUNG'],
+      ['A154', 'TB - LYMPH NODES'],
+      ['A155', 'LARYNX'],
+    ])
+    expect(titleText).toBe('Table 1. ICD-10-CM codes')
   })
 
   it('refuses a file with no text (a scanned image)', () => {

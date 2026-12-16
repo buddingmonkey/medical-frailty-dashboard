@@ -69,6 +69,7 @@ const wrapChoice = ref<WrapDirection | 'auto'>('auto')
 const wrapLabels: Record<WrapDirection, string> = {
   above: 'above the code',
   below: 'below the code',
+  center: 'above and below the code',
 }
 /** Set after the PDF is read again another way: roles and review edits started over. */
 const wrapReset = ref(false)
@@ -454,6 +455,7 @@ const fieldHelp = {
           <option value="auto">Detect (found: {{ wrapLabels[pdfWrap] }})</option>
           <option value="above">Extra lines sit {{ wrapLabels.above }}</option>
           <option value="below">Extra lines sit {{ wrapLabels.below }}</option>
+          <option value="center">Extra lines sit {{ wrapLabels.center }}</option>
         </select>
         <p :id="`${id}-wrap-help`" class="mt-1 text-sm text-muted-foreground">
           A long cell in a PDF wraps onto extra lines. If a description is joined to the wrong code

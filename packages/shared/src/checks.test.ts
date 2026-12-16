@@ -190,6 +190,20 @@ describe('runChecks', () => {
     expect(triggered(input)).not.toContain('duplicates')
   })
 
+  it('counts a code also listed as standalone in another tier as merged (MN Tier 1 and 2)', () => {
+    const input = base()
+    input.draft.entries = [
+      ...codes(100),
+      entry('F2000', { tier: 'Tier 2', qualification: 'needs_support' }),
+      entry('F2100', { tier: 'Tier 2', qualification: 'needs_support' }),
+      entry('F2100', { tier: 'Tier 3', qualification: 'supporting_only' }),
+    ]
+    expect(runChecks(input).checks.find((c) => c.id === 'duplicates')).toMatchObject({
+      triggered: true,
+      count: 1,
+    })
+  })
+
   it('asks for confirmation when rows still have unresolved review flags', () => {
     const input = base()
     input.draft.entries = [...codes(99), entry('F20', { unresolvedFlags: ['category_scope'] })]

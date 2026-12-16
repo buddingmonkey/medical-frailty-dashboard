@@ -29,6 +29,9 @@ const LISTS: Record<string, Entry[]> = {
     ['icd10cm', 'F20.0', 'F200', null],
     ['hcpcs', 'J1234', 'J1234', 'Test drug injection'],
     ['cpt', '99213', '99213', 'Established patient office visit'],
+    // An 11-digit SNOMED CT code (an NDC's shape) and a LOINC code stored as its digits (codes.ts).
+    ['snomed', '44054006123', '44054006123', 'Sample SNOMED concept'],
+    ['loinc', '100445-6', '1004456', 'Sample LOINC document'],
   ],
   MT: [
     ['icd10cm', 'F20.9', 'F209', 'Schizophrenia, unspecified'],

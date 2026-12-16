@@ -53,8 +53,12 @@ Each row ends up in one of four states:
 | Dropped | The admin dropped it | Restore if needed |
 
 - **Code system** comes from, in order: the admin's edit, the source's code-system column
-  (`codeSystemFromText`: "ICD-10", "CPT", "Revenue Code", "DRG", ...; unknown text is noted and the
-  code's shape decides), the code's shape.
+  (`codeSystemFromText`: "ICD-10", "CPT", "Revenue Code", "DRG", "SNOMED", "LOINC", "POS",
+  "TOB", "MedID", ...; unknown text is noted and the code's shape decides), the code's shape.
+  A "HCPCS" column also holds CPT (HCPCS Level I) codes: they are read as CPT (UT).
+- **Code and description in one cell** (MN `T40.0X1A        Poisoning by …`): when the code
+  is followed by 2 or more spaces or a tab, and the description cell is empty, the review reads
+  the code and moves the rest to the description, with a note.
 - **Written without dots** (NE): a checkbox, first guessed from the file (`guessUndottedIcd`:
   more 6–7 character undotted ICD-10-CM codes than dotted codes).
 - **CMS code lists.** The page looks up every exact ICD-10-CM and HCPCS code in `ref_codes`
@@ -198,44 +202,108 @@ off the main thread; where there is no `Worker` (jsdom tests) the same adapters 
 ### PDF adapter
 
 `pdf.ts` extracts each text run (text, x, y, width, height, font); `pdf-layout.ts` rebuilds
-the tables. Tested on synthetic pages and on real pages of all four seed states
-(`fixtures/pdf-pages-*.json`, text runs only, written by `fixtures/pdf-pages.make.test.ts`).
+the tables. Tested on synthetic pages and on real pages of the seed states and of the
+2026-12-16 batch (GA, MT, NV, ME, UT, MA, MI; `fixtures/pdf-pages-*.json`, text runs only,
+written by `fixtures/pdf-pages.make.test.ts`).
 
 1. **Lines:** runs whose baselines are within half a text height.
-2. **Header:** the first line with two or more cells, one naming a code column
-   (`guessColumnRoles`), and above the first line holding a code (GA data lines say
-   "ICD-10-CM"). Up to two lines below it in the header's font and without codes join it (LA's
-   "Code / Designation"). Lines above the header (titles, NE's chapter names) are skipped, and
-   so are page-number lines ("Page 2 of 295") and pages before the first header (NE's
-   contents page). A header that repeats continues the table; a different one starts a new
-   table (NE: ICD pages, then the CPT page).
-3. **Columns, per page:** cells are left-aligned, so the x where runs start cluster at the
-   column edges; the clusters on the most lines win. Headers are not used for edges because
-   LA centers them (its "Code" header starts 29 pt right of the codes), and GA's columns move
-   from page to page. A run goes to the last column that starts at or before it, so GA's
-   centered codes and LA's one code printed far right still land in the code column. LA's
-   printer sometimes wrote two cells as one run ("… 5HT M H7X", "0 Bronchiectasis"): a run that
-   crosses into an empty column is split at the space nearest the edge, only if the split
-   leaves a code on the right or one word on the left. Text that overflows under the next
+2. **Page headers and footers:** a line among the top or bottom three of a page that repeats,
+   the same apart from its numbers, at the same height on at least half the pages is dropped,
+   with the lines between it and the page edge (MI "Rev. 12/8/26 | Page 3 of 142 | SUBJECT TO
+   CHANGE", ME "Version: 1" and the section name under its footer). A table header is never
+   dropped this way.
+3. **Header:** a line with two or more cells, one naming a code column (`guessColumnRoles`),
+   above the first line holding a code (GA data lines say "ICD-10-CM"). If there are more, the
+   one with the most cells wins (ME prints a note, "CPT Codes … preceding characters are
+   included.", above its header). Header text on other lines joins it if it is in the header's
+   font and has no code: one line just above, closer than a line height, and up to two lines
+   below. A run goes to the header cell it overlaps, or is a cell of its own: LA's "Code /
+   Designation", MT December's "Medically Frail / IFC Category" (above and below the other
+   labels, left of them). Lines above the header (titles, NE's chapter names) are skipped, and
+   so are page-number lines and pages before the first header (NE's contents page). A header
+   that repeats continues the table; a different one starts a new table (NE: ICD pages, then
+   the CPT page).
+   - **A first row that looks like header text:** GA-B prints some first rows in the header's
+     font right under it (page 73), or puts the first rationale line on the header's own line
+     in the body font (page 182). While a table is open, the reading of the header that matches
+     its header wins (without the lines below, or without the runs in another font), and the
+     rest is the first row. Before round 2 this split GA-B into 10 tables.
+   - **Two header cells in one run:** NV's PDF has "Code DesignationMedical Frailty Category" as
+     one run. If the data starts a column at the run's start and another inside it (on half the
+     page's lines), the run splits at the word boundary nearest that column: after a space, or
+     between a lower- and an upper-case letter.
+4. **Columns, per page:** left-aligned cells start at the column edge, so the x where runs
+   start cluster there; centred cells (ME, printed from Excel with centred columns) have
+   centres that cluster instead, and starts that spread. The clusters on the most lines win; a
+   run counts for one cluster only, and ties go to the cluster nearest the header's or the
+   previous page's columns. Headers do not set the edges because LA centres them (its "Code"
+   header starts 29 pt right of the codes), and GA's columns move from page to page. A run
+   goes to the centred column it is centred in, or else to the last column that starts at or
+   before it, so GA's centred codes and LA's one code printed far right still land in the code
+   column. Runs that touch (no gap) are one cell's text, not a new column: GA-B page 303 prints
+   "ICD-1" "0-CM", and a line-end hyphen is often a run of its own ("self" "-"), which would
+   otherwise land in the Yes/No column. LA's printer sometimes wrote two cells as one run ("…
+   5HT M H7X", "0 Bronchiectasis"): a run that crosses into an empty column is split at the
+   space nearest the edge, only if the split leaves a code on the right or one word on the
+   left. NV glues some codes to the description ("… descriptor.61607"): a code after a full
+   stop, near the code column's edge, is split off too. Text that overflows under the next
    column (clipped on paper) stays whole.
-4. **Rows:** one per line with a code. A code ending in a comma, hyphen or "and" on a line of
-   its own continues ("33927, 33928, 33929," / "33935, 33945"); NE's "E09.349," has a
-   description on its line, so it is a stray comma. The lines without a code between two codes
-   go to the row above, the row below, or rarely a row of their own. Each gap is split to make
-   the rows most row-like: no value written twice ("Tier 1 … Tier 1 …"), no empty column that
-   nearly every row fills, no cell that starts in lower case. The splits are chosen for the
-   whole table at once (dynamic programming), because one file can mix alignments: MT puts the
-   code at the top of some rows and at the bottom of others. A row of its own is kept only
-   when joining it would write a value twice (GA-B page 60 has a row with no code).
-5. **Wrap direction** breaks ties: "above" (Excel's default bottom alignment: GA, MT, NE) or
-   "below" (LA). It is detected from lower-case continuations, line spacing and page
-   starts/ends; the admin can force it on the page ("Wrapped lines"), which also turns the
-   per-gap weighing into a fixed rule.
+5. **Rows:** one per line with a code. A code ending in a comma, hyphen or "and" on a line of
+   its own continues ("33927, 33928, 33929," / "33935, 33945"), also past a line without a code
+   when the next code is alone on its line (MT December's centred "L89.500-" / row /
+   "L89.529"); NE's "E09.349," has a description on its line, so it is a stray comma. **A code
+   too long for its cell wraps** (GA-A: "C50.01" on one line, "1" on the next, with the rest of
+   the row): a code cell of one or two characters, right below a code whose line lacks cells
+   this line has, is the end of that code ("C50.011"). Both halves look like codes ("C50.01" is
+   a real header code), so the end must be too short to be one, and NV's two-digit DRGs, on
+   full rows, stay rows. The lines without a code between two codes go to the row above, the
+   row below, or rarely a row of their own. Each gap is split to make the rows most row-like:
+   no value written twice ("Tier 1 … Tier 1 …"), no empty column that nearly every row fills,
+   no cell that starts in lower case. The splits are chosen for the whole table at once
+   (dynamic programming), because one file can mix alignments: MT September puts the code at
+   the top of some rows and at the bottom of others. A row of its own is kept only when
+   joining it would write a value twice (GA-B page 60 has a row with no code).
+6. **Wrap direction** breaks ties: "above" (Excel's default bottom alignment: GA, NE), "below"
+   (LA), or "center" (cells centred vertically: MT December, ME, UT), where each line without
+   a code goes to the code line nearest it. It is detected from lower-case continuations, line
+   spacing and page starts/ends; "center" when most lines without a code (60%) sit clearly
+   closer to one neighbouring code line, about as often the one above as the one below. The
+   admin can force it on the page ("Wrapped lines"), which also turns the per-gap weighing into
+   a fixed rule.
+7. **No header at all** (MA): if most lines from the first "CODE - DESCRIPTION" line on look
+   like that, the file is read as a `Code | Description` table; the lines before it are the
+   title, other lines are wrapped descriptions.
+8. **Sections** (UT): a file whose header repeats below a code is printed in sections. The
+   heading above each header (one to three one-run lines at the table's left edge, carried over
+   a page break) becomes Section, Section note and Tier columns on every row below it, and the
+   repeated headers are dropped.
 
 Results on the full files (2026-11-02): GA-A 1,686 rows, GA-B 4,488 (one without a code), LA
 2,526, MT 314, NE 8,146 ICD + 27 CPT/HCPCS rows; every column's values consistent (one tier
 and category per MT row, LA designations only 0/1/2 or blank where the source is blank).
 Reading LA's 73 pages takes under a second in Chromium.
+
+Results on the 2026-12-16 files, before round 1 → after round 2 (rows; rows whose code cannot
+be read):
+
+| File | Before | After | Expected |
+| --- | --- | --- | --- |
+| GA-A | 1,754; 67 (all 67 wrapped codes split in two) | 1,687; 0 (67 of 67 joined) | 1,687 |
+| GA-B | 4,491 in 10 tables; 1 | 4,491 in 1 table; 1 (the row with no code) | 4,491 |
+| MT | 502 in 3 columns; 348 | 314 in 4 columns; 0 | 314 |
+| NV | 4,301 in 4 columns; 412 | 4,301 in 5 columns; 71 (short NDCs, DRGs: the codes, not the reader) | about 4,300 |
+| ME | 4,165 in 4 tables; 1,061 | 4,439 in 1 table (and the page-2 summary); 5 | 4,439 (pdf.js count of the Code Type cells) |
+| UT | 22,313; 490; 15 of 401 centred two-line descriptions right (after round 1) | 22,209 (and the page-1 glossary); 77; 401 of 401 | |
+| MA | could not be read | 6,571; 0 | 6,571 |
+| MI | 5,754; 142 (footers) | 5,612; 0 | 5,612 |
+| OH | 1,935; 0 | 1,935; 0 | 1,935 |
+
+What is left for AI cleanup or a hand fix: 11 GA-A codes the state's print clipped (`C7A.01`
+for `C7A.010` and others: real parent codes, so review must compare them with July); ME's 5 CPT
+rows whose code cell lists several codes or ranges, two of them clipped or glued to "CPT"
+(pages 77–88); NV's short NDCs and DRGs (codes, not layout); UT's 77 POS and TOB rows (code
+systems). The summary and glossary pages (ME page 2, UT page 1) come through as small tables
+the admin does not send.
 
 Column mapping (`packages/shared/src/ingest.ts`): `guessColumnRoles` reads the header (tested
 on the real GA, LA and MT headers), the admin confirms, and the profile is saved per state and

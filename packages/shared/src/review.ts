@@ -29,6 +29,8 @@ export type ReviewNote =
   | 'system_from_reference'
   /** An ICD-10-CM or HCPCS code that the CMS list for that system does not have. */
   | 'not_in_reference'
+  /** The code cell held the description too (MN `T40.0X1A        Poisoning by …`): split. */
+  | 'code_with_description'
 
 export const reviewFlagLabels: Record<ReviewFlag, string> = {
   category_scope: 'Whole category or this code only?',
@@ -44,6 +46,7 @@ export const reviewNoteLabels: Record<ReviewNote, string> = {
   unknown_system_text: 'Code system text not recognized; guessed from the code',
   system_from_reference: 'Code system from the CMS code lists',
   not_in_reference: 'Not in the CMS code list for this system',
+  code_with_description: 'Code and description were in one cell, and have been split',
 }
 
 /** Flags that a plain "Accept" resolves. The others need a choice (scope, code system). */
@@ -149,6 +152,27 @@ const SYSTEM_TEXT: Record<string, CodeSystem | null> = {
   MSDRGCODE: 'drg',
   DIAGNOSISRELATEDGROUP: 'drg',
   DIAGNOSISRELATEDGROUPS: 'drg',
+  // 2026-12-16 batch (migration 0020)
+  SNOMED: 'snomed',
+  SNOMEDCT: 'snomed',
+  LOINC: 'loinc',
+  POS: 'pos',
+  PLACEOFSERVICE: 'pos',
+  TOB: 'tob',
+  TYPEOFBILL: 'tob',
+  BILLTYPE: 'tob',
+  MEDID: 'medid',
+  FDBMEDID: 'medid',
+  // The column values as the states write them (UT, MN, NV)
+  REVENUECD: 'revenue',
+  UB04REVENUE: 'revenue',
+  UB04REVENUECODE: 'revenue',
+  CPTHCPCSLEVELI: 'cpt',
+  ICD10CMDIAGNOSISCODE: 'icd10cm',
+  ICD10CMDIAGNOSISCODERANGE: 'icd10cm',
+  NATIONALDRUGCODENDC: 'ndc',
+  FIRSTDATABANKHIC3THERAPEUTICCLASSCODE: 'drug_class',
+  FIRSTDATABANKMEDIDDRUGCONCEPTCODE: 'medid',
 }
 
 /** Reads a source's code-system cell ("ICD-10", "Revenue Code"). `known` is false for text we
@@ -180,6 +204,42 @@ const EDITABLE = [
   'tier',
   'stateFederal',
 ] as const
+
+/**
+ * `parseCodeCell`, except that a "HCPCS" column may hold CPT codes, which are HCPCS Level I (UT:
+ * 1,410 rows). When the cell does not read as HCPCS Level II, it is read by shape, and kept if
+ * every code is CPT or HCPCS. codes.ts stays strict: stored entries are checked against it.
+ */
+function parseCell(raw: string, options: ParseOptions) {
+  const parsed = parseCodeCell(raw, options)
+  if (options.system !== 'hcpcs' || parsed.problems.length === 0) return parsed
+  const byShape = parseCodeCell(raw, { undottedIcd: false })
+  const levelOneOrTwo = byShape.codes.every(
+    (c) => c.codeSystem === 'cpt' || c.codeSystem === 'hcpcs',
+  )
+  return byShape.problems.length === 0 && levelOneOrTwo ? byShape : parsed
+}
+
+/**
+ * A code cell that holds the description too, after 2 or more spaces or a tab, while the
+ * description cell is empty (MN: `T40.0X1A        Poisoning by opium, …`). The rest must have
+ * a word of 3 letters, so a list of codes is never read as a description. Null otherwise.
+ */
+function splitCodeAndDescription(
+  row: MappedRow,
+  options: ParseOptions,
+): { code: string; description: string } | null {
+  if (row.description.trim() !== '') return null
+  const text = row.rawCode.trim()
+  const gap = /\t|\s\s/.exec(text)
+  if (!gap) return null
+  const code = text.slice(0, gap.index)
+  const description = text.slice(gap.index).trim()
+  if (code === '' || /\s/.test(code) || !/\p{L}{3}/u.test(description)) return null
+  const parsed = parseCell(code, options)
+  if (parsed.problems.length > 0 || parsed.codes.length !== 1) return null
+  return { code, description }
+}
 
 function applyEdit(source: MappedRow, edit: RowEdit): MappedRow {
   const row = { ...source }
@@ -268,7 +328,13 @@ export function buildReview(
     }
     const parseOptions: ParseOptions = { undottedIcd: options.undottedIcd }
     if (codeSystem) parseOptions.system = codeSystem
-    let parsed = parseCodeCell(row.rawCode, parseOptions)
+    const split = splitCodeAndDescription(row, parseOptions)
+    if (split) {
+      row.rawCode = split.code
+      row.description = split.description
+      notes.push('code_with_description')
+    }
+    let parsed = parseCell(row.rawCode, parseOptions)
     if (!codeSystem && options.reference) {
       const settled = settleSystem(parsed.codes, options.reference)
       if (settled) {

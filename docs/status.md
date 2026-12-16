@@ -1,7 +1,7 @@
 # Status
 
-_Last updated: 2026-12-03. M0–M7 done. M8 steps 1–4, 6 and 7 (except the restore drill) done; steps 5 (usability gate)
-and 8 (go live) wait for the project lead. Production runs `v0.14.0` (copy a published version to a draft and edit it, 2026-12-03). New Hampshire loaded 2026-12-03._
+_Last updated: 2026-12-16. M0–M7 done. M8 steps 1–4, 6 and 7 (except the restore drill) done; steps 5 (usability gate)
+and 8 (go live) wait for the project lead. Production runs `v0.14.0` (copy a published version to a draft and edit it, 2026-12-03). New Hampshire loaded 2026-12-03 (DX qualification fixed in version 3). Eleven more state lists profiled 2026-12-16 and ready to load after `v0.15.0` (migration 0020, six code systems, PDF reader fixes)._
 
 The devlog (`docs/devlog/`) records how each step was built. This file keeps what is true now,
 what is still open, and the decisions behind it.

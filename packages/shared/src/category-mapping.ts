@@ -35,6 +35,11 @@ export const overrideSystems = [
   'revenue',
   'drug_class',
   'drg',
+  'snomed',
+  'loinc',
+  'pos',
+  'tob',
+  'medid',
   'other',
 ] as const satisfies readonly Exclude<CodeSystem, 'icd10cm'>[]
 export type OverrideSystem = (typeof overrideSystems)[number]
