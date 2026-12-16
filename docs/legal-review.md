@@ -238,6 +238,18 @@ pregnancy codes "Serious or Complex Medical Condition\*" with an asterisk it doe
 2. Should the site add a note where a state counts pregnancy as medical frailty and another
    treats it as a separate exclusion?
 
+### 16. SNOMED CT codes and their text (added 2026-12-16)
+
+North Carolina's list (posted 2026-12-04) has 11,169 SNOMED CT concepts with descriptions. The
+project lead decided (2026-12-16) to add SNOMED CT as a code system so these load. SNOMED CT is
+owned by SNOMED International. In the US, the National Library of Medicine distributes it
+under the UMLS license, and that license has terms for products that show SNOMED CT content.
+The site would show only the codes and text the state published, with the state's citation, as
+it does for CPT (item 6).
+
+**Question:** May the site show SNOMED CT codes and descriptions as a state published them? Or
+does it need a UMLS license, or should it show the codes without descriptions?
+
 ---
 
 ## Part 2: Public wording by page
