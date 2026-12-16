@@ -17,9 +17,9 @@ export default defineProject({
       // src/middleware/access.test.ts set SITE_MODE themselves.
       miniflare: {
         bindings: { ENVIRONMENT: 'test', SITE_MODE: 'public', TEST_MIGRATIONS: migrations },
-        // An empty D1 for migration tests that start from an older schema
-        // (src/db/migration-0019.test.ts).
-        d1Databases: { MIGRATION_DB: 'migration-test' },
+        // Empty D1s for migration tests that start from an older schema, one per test file
+        // (src/db/migration-0019.test.ts, src/db/migration-0020.test.ts).
+        d1Databases: { MIGRATION_DB: 'migration-test', MIGRATION_DB_0020: 'migration-test-0020' },
       },
     }),
   ],

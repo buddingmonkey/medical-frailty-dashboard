@@ -257,6 +257,24 @@ describe('restorePlan', () => {
     expect(plan.parts[0]?.entries[0]).toMatchObject({ rawCode: '001' })
   })
 
+  it('restores entries in the systems added by migration 0020', () => {
+    const file = formatOne()
+    file.entries[0] = entryRow(1, 3, {
+      codeSystem: 'loinc',
+      rawCode: '100445-6',
+      codeNorm: '1004456',
+    })
+    file.entries[1] = entryRow(2, 3, { codeSystem: 'tob', rawCode: '110', codeNorm: '0110' })
+    const [version] = parseBackup(JSON.stringify(file)).versions
+    if (!version) throw new Error('no version')
+    const plan = restorePlan(version)
+    expect(plan.problems).toEqual([])
+    expect(plan.parts[0]?.entries.map((e) => [e.codeSystem, e.rawCode])).toEqual([
+      ['loinc', '100445-6'],
+      ['tob', '110'],
+    ])
+  })
+
   it('names a part for entries stored without one', () => {
     const [version] = parseBackup(JSON.stringify(formatTwo())).versions
     if (!version) throw new Error('no version')

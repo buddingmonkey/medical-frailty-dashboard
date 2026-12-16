@@ -12,6 +12,7 @@ const { TEST_MIGRATIONS, MIGRATION_DB: db } = env as Env & {
   MIGRATION_DB: D1Database
 }
 const before0019 = TEST_MIGRATIONS.filter((m) => m.name < '0019_')
+const through0019 = TEST_MIGRATIONS.filter((m) => m.name < '0020_')
 
 type Row = Record<string, unknown>
 
@@ -154,7 +155,7 @@ beforeAll(async () => {
   indexesBefore = await schemaObjects('index')
   triggersBefore = await schemaObjects('trigger')
   sequencesBefore = await sequences()
-  await applyD1Migrations(db, TEST_MIGRATIONS)
+  await applyD1Migrations(db, through0019)
 })
 
 describe('migration 0019: MS-DRG code system (table rebuilds)', () => {

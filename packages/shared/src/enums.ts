@@ -10,6 +10,10 @@ import { z } from 'zod'
  * categories, so only the source's column or section can set it (docs/sources.md, Louisiana).
  * `drg`: CMS MS-DRGs (NH's "DRG Codes" sheet), 3 digits that share a shape with revenue codes,
  * so it too is set only from the source or a bulk action, never inferred.
+ * Added in migration 0020 (2026-12-16), also never inferred, because each shares a shape with
+ * another system: `snomed` (SNOMED CT concept IDs, NC), `loinc` (NC), `pos` (place of service,
+ * UT and MN), `tob` (type of bill, UT) and `medid` (First Databank MedID, NV). None has a CMS
+ * reference list; their names are the state's published text.
  */
 export const codeSystems = [
   'icd10cm',
@@ -20,6 +24,11 @@ export const codeSystems = [
   'revenue',
   'drug_class',
   'drg',
+  'snomed',
+  'loinc',
+  'pos',
+  'tob',
+  'medid',
   'other',
 ] as const
 export const codeSystemSchema = z.enum(codeSystems)
@@ -35,6 +44,11 @@ export const codeSystemLabels: Record<CodeSystem, string> = {
   revenue: 'Revenue code',
   drug_class: 'Drug class',
   drg: 'MS-DRG',
+  snomed: 'SNOMED CT',
+  loinc: 'LOINC',
+  pos: 'Place of service',
+  tob: 'Type of bill',
+  medid: 'FDB MedID',
   other: 'Other',
 }
 
