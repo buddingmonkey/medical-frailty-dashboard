@@ -54,6 +54,11 @@ describe('conditionMemberText', () => {
       'C00-C96',
     ],
     [{ codeSystem: 'icd10cm', matchKind: 'prefix', codeNorm: 'F20', rangeEndNorm: null }, 'F20.*'],
+    [{ codeSystem: 'revenue', matchKind: 'prefix', codeNorm: '065', rangeEndNorm: null }, '065X'],
+    [
+      { codeSystem: 'revenue', matchKind: 'range', codeNorm: '065', rangeEndNorm: '069' },
+      '065-069',
+    ],
     [{ codeSystem: 'icd10cm', matchKind: 'exact', codeNorm: 'Z992', rangeEndNorm: null }, 'Z99.2'],
     [
       { codeSystem: 'cpt', matchKind: 'range', codeNorm: '96401', rangeEndNorm: '96549' },

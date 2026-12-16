@@ -516,11 +516,80 @@ describe('parseCodeCell: what stays as it was', () => {
   it('keeps a CPT code under the HCPCS system a mismatch (review.ts reads it as CPT)', () => {
     expect(parseCodeCell('90935', { system: 'hcpcs' }).problems[0]?.problem).toBe('system_mismatch')
   })
+})
 
-  it('pads a 3-digit revenue code with a leading zero too: `065` is 0065, not the 065X family', () => {
-    expect(one('065', { system: 'revenue' })).toMatchObject({
+describe('parseCodeCell: revenue code families (MN, migration 0021)', () => {
+  // A 3-digit revenue code with its leading zero (`065`) is the family 065X, 0650–0659, as
+  // UB-04 manuals write it. Without the zero (`912`) it is one code that lost its zero.
+  it.each(['065', '065X', '065x', '065*', ' 065 '])('%s is the family 065X', (raw) => {
+    for (const options of [{ system: 'revenue' as const }, {}]) {
+      expect(one(raw, options)).toMatchObject({
+        codeSystem: 'revenue',
+        codeNorm: '065',
+        matchKind: 'prefix',
+        rangeEndNorm: null,
+        includesChildren: 1,
+        flags: [],
+      })
+    }
+  })
+
+  it('keeps padding codes that lost their zero, and 4-digit codes as written', () => {
+    expect(one('912', { system: 'revenue' })).toMatchObject({
+      codeNorm: '0912',
+      matchKind: 'exact',
+    })
+    expect(one('0650', { system: 'revenue' })).toMatchObject({
+      codeNorm: '0650',
+      matchKind: 'exact',
+    })
+    expect(one('0065', { system: 'revenue' })).toMatchObject({
       codeNorm: '0065',
       matchKind: 'exact',
+    })
+    // 000–009 are not families (the real 4-digit codes there are 0001 and 0022–0024).
+    expect(one('001', { system: 'revenue' })).toMatchObject({
+      codeNorm: '0001',
+      matchKind: 'exact',
+    })
+  })
+
+  it('reads a range of families as whole families', () => {
+    expect(one('065-069', { system: 'revenue' })).toMatchObject({
+      codeNorm: '065',
+      matchKind: 'range',
+      rangeEndNorm: '069',
+      includesChildren: 1,
+      flags: [],
+    })
+    expect(one('0650-0659', { system: 'revenue' })).toMatchObject({
+      codeNorm: '0650',
+      rangeEndNorm: '0659',
+      includesChildren: 0,
+    })
+  })
+
+  it('covers the family’s codes only', () => {
+    const family = one('065X', { system: 'revenue' })
+    const covers = (codeNorm: string) => entryCovers(family, { system: 'revenue', codeNorm })
+    expect(['0650', '0651', '0659'].map(covers)).toEqual([true, true, true])
+    expect(['0660', '0065', '0640', '6500'].map(covers)).toEqual([false, false, false, false])
+    const range = one('065-066', { system: 'revenue' })
+    expect(entryCovers(range, { system: 'revenue', codeNorm: '0669' })).toBe(true)
+    expect(entryCovers(range, { system: 'revenue', codeNorm: '0670' })).toBe(false)
+  })
+
+  it('has no code page, like an ICD-10-CM wildcard', () => {
+    expect(parseCodeUrl('revenue', '065')).toBeNull()
+    expect(parseCodeUrl('revenue', '065X')).toBeNull()
+    expect(parseCodeUrl('revenue', '912')?.canonicalPath).toBe('/codes/revenue/0912')
+  })
+
+  it('stays an ICD-10-CM wildcard where the shape is ICD', () => {
+    expect(one('F20.X')).toMatchObject({
+      codeSystem: 'icd10cm',
+      codeNorm: 'F20',
+      matchKind: 'prefix',
     })
   })
 })

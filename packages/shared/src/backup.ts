@@ -17,6 +17,7 @@ import {
   validateDraftEntry,
 } from './drafts'
 import { chosenCategory, overrideSystemSchema } from './category-mapping'
+import { parseCodeCell } from './codes'
 import { codeSystemLabels, federalCategories, mappingMethods } from './enums'
 import { MAX_ROWS } from './ingest'
 import { sourceFileTypeSchema, fileTypeFromName, type SourceFileType } from './sources'
@@ -529,6 +530,36 @@ const namedStates = z
   .max(60)
   .catch([])
 
+/**
+ * Before migration 0021 a revenue code family written `065` was stored padded, as the code 0065
+ * (a range `065-069` as 0065–0069). A backup from then is read as the family, as 0021 did to the
+ * stored rows: only when reading the raw code again gives a family and padding that back gives
+ * exactly what was stored. Any other row is returned unchanged.
+ */
+export function upgradeLegacyRevenueFamily(row: BackupEntryRow): BackupEntryRow {
+  if (row.codeSystem !== 'revenue' || row.matchKind === 'prefix') return row
+  const parsed = parseCodeCell(row.rawCode, { system: 'revenue' })
+  const [code] = parsed.codes
+  if (!code || parsed.codes.length !== 1 || parsed.problems.length > 0) return row
+  if (code.includesChildren !== 1) return row
+  const padded = (norm: string | null) => (norm?.length === 3 ? `0${norm}` : norm)
+  const storedKind = code.matchKind === 'prefix' ? 'exact' : code.matchKind
+  if (
+    row.matchKind !== storedKind ||
+    row.codeNorm !== padded(code.codeNorm) ||
+    row.rangeEndNorm !== padded(code.rangeEndNorm)
+  ) {
+    return row
+  }
+  return {
+    ...row,
+    codeNorm: code.codeNorm,
+    matchKind: code.matchKind,
+    rangeEndNorm: code.rangeEndNorm,
+    includesChildren: 1,
+  }
+}
+
 /** An entry row as the draft API takes it (the inverse of the API's `entryRow`). */
 export function toRestoredEntry(row: BackupEntryRow): unknown {
   let attributes: unknown = { included: true, flags: [] }
@@ -572,7 +603,8 @@ export function restorePlan(version: BackupVersion): RestorePlan {
   const sourceIds = new Set(version.sources.map((s) => s.id))
   const partRow = new Map(version.parts.map((p) => [`${String(p.sourceDocumentId)}|${p.part}`, p]))
   const parts = new Map<string, RestorePart>()
-  for (const [index, row] of version.entries.entries()) {
+  for (const [index, stored] of version.entries.entries()) {
+    const row = upgradeLegacyRevenueFamily(stored)
     if (!sourceIds.has(row.sourceDocumentId)) {
       note(`Entry ${String(index + 1)} cites a source the backup does not hold.`)
       continue

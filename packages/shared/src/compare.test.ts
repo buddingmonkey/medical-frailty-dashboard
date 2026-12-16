@@ -184,6 +184,22 @@ describe('displayEntryCode', () => {
       'E*',
     )
   })
+
+  it('shows a revenue code family the way states write it: `065X`', () => {
+    expect(
+      displayEntryCode(entry('MN', '065', { codeSystem: 'revenue', matchKind: 'prefix' })),
+    ).toBe('065X')
+    expect(
+      displayEntryCode(
+        entry('MN', '065', {
+          codeSystem: 'revenue',
+          matchKind: 'range',
+          rangeEndNorm: '069',
+          includesChildren: 1,
+        }),
+      ),
+    ).toBe('065X–069X')
+  })
 })
 
 describe('buildCompare', () => {
