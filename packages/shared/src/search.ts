@@ -58,7 +58,8 @@ export type SearchInput =
    * A code or the start of one (`F20`, `f20.0`, `J1234`, `99213`), as `normalizeCode` writes
    * it. `systems` null: any code system; `['icd10cm']` for the dotted form. `primary` is the
    * system `inferCodeSystem` reads, which sorts first among equal codes. An NDC, whole or
-   * started, is `['ndc']` in its 11-digit form (`00054017613`).
+   * started, is `['ndc']` in its 11-digit form (`00054017613`); 6 or more digits alone also
+   * look in SNOMED CT, MedID and LOINC, which are stored as digits.
    */
   | { kind: 'code'; prefix: string; systems: CodeSystem[] | null; primary: CodeSystem | null }
   | { kind: 'words'; tokens: string[] }
@@ -81,6 +82,11 @@ const NDC_WHOLE = /^(?:\d{11}|\d{4,5}[-\u2013\u2014]\d{3,4}[-\u2013\u2014]\d{1,2
  * alone stay a NUMERIC_PREFIX, which already finds NDCs among the other systems.
  */
 const NDC_PREFIX = /^(?:\d{6,10}|\d{5}[-\u2013\u2014]\d{0,4}[-\u2013\u2014]?)$/
+/** A whole LOINC code, `100445-6`: stored as its digits (codes.ts). */
+const LOINC_WHOLE = /^\d{1,7}-\d$/
+/** Longer than any NDC: only a SNOMED CT concept ID has 12 to 18 digits. */
+const SNOMED_LONG = /^\d{12,18}$/
+const DIGITS = /^\d+$/
 
 /** Reads the search box: a code prefix when the text has a code's shape, otherwise words. */
 export function parseSearchInput(q: string): SearchInput {
@@ -99,20 +105,33 @@ export function parseSearchInput(q: string): SearchInput {
   return { kind: 'words', tokens: searchTokens(q) }
 }
 
-/** An NDC, whole (as `parseCodeCell` stores it) or started; null for any other text. */
+/**
+ * Codes of 6 or more digits, or digits with a hyphen: an NDC, whole (as `parseCodeCell` stores
+ * it) or started, and the systems stored as long digit strings (SNOMED CT, MedID, LOINC). Null
+ * for any other text.
+ */
 function ndcInput(text: string): SearchInput | null {
-  const code = (prefix: string): SearchInput => ({
+  const code = (prefix: string, systems: CodeSystem[] = ['ndc']): SearchInput => ({
     kind: 'code',
     prefix,
-    systems: ['ndc'],
-    primary: 'ndc',
+    systems,
+    primary: systems[0] ?? null,
   })
   if (NDC_WHOLE.test(text)) {
     const { codes, problems } = parseCodeCell(text, { system: 'ndc' })
     const [only] = codes
-    return only && codes.length === 1 && problems.length === 0 ? code(only.codeNorm) : null
+    if (!only || codes.length !== 1 || problems.length !== 0) return null
+    return code(only.codeNorm, DIGITS.test(text) ? ['ndc', 'snomed'] : ['ndc'])
   }
-  return NDC_PREFIX.test(text) ? code(text.replace(/\D/g, '')) : null
+  if (LOINC_WHOLE.test(text)) {
+    // Five digits and one more could also be an NDC being typed (`00054-0`).
+    return code(text.replace('-', ''), NDC_PREFIX.test(text) ? ['ndc', 'loinc'] : ['loinc'])
+  }
+  if (SNOMED_LONG.test(text)) return code(text, ['snomed'])
+  if (!NDC_PREFIX.test(text)) return null
+  return DIGITS.test(text)
+    ? code(text, ['ndc', 'snomed', 'medid', 'loinc'])
+    : code(text.replace(/\D/g, ''))
 }
 
 function hasDigit(text: string): boolean {

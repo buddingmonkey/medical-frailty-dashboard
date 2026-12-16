@@ -446,3 +446,102 @@ describe('hostile input (CodeQL js/polynomial-redos, PR #13)', () => {
     ])
   })
 })
+
+// Code systems added in migration 0020 (2026-12-16 batch). Each is set only from the source's
+// code-system column or a bulk action, never inferred from the shape (docs/data-model.md).
+describe('parseCodeCell: SNOMED CT, ICD-10-PCS, place of service, type of bill, LOINC, MedID', () => {
+  it.each<[string, ParseOptions, Expected]>([
+    // NC "SNOMED": concept IDs, 6 to 18 digits
+    ['192127007', { system: 'snomed' }, { codeSystem: 'snomed', codeNorm: '192127007' }],
+    ['106004', { system: 'snomed' }, { codeSystem: 'snomed', codeNorm: '106004' }],
+    // 11 digits: an NDC's shape, but the column says SNOMED
+    ['44054006123', { system: 'snomed' }, { codeSystem: 'snomed', codeNorm: '44054006123' }],
+    [
+      '999000011000000103',
+      { system: 'snomed' },
+      { codeSystem: 'snomed', codeNorm: '999000011000000103' },
+    ],
+    // UT, MN, NC: ICD-10-PCS, 7 characters
+    ['HZ2ZZZZ', { system: 'icd10pcs' }, { codeSystem: 'icd10pcs', codeNorm: 'HZ2ZZZZ' }],
+    ['02YA0Z0', { system: 'icd10pcs' }, { codeSystem: 'icd10pcs', codeNorm: '02YA0Z0' }],
+    // UT, MN "POS": 2 digits; a numeric cell loses the zero
+    ['12', { system: 'pos' }, { codeSystem: 'pos', codeNorm: '12' }],
+    ['04', { system: 'pos' }, { codeSystem: 'pos', codeNorm: '04' }],
+    ['4', { system: 'pos' }, { codeSystem: 'pos', codeNorm: '04' }],
+    // UT "TOB": 3 digits as printed, stored in the 4-digit UB-04 form
+    ['110', { system: 'tob' }, { codeSystem: 'tob', codeNorm: '0110' }],
+    ['0111', { system: 'tob' }, { codeSystem: 'tob', codeNorm: '0111' }],
+    // NC "LOINC": digits, a hyphen and a check digit; stored as digits, like NDCs
+    ['100445-6', { system: 'loinc' }, { codeSystem: 'loinc', codeNorm: '1004456' }],
+    ['2345-7', { system: 'loinc' }, { codeSystem: 'loinc', codeNorm: '23457' }],
+    // NV "First Databank MedID Drug Concept Code": digits
+    ['45503', { system: 'medid' }, { codeSystem: 'medid', codeNorm: '45503' }],
+    ['1628', { system: 'medid' }, { codeSystem: 'medid', codeNorm: '1628' }],
+  ])('%s %j', (raw, options, expected) => {
+    expect(one(raw, options)).toMatchObject({
+      rawCode: raw,
+      matchKind: 'exact',
+      includesChildren: 0,
+      flags: [],
+      ...expected,
+    })
+  })
+
+  it.each<[string, CodeProblemKind, ParseOptions]>([
+    ['12345', 'system_mismatch', { system: 'snomed' }], // too short
+    ['1234567890123456789', 'unrecognized', { system: 'snomed' }], // too long
+    ['0BY', 'unrecognized', { system: 'icd10pcs' }], // MN: a truncated PCS code is not read
+    ['123', 'system_mismatch', { system: 'pos' }],
+    ['12345', 'system_mismatch', { system: 'tob' }],
+    ['12345', 'system_mismatch', { system: 'loinc' }], // the check digit is required
+    ['12345-67', 'unrecognized', { system: 'loinc' }],
+    ['F20.0', 'system_mismatch', { system: 'medid' }],
+  ])('%s -> %s %j', (raw, problem, options) => {
+    const result = parseCodeCell(raw, options)
+    expect(result.codes).toEqual([])
+    expect(result.problems).toEqual([expect.objectContaining({ raw, problem })])
+  })
+
+  it('never infers the new systems from the shape', () => {
+    expect(inferCodeSystem('44054006123').system).toBe('ndc')
+    expect(inferCodeSystem('12').system).toBeNull()
+    expect(inferCodeSystem('110').system).toBe('revenue')
+    expect(inferCodeSystem('100445-6').system).toBeNull()
+  })
+})
+
+describe('parseCodeCell: what stays as it was', () => {
+  // A stored entry is checked by reading its raw code again (drafts.ts, validateDraftEntry), so
+  // these readings cannot change without a data migration.
+  it('keeps a CPT code under the HCPCS system a mismatch (review.ts reads it as CPT)', () => {
+    expect(parseCodeCell('90935', { system: 'hcpcs' }).problems[0]?.problem).toBe('system_mismatch')
+  })
+
+  it('pads a 3-digit revenue code with a leading zero too: `065` is 0065, not the 065X family', () => {
+    expect(one('065', { system: 'revenue' })).toMatchObject({
+      codeNorm: '0065',
+      matchKind: 'exact',
+    })
+  })
+})
+
+describe('formatCode and URLs: the new systems', () => {
+  it.each([
+    ['snomed', '192127007', '192127007', '/codes/snomed-ct/192127007'],
+    ['icd10pcs', 'HZ2ZZZZ', 'HZ2ZZZZ', '/codes/icd-10-pcs/HZ2ZZZZ'],
+    ['pos', '04', '04', '/codes/place-of-service/04'],
+    ['tob', '0110', '0110', '/codes/type-of-bill/0110'],
+    ['loinc', '1004456', '100445-6', '/codes/loinc/100445-6'],
+    ['medid', '45503', '45503', '/codes/medid/45503'],
+  ] as const)('%s %s', (system, norm, display, path) => {
+    expect(formatCode(system, norm)).toBe(display)
+    expect(codeUrlPath(system, norm)).toBe(path)
+    const [, , slug = '', code = ''] = path.split('/')
+    expect(parseCodeUrl(slug, code)).toEqual({ system, codeNorm: norm, canonicalPath: path })
+  })
+
+  it('pads a short place of service or type of bill and returns the canonical path', () => {
+    expect(parseCodeUrl('place-of-service', '4')?.canonicalPath).toBe('/codes/place-of-service/04')
+    expect(parseCodeUrl('type-of-bill', '110')?.canonicalPath).toBe('/codes/type-of-bill/0110')
+  })
+})

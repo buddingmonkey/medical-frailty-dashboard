@@ -6,7 +6,7 @@ The design wiki says "type of code" for two different things. In code and docs w
 
 | Term | Meaning | Examples |
 | --- | --- | --- |
-| **Code system** | The coding standard a code belongs to | ICD-10-CM (diagnoses), ICD-10-PCS, CPT, HCPCS Level II, NDC, revenue code, drug class (LA pharmacy `H2G`), MS-DRG (NH), other |
+| **Code system** | The coding standard a code belongs to | ICD-10-CM (diagnoses), ICD-10-PCS, CPT, HCPCS Level II, NDC, revenue code, drug class (LA pharmacy `H2G`), MS-DRG (NH), SNOMED CT and LOINC (NC), place of service and type of bill (UT, MN), FDB MedID (NV), other |
 | **State category** | The label a state puts on a code, exactly as published | LA "SMI", "Temporary disabling"; MT "SCMC", "SID-SDD-SPD"; NE ICD chapter headings |
 | **Federal category** | Our fixed list based on the H.R.1 medically frail definition. Each state category maps to one | See below |
 | **Entry** | One row from a state's list: a code (or wildcard/range) + its state category + published text |
@@ -508,6 +508,11 @@ Pure functions, unit-tested against every pattern found in the seed files:
 | `C96.Z`, `F03.A2`, `M35.0B` (GA) | `C96Z`, `F03A2`, `M350B` | Letters can appear in any position after the first digit |
 | `00054017613`, `0054-0176-13` (CT NDC) | `00054017613` | NDCs are stored in the 11-digit HIPAA form, exact, `includes_children=0`; see below |
 | `001`, `1` (NH MS-DRG) | drg `001` | Exactly 3 digits, padded with leading zeros. Same shape as a revenue code, so only the source or a bulk action sets it; a bare `001` without a system stays revenue |
+| `192127007` (NC SNOMED) | snomed `192127007` | 6–18 digits. Only from the source: 11 digits would otherwise read as an NDC |
+| `100445-6` (NC LOINC) | loinc `1004456` | Digits, a hyphen and a check digit; stored without the hyphen, shown and linked with it. The hyphen is never a range |
+| `12`, `4` (UT, MN place of service) | pos `12`, `04` | 2 digits, padded |
+| `110` (UT type of bill) | tob `0110` | Printed with 3 digits, stored in the 4-digit UB-04 form (`0` + facility, care type, frequency) |
+| `45503` (NV MedID) | medid `45503` | Digits. Only from the source: it looks like CPT or revenue |
 
 `parseCodeCell(raw, { system?, undottedIcd? })` in `packages/shared/src/codes.ts` implements this
 table (tests: `codes.test.ts`, one row per pattern). Results are **codes** (ready to store),
@@ -536,6 +541,17 @@ licensing rule does not apply). Display and code page URLs use the 5-4-2 form wi
 added `drg` to the code_system CHECKs (and to code-system overrides) by rebuilding entries,
 condition_members and system_mappings; read its header before rebuilding a table that others
 reference with ON DELETE CASCADE.
+
+**SNOMED CT, LOINC, place of service, type of bill, FDB MedID** (`snomed`, `loinc`, `pos`,
+`tob`, `medid`; 2026-12-16, for NC, UT, MN and NV): set only from the source's column or a bulk
+action, never inferred, and not in `ref_codes`, so their names are the state's published text.
+Code pages: `/codes/snomed-ct/…`, `/codes/loinc/100445-6`, `/codes/place-of-service/04`,
+`/codes/type-of-bill/0110`, `/codes/medid/…`. Code search reads 6 or more digits as any of
+NDC, SNOMED CT, MedID and LOINC. Migration 0020 widened the CHECKs the same way as 0019.
+ICD-10-PCS (`icd10pcs`) was allowed from the start. Two readings are left as they were, because
+stored entries are checked by reading their raw code again (`validateDraftEntry`): a CPT code
+in a "HCPCS" column is read as CPT by the review only (`review.ts`), and a 3-digit revenue code
+with its leading zero (MN `065`, meaning 0650–0659) is still padded to `0065`.
 
 **Coverage** (`entryCovers`): an exact entry covers itself, plus its children when
 `includes_children = 1`; a prefix covers every code that starts with it; a wildcard range

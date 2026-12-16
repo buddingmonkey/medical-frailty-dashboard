@@ -48,6 +48,29 @@ describe('codeSystemFromText', () => {
     ['MS-DRG', 'drg'],
     ['Diagnosis Related Groups', 'drg'],
     ['diagnosis-related group', 'drg'],
+    // 2026-12-16 batch: the values in each state's code-system column
+    ['SNOMED', 'snomed'], // NC
+    ['SNOMED CT', 'snomed'],
+    ['ICD10PCS', 'icd10pcs'],
+    ['PCS', 'icd10pcs'],
+    ['POS', 'pos'], // UT, MN
+    ['Place of Service', 'pos'],
+    ['TOB', 'tob'], // UT
+    ['Type of Bill', 'tob'],
+    ['Bill Type', 'tob'],
+    ['LOINC', 'loinc'], // NC
+    ['MedID', 'medid'],
+    ['FDB MedID', 'medid'],
+    ['First Databank MedID Drug Concept Code', 'medid'], // NV
+    ['First Databank HIC3 Therapeutic Class Code', 'drug_class'], // NV
+    ['RevenueCd', 'revenue'], // UT
+    ['UB-04/Revenue', 'revenue'], // MN
+    ['UB-04 Revenue Code', 'revenue'], // NV
+    ['REV', 'revenue'], // NC
+    ['CPT (HCPCS Level I)', 'cpt'], // NV
+    ['ICD-10-CM Diagnosis Code', 'icd10cm'], // NV
+    ['ICD-10-CM Diagnosis Code / Range', 'icd10cm'], // NV
+    ['National Drug Code (NDC)', 'ndc'], // NV
   ])('reads “%s” as %s', (text, system) => {
     expect(codeSystemFromText(text)).toEqual({ system, known: true })
   })
@@ -185,6 +208,77 @@ describe('buildReview', () => {
   it('splits a multi-code cell into several codes (NE “33230 and 33240”)', () => {
     const [r] = review([row('33230 and 33240')]).rows
     expect(r?.codes.map((c) => c.codeNorm)).toEqual(['33230', '33240'])
+  })
+
+  it('reads an 11-digit SNOMED CT code as SNOMED, not NDC, when the column says so (NC)', () => {
+    const [r] = review([row('44054006123', { codeSystemHint: 'SNOMED' })]).rows
+    expect(r?.status).toBe('ready')
+    expect(r?.codes[0]).toMatchObject({ codeSystem: 'snomed', codeNorm: '44054006123' })
+  })
+
+  it('reads a CPT code in a “HCPCS” row as CPT, with no problem (UT)', () => {
+    const [r] = review([row('90935', { codeSystemHint: 'HCPCS' })]).rows
+    expect(r?.status).toBe('ready')
+    expect(r?.problems).toEqual([])
+    expect(r?.codes[0]).toMatchObject({ codeSystem: 'cpt', codeNorm: '90935' })
+  })
+
+  it('reads a “HCPCS” cell with CPT and HCPCS codes, and CPT ranges (UT, MN)', () => {
+    const rows = review([
+      row('90935, H0018', { codeSystemHint: 'HCPCS' }),
+      row('99281-99285', { codeSystemHint: 'HCPCS ' }),
+      row('H0019', { codeSystemHint: 'HCPCS' }),
+    ]).rows
+    expect(rows.map((r) => r.codes.map((c) => [c.codeSystem, c.codeNorm, c.matchKind]))).toEqual([
+      [
+        ['cpt', '90935', 'exact'],
+        ['hcpcs', 'H0018', 'exact'],
+      ],
+      [['cpt', '99281', 'range']],
+      [['hcpcs', 'H0019', 'exact']],
+    ])
+    expect(rows.every((r) => r.status === 'ready')).toBe(true)
+  })
+
+  it('still reports an ICD-10-CM code under a “HCPCS” label', () => {
+    const [r] = review([row('S06.0X1A', { codeSystemHint: 'HCPCS' })]).rows
+    expect(r?.problems[0]?.problem).toBe('system_mismatch')
+  })
+
+  describe('a code cell that holds the description too (MN)', () => {
+    const cell = 'T40.0X1A        Poisoning by opium, accidental (unintentional), initial encounter'
+
+    it('reads the code and moves the rest to an empty description, with a note', () => {
+      const [r] = review([row(cell, { description: '' })]).rows
+      expect(r?.status).toBe('ready')
+      expect(r?.codes[0]).toMatchObject({ codeNorm: 'T400X1A', rawCode: 'T40.0X1A' })
+      expect(r?.row.rawCode).toBe('T40.0X1A')
+      expect(r?.row.description).toBe(
+        'Poisoning by opium, accidental (unintentional), initial encounter',
+      )
+      expect(r?.source.rawCode).toBe(cell)
+      expect(r?.notes).toContain('code_with_description')
+    })
+
+    it('splits on a tab too', () => {
+      const [r] = review([row('R63.4\tAbnormal weight loss', { description: ' ' })]).rows
+      expect(r?.row).toMatchObject({ rawCode: 'R63.4', description: 'Abnormal weight loss' })
+    })
+
+    it('leaves the cell alone when the description cell has text', () => {
+      const [r] = review([row(cell, { description: 'poisoning' })]).rows
+      expect(r?.status).toBe('problem')
+      expect(r?.row.description).toBe('poisoning')
+    })
+
+    it('leaves a list of codes, and text that does not start with a code, alone', () => {
+      const rows = review([
+        row('F20.0   F20.1', { description: '' }),
+        row('Opioid  poisoning', { description: '' }),
+      ]).rows
+      expect(rows[0]?.codes.map((c) => c.codeNorm)).toEqual([])
+      expect(rows.map((r) => r.row.description)).toEqual(['', ''])
+    })
   })
 
   describe('the state’s own federal category (Indiana)', () => {

@@ -50,7 +50,7 @@ describe('codeSearchQuerySchema', () => {
   it('takes one code system and a limit with a cap', () => {
     const parsed = codeSearchQuerySchema.parse({ q: 'x', system: 'hcpcs', limit: '5' })
     expect([parsed.system, parsed.limit]).toEqual(['hcpcs', 5])
-    expect(codeSearchQuerySchema.safeParse({ q: 'x', system: 'snomed' }).success).toBe(false)
+    expect(codeSearchQuerySchema.safeParse({ q: 'x', system: 'icd9' }).success).toBe(false)
     expect(codeSearchQuerySchema.safeParse({ q: 'x', limit: '0' }).success).toBe(false)
     expect(
       codeSearchQuerySchema.safeParse({ q: 'x', limit: String(CODE_SEARCH_MAX_LIMIT + 1) }).success,
@@ -84,7 +84,7 @@ describe('parseSearchInput', () => {
     'F',
     'F20.0.1',
     'F2-0',
-    '123456789012',
+    '1234567890123456789',
     '0054-176-13',
     '00054-0176-130',
     '00054--0176',
@@ -104,18 +104,29 @@ describe('parseSearchInput: NDCs', () => {
     ['00054-176-13', '00054017613'],
     ['00054-0176-3', '00054017603'],
   ])('reads %s as the NDC %s', (q, prefix) => {
-    expect(parseSearchInput(q)).toEqual({ kind: 'code', prefix, systems: ['ndc'], primary: 'ndc' })
+    const systems = /^\d+$/.test(q) ? ['ndc', 'snomed'] : ['ndc']
+    expect(parseSearchInput(q)).toEqual({ kind: 'code', prefix, systems, primary: 'ndc' })
   })
 
   it.each([
-    ['000540', '000540'],
-    ['0005401761', '0005401761'],
     ['00054-', '00054'],
     ['00054-01', '0005401'],
     ['00054-0176', '000540176'],
     ['00054-0176-', '000540176'],
   ])('reads %s as the start of an NDC (labeler, then product)', (q, prefix) => {
     expect(parseSearchInput(q)).toEqual({ kind: 'code', prefix, systems: ['ndc'], primary: 'ndc' })
+  })
+
+  it.each([
+    ['000540', '000540'],
+    ['0005401761', '0005401761'],
+  ])('reads %s digits as the start of an NDC, SNOMED CT, MedID or LOINC code', (q, prefix) => {
+    expect(parseSearchInput(q)).toEqual({
+      kind: 'code',
+      prefix,
+      systems: ['ndc', 'snomed', 'medid', 'loinc'],
+      primary: 'ndc',
+    })
   })
 
   it('leaves five digits to every system (a CPT code or an NDC labeler)', () => {
@@ -125,6 +136,18 @@ describe('parseSearchInput: NDCs', () => {
       systems: null,
       primary: 'cpt',
     })
+  })
+})
+
+describe('parseSearchInput: SNOMED CT and LOINC (stored as digits)', () => {
+  it.each([
+    ['192127007123', '192127007123', ['snomed'], 'snomed'], // longer than any NDC
+    ['999000011000000103', '999000011000000103', ['snomed'], 'snomed'],
+    ['2345-7', '23457', ['loinc'], 'loinc'],
+    ['100445-6', '1004456', ['loinc'], 'loinc'],
+    ['12345-6', '123456', ['ndc', 'loinc'], 'ndc'], // a whole LOINC, or an NDC being typed
+  ] as const)('reads %s', (q, prefix, systems, primary) => {
+    expect(parseSearchInput(q)).toEqual({ kind: 'code', prefix, systems, primary })
   })
 })
 

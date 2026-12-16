@@ -53,8 +53,12 @@ Each row ends up in one of four states:
 | Dropped | The admin dropped it | Restore if needed |
 
 - **Code system** comes from, in order: the admin's edit, the source's code-system column
-  (`codeSystemFromText`: "ICD-10", "CPT", "Revenue Code", "DRG", ...; unknown text is noted and the
-  code's shape decides), the code's shape.
+  (`codeSystemFromText`: "ICD-10", "CPT", "Revenue Code", "DRG", "SNOMED", "LOINC", "POS",
+  "TOB", "MedID", ...; unknown text is noted and the code's shape decides), the code's shape.
+  A "HCPCS" column also holds CPT (HCPCS Level I) codes: they are read as CPT (UT).
+- **Code and description in one cell** (MN `T40.0X1A        Poisoning by …`): when the code
+  is followed by 2 or more spaces or a tab, and the description cell is empty, the review reads
+  the code and moves the rest to the description, with a note.
 - **Written without dots** (NE): a checkbox, first guessed from the file (`guessUndottedIcd`:
   more 6–7 character undotted ICD-10-CM codes than dotted codes).
 - **CMS code lists.** The page looks up every exact ICD-10-CM and HCPCS code in `ref_codes`

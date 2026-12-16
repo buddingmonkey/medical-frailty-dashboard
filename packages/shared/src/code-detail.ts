@@ -242,7 +242,8 @@ export function codeDetailMetaDescription(
 
 /**
  * Each code system's official home, for JSON-LD `DefinedTermSet` (docs/seo.md). Drug classes
- * are the state's own grouping, with no public code set to point at.
+ * are the state's own grouping, and FDB MedIDs a licensed drug file, with no public code set to
+ * point at.
  */
 export const codeSystemSetUrls: Partial<Record<CodeSystem, string>> = {
   icd10cm: 'https://www.cms.gov/medicare/coding-billing/icd-10-codes',
@@ -252,6 +253,10 @@ export const codeSystemSetUrls: Partial<Record<CodeSystem, string>> = {
   ndc: 'https://www.fda.gov/drugs/drug-approvals-and-databases/national-drug-code-directory',
   revenue: 'https://www.nubc.org/',
   drg: 'https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/ms-drg-classifications-and-software',
+  snomed: 'https://www.snomed.org/',
+  loinc: 'https://loinc.org/',
+  pos: 'https://www.cms.gov/medicare/coding-billing/place-of-service-codes/code-sets',
+  tob: 'https://www.nubc.org/',
 }
 
 /**

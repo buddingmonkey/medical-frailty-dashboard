@@ -209,6 +209,39 @@ describe('GET /codes/:system/:code (server-rendered)', () => {
     expect(xml).toContain('<loc>http://drg.example.org/codes/drg/001</loc>')
   })
 
+  it('gives a LOINC code (NC) its page with the hyphen, its code set and a sitemap entry', async () => {
+    await addEntry('GA', {
+      codeSystem: 'loinc',
+      rawCode: '100445-6',
+      codeNorm: '1004456',
+      descriptionPublished: 'Bone Marrow Transplant Outpatient Progress note',
+    })
+    const res = await get('/codes/loinc/100445-6', 'frailty.example.org')
+    expect(res.status).toBe(200)
+    const html = await res.text()
+    expect(html).toContain('<title>LOINC 100445-6')
+    expect(jsonLd(html)[0]?.['mainEntity']).toMatchObject({
+      termCode: '100445-6',
+      name: 'Bone Marrow Transplant Outpatient Progress note',
+      inDefinedTermSet: { name: 'LOINC', url: expect.stringContaining('loinc.org') as unknown },
+    })
+    const xml = await (await get('/sitemaps/codes-1.xml', 'loinc.example.org')).text()
+    expect(xml).toContain('<loc>http://loinc.example.org/codes/loinc/100445-6</loc>')
+  })
+
+  it.each([
+    ['snomed', '192127007', '/codes/snomed-ct/192127007', 'SNOMED CT 192127007'],
+    ['pos', '04', '/codes/place-of-service/04', 'Place of service 04'],
+    ['tob', '0110', '/codes/type-of-bill/0110', 'Type of bill 0110'],
+    ['medid', '45503', '/codes/medid/45503', 'FDB MedID 45503'],
+    ['icd10pcs', 'HZ2ZZZZ', '/codes/icd-10-pcs/HZ2ZZZZ', 'ICD-10-PCS HZ2ZZZZ'],
+  ] as const)('gives a %s code its page', async (codeSystem, codeNorm, path, title) => {
+    await addEntry('GA', { codeSystem, rawCode: codeNorm, codeNorm, descriptionPublished: 'Text' })
+    const res = await get(path)
+    expect(res.status).toBe(200)
+    expect(await res.text()).toContain(`<title>${title}`)
+  })
+
   it('answers 301 to the canonical address for other spellings', async () => {
     for (const path of [
       '/codes/icd-10-cm/f200',
