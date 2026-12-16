@@ -5,8 +5,11 @@ For the admin who loads the 11 lists profiled on 2026-12-16, after `v0.15.0` is 
 choose for each state, and gives every fix that needs your hands.
 
 **Where the numbers come from.** Each file was run through the site's own reader and review
-code (the code in `v0.15.0`) on 2026-12-16, with the CMS code lists loaded. Your screen should
-show the same counts. If a count is very different, stop and ask before you send anything.
+code on 2026-12-16, with the CMS code lists loaded: first the code in `v0.15.0`, then again
+with the load helpers (pad NDCs, dotted codes never HCPCS, " / " between federal categories,
+bulk tier change, more code-and-description splits) for Utah, North Carolina, Minnesota and
+Nevada. Those four sections assume the helpers are live. Your screen should show the same
+counts. If a count is very different, stop and ask before you send anything.
 
 The files are in the project lead's folder `frailty-sources/2026-12-16/`. The states are in
 order, easiest first.
@@ -241,7 +244,8 @@ order, easiest first.
     Service Code Types (for Tier 2 Combinations)").
 - **In the draft:** Edit entries → **Category** = "Cardiology 2 Diagnoses (ICD-10-CM)" (134) →
   Change **Qualification** → **Needs another code or documentation** → Preview (134 rows) →
-  Apply. The section heading has no "Tier", so their Tier stays empty; its note ("In
+  Apply. Then, with the same filter, Change **Tier** → New tier `Tier 2` → Preview (134 rows)
+  → Apply. The section heading has no "Tier", so the Tier column left them empty; its note ("In
   combination with … SCMC Services") is what makes them Tier 2.
 - **After publishing:** 43 diagnosis categories plus 5 service groups. The Tier 1 and Tier 2
   sections of a topic are separate categories, named as Utah wrote them. Step 8 guesses ADL, BD,
@@ -266,8 +270,12 @@ order, easiest first.
 - **New code systems** read from the Code Type column by themselves: 11,169 SNOMED CT, 44
   LOINC, 170 ICD-10-PCS, 37 MS-DRG. Nothing to set.
 - **Review, Tier 1:** 24,162 ready, 177 need a decision, 38 cannot be read.
-  1. Show **Needs a decision** (177) → **Whole category for all shown**.
-  2. Show **Cannot be read** (38), then fix them in this order:
+  1. Show **All rows** → **Use the category as the state's federal category (24,377 rows)**.
+     NC's category names the federal categories in the law, so every row keeps the ones NC
+     named; the 228 rows with two or three joined by " / " ("Serious or Complex Medical
+     Condition / Physical/IDD") keep all of them. No row gets a flag.
+  2. Show **Needs a decision** (177) → **Whole category for all shown**.
+  3. Show **Cannot be read** (38), then fix them in this order:
      - **4 SCOS rows** (`17`, `21`, `41`, `47`, "PRTF"): search `PRTF` (4 rows) → Code system
        **Other** → **Set code system**. They stay on the list as NC's service categories.
      - **3 HCPCS codes labelled CPT** (`G0378`, `T1019`, `T1021`): search each, Code system
@@ -279,16 +287,18 @@ order, easiest first.
      - **`G000`** ("Mrs 90 days post stk"): not a code. Drop and note.
      - **28 CPT codes with a modifier** (`90785-HG`, `99221-HF` …): the site cannot store a
        modifier. Typing the base code (`90785`) would make every `90785` claim count, which NC
-       does not do. **Drop** each of the 28 and note "28 CPT codes with HF/HG/HH modifiers
-       (SUD programs) not loaded". After the fixes above, Show **Cannot be read** lists exactly
-       these 28. (Under 2% of rows, unreadable rows do not block publishing, but dropping them
-       keeps a record.)
+       does not do. **Drop** each of the 28 (project lead, 2026-12-16). After the fixes above,
+       Show **Cannot be read** lists exactly these 28. Note "28 CPT codes with HF/HG/HH
+       modifiers (SUD programs) not loaded" in the watch item. `docs/sources.md` (North
+       Carolina) names all 28 and gives the source note for the state page.
   - 254 not in the CMS lists (HCPCS and ICD codes NC still lists): keep.
-- **Review, Tier 2:** 1 needs a decision → **Whole category**. 22 not in the CMS lists: keep.
+- **Review, Tier 2:** Show **All rows** → **Use the category as the state's federal category
+  (239 rows)**. Then 1 needs a decision → **Whole category**. 22 not in the CMS lists: keep.
 - **After publishing:** 8 category values, 4 of them two or three federal categories joined
-  with " / " ("Serious or Complex Medical Condition / Physical/IDD"). Step 8 can give a
-  category only one federal category; choose the first one named and tell the lead. The ADL
-  category keeps NC's wording "significantly impairs".
+  with " / " ("Serious or Complex Medical Condition / Physical/IDD"). Every row carries the
+  federal categories NC named (rule 1 in step 8), so step 8 has nothing to choose for them;
+  still confirm its guesses for the category rows. The ADL category keeps NC's wording
+  "significantly impairs".
 
 ## 10. Minnesota (MN): new, 9 sheets
 
@@ -341,27 +351,28 @@ order, easiest first.
   - **Tier 2 DMD ICD-10:** 12 need a decision → **Accept flags for all shown** (4 descriptions
     with a line break), then **Whole category for all shown** (8).
   - **Tier 2 ADL impair ICD-10:** 5 → **Whole category**.
-  - **Tier 2 SCMC ICD-10 Master:** 112 need a decision → **Accept flags for all shown** (14),
-    then **Whole category for all shown** (98). 39 cannot be read:
-    - Search `5A1D` (3 rows: hemodialysis, peritoneal dialysis, ultrafiltration, labelled CPT)
-      → Code system **ICD-10-PCS** → **Set code system**.
-    - 36 rows hold the code and the description in one cell: rows 2226, 2228, 2229 (`R63.4
-      Abnormal weight loss`), 3091, 3092 (`I27.0 (Primary Pulmonary Hypertension)`), and 3652–3682
-      (`G00.x – Bacterial meningitis`). **Edit** each: put the code in Code (`R63.4`, `I27.2x`,
-      `G93.40–G93.49`, `A86`) and the words in Description.
-  - **Tier 2 Overarch Utilization:** 5 need a decision → **Whole category** (`Z49`, `Z94`,
-    `Z74`, `Z99` and one leaf code). 28 cannot be read:
+  - **Tier 2 SCMC ICD-10 Master:** 36 cells hold the code and the description together (rows
+    2226, 2228, 2229 `R63.4 Abnormal weight loss`; 3091, 3092 `I27.0 (Primary Pulmonary
+    Hypertension)`; 3652–3682 `G00.x – Bacterial meningitis`). The review splits them by
+    itself, with the note "Code and description were in one cell". Check a few. 115 need a
+    decision → **Accept flags for all shown** (14), then **Whole category for all shown**
+    (101; the split cells add `A86`, `B59`, `I38`). 3 cannot be read: search `5A1D` (3 rows:
+    hemodialysis, peritoneal dialysis, ultrafiltration, labelled CPT) → Code system
+    **ICD-10-PCS** → **Set code system**.
+  - **Tier 2 Overarch Utilization:** the review fixes 23 cells by itself: rows 548–558
+    (`054–055 (nervous system neoplasms)` → code `054–055`, the words as the description),
+    697–701 (`77261–77263 (planning)` → code `77261–77263`, description "Radiation Oncology
+    (planning)") and 1171–1177 (`0912 -` → `0912`, note "A dash after the code was removed").
+    5 need a decision → **Whole category** (`Z49`, `Z94`, `Z74`, `Z99` and one leaf code). 5
+    cannot be read:
 
     | Rows | Printed | Fix |
     | --- | --- | --- |
     | 103 | `B4034-4036, B4148` | Code `B4034-B4036, B4148` |
     | 116 | `B900` (HCPCS) | Code system **ICD-10-CM** (`B90.0`, sequelae of CNS tuberculosis) |
     | 304 | `S9485` (CPT) | Code system **HCPCS Level II** |
-    | 548–558 (11) | `054–055 (nervous system neoplasms)` … | Code `054–055`, the words in Description |
-    | 697–701 (5) | `77261–77263 (planning)` … | Code `77261–77263`, the words added to Description |
-    | 721 | `93537956` (NDC) | Code `00093537956` (leading zeros lost; Washington's list has this NDC) |
+    | 721 | `93537956` (NDC) | Search `93537956` → **Pad 1 NDC to 11 digits** (`00093537956`; Washington's list has this NDC) |
     | 1170 | `99281–99285` (revenue) | Code system **CPT** (emergency department visits) |
-    | 1171–1177 (7) | `0912 -`, `0905 –` … | Remove the dash: `0912`, `0905` … |
 
   - **One silent error on Utilization:** row 237, `450`, labelled revenue, reads as revenue
     `0450` (emergency room), but its description is "Anesthesia for procedures on clavicle and
@@ -389,59 +400,60 @@ order, easiest first.
 - **Table:** one, **Pages 1–75**, 4,301 rows (4,299 mapped; 2 rows without a code are skipped).
 - **Columns** (the guesses): Description → Description; Code → Code; Code Designation →
   Qualification; Medical Frailty Category → Category; Code System / Code Type → Code system.
-- **Qualification: State doesn't say** what the designation means. Two honest choices; the
-  project lead decides:
-  - Same for every row → **State doesn't say**; or
-  - From a column's value → Qualification column: `0` → **Enough by itself**, `1` → **Needs
-    another code or documentation**, `2` → **Supporting only**, with **Inferred by this site**.
-    This is Louisiana's template and the likely meaning there. 100 codes appear with two
-    designations; on publish the "enough by itself" row wins.
-- **Review, in this order.** Before you start: 3,950 ready, 228 need a decision, 121 cannot be
-  read, 682 not in the CMS lists.
-  1. Tick **ICD-10-CM codes have no dots**. (Nevada mixes both forms. Step 3 needs the box.)
+- **Qualification:** Nevada does not say what the designation means. The project lead decided
+  (2026-12-16) to read it Louisiana's way, since this is Louisiana's template: **From a
+  column's value** → Qualification column: `0` → **Enough by itself**, `1` → **Needs another
+  code or documentation**, `2` → **Supporting only**, with **Inferred by this site**. 100 codes
+  appear with two designations; on publish the "enough by itself" row wins.
+- **Review, in this order.** Before you start: 3,985 ready, 228 need a decision, 86 cannot be
+  read, 531 not in the CMS lists. (Dotted ICD-10-CM codes that Nevada labelled "HCPCS Level II",
+  such as `E10.10` and `Z47.31`, already read as ICD-10-CM: a code with a dot is never HCPCS.)
+  1. Tick **ICD-10-CM codes have no dots**. (Nevada mixes both forms. Step 4 needs the box.)
   2. Show **Needs a decision** (228) → **Accept flags for all shown** (1 row, `M30-M31.*`) →
      **Whole category for all shown** (227).
   3. **The short NDCs (63 rows).** Show **Cannot be read**, search `Oud #4` (63 rows, pages
-     68–69). Excel dropped their leading zeros: **Edit** each and type the code padded with
-     zeros to 11 digits, for example `54017713` → `00054017713`, `121101830` → `00121101830`.
-     All 63 padded codes are on Washington's list, so the padding is safe. (Or drop and note.)
-  4. Show **Cannot be read** (58 left: Z-codes and wildcards labelled HCPCS or drug class) →
-     Code system → **Guess from each code** → **Set code system**. 0 should be left.
-  5. Show **Not in the CMS lists** (682) → Code system → **Guess from each code** → **Set code
-     system**. About 450 ICD-10-CM codes that Nevada labelled "HCPCS Level II" become
-     ICD-10-CM. 204 rows now ask "ICD-10-CM or HCPCS?".
+     68–69). Excel dropped their leading zeros. Code system → **NDC** → **Set code system** (one
+     of them is labelled "Other Clinical/Administrative Code"), then **Pad 63 NDCs to 11
+     digits** (`54017713` → `00054017713`). The search then shows none. All 63 padded codes are
+     on Washington's list, so the padding is safe.
+  4. Clear the search. Show **Cannot be read** (23 left: undotted Z-codes labelled HCPCS and
+     wildcards labelled drug class) → Code system → **Guess from each code** → **Set code
+     system**. 0 should be left.
+  5. Show **Not in the CMS lists** (531) → Code system → **Guess from each code** → **Set code
+     system**. The undotted ICD-10-CM codes Nevada labelled "HCPCS Level II" become ICD-10-CM.
+     204 rows now ask "ICD-10-CM or HCPCS?".
   6. Show **Needs a decision** (204) → Code system → **HCPCS Level II** → **Set code system**.
      These are HCPCS codes CMS does not list (`J9001`, `E0136`, `L1811` …).
-  7. **38 ICD-10-CM codes read as HCPCS without any flag** (they are valid in both lists). Show
-     **All rows**, search each term below, and set Code system **ICD-10-CM** for the rows shown:
+  7. **10 undotted ICD-10-CM codes read as HCPCS without any flag** (they are valid in both
+     lists, and the row says HCPCS). Show **All rows**, search each term below, and set Code
+     system **ICD-10-CM** for the rows shown (each is a diabetes, neuropathy, pain or psoriasis
+     diagnosis):
 
      | Search | Rows | Search | Rows |
      | --- | --- | --- | --- |
-     | `G93.4` | 10 | `E0900` | 1 |
-     | `E08.4` | 6 | `E0959` | 1 |
-     | `E09.` | 15 | `E0969` | 1 |
-     | `E10.` | 15 | `E1029` | 1 |
-     | `E11.` | 17 | `E1300` | 1 |
-     | `E13.` | 13 | `E1301` | 2 |
-     | `G9009` | 1 | `G9050` | 1 |
-     | `L4050` | 1 | | |
+     | `E0900` | 1 | `E1301` | 2 |
+     | `E0959` | 1 | `G9009` | 1 |
+     | `E0969` | 1 | `G9050` | 1 |
+     | `E1029` | 1 | `L4050` | 1 |
+     | `E1300` | 1 | | |
 
-     Every row these searches show is an ICD-10-CM code, so setting all of them is safe.
   8. **3 MS-DRGs labelled "Other"** read as revenue codes. Search `Major chest procedures` (3
      rows: `163`, `164`, `165`) → **MS-DRG**; search `Mastectomy performed` (2 rows) →
      **MS-DRG**.
   - The 7 rows with "Other Clinical/Administrative Code" are guessed from the code; after
-    step 8 they are right (`912` revenue, `U07.1`, `U09.9` ICD-10-CM).
+    step 8 they are right (3 DRGs, the NDC of step 3, `912` revenue, `U07.1`, `U09.9`
+    ICD-10-CM).
   - 19 FDB MedID, 110 drug class and 26 MS-DRG rows read from the column by themselves.
+  - After step 8: 4,299 ready, 235 not in the CMS lists (Nevada's own codes: keep).
 - **In the draft, merge the spelling variants:** Edit entries → **Category** = "Physical
   Intellectual Developmental Disability" (170) → Change **Category** → New category `Physical
   Intellectual or Developmental Disability` → Preview (170 rows) → Apply. Then **Category** =
   "Diabling Mental Disorder" (77) → New category `Disabling Mental Disorder` → Preview (77) →
   Apply.
-- **"Serious or Complex Medical Condition\*"** (78 rows, all pregnancy, designation 0): keep it
-  as its own category, as Nevada wrote it. Nevada does not explain the asterisk; legal review
-  item 15 covers pregnancy codes. In step 8, map it the way the lead decides (New Hampshire's
-  pregnancy rows use State's own category).
+- **"Serious or Complex Medical Condition\*"** (78 rows, all pregnancy, designation 0): keep
+  them as Nevada filed them (project lead, 2026-12-16): their own category, named as Nevada
+  wrote it, and in step 8 map it to **Serious or complex medical condition**. Nevada does not
+  explain the asterisk; legal review item 15 covers pregnancy codes.
 - **After publishing:** 6 categories, the federal names; step 8 should guess them.
 
 ## Louisiana (LA): switch the mislabelled MS-DRGs
@@ -493,20 +505,25 @@ Add the "drop and note" items from this guide (Maine's cut-off CPT range, North 
 
 ## Would be easier with software
 
-These hand fixes take more than about 20 edits each:
+Done on 2026-12-16 (project lead's approval), and used in the sections above:
 
-- **Nevada, 63 short NDCs:** one edit each. A "pad to 11 digits" action for the rows shown would
-  do it in one step.
-- **Nevada, 38 ICD-10-CM codes silently read as HCPCS:** 15 searches. A rule that a code with a
-  dot is never HCPCS, or a filter on the state's code-system text, would catch them.
-- **Minnesota, Tier 2 SCMC Master, 36 cells with code and description:** one edit each. The
-  automatic split handles two spaces or a tab, but not " – " or "(…)".
-- **Minnesota, Utilization, 23 cells with text or a trailing dash:** one edit each.
+- **Nevada, 63 short NDCs:** **Pad N NDCs to 11 digits** in the review's actions for the rows
+  shown (NDC rows of 1 to 10 digits only).
+- **Nevada, ICD-10-CM codes silently read as HCPCS:** a code with a dot is never HCPCS or CPT;
+  it reads as ICD-10-CM, silently, as CPT in a "HCPCS" row does. 10 undotted rows are still
+  hand fixes (Nevada step 7).
+- **Minnesota, 36 + 23 cells with code and description or a trailing dash:** split by the
+  review when the whole cell cannot be read (after one space, " – " or "(…)"; a lone dash is
+  removed).
+- **North Carolina, 228 rows naming two or three federal categories with " / ":** the state's
+  federal category cell splits on " / " when every piece is a category, and **Use the
+  category as the state's federal category** fills that cell from the category for the rows
+  shown.
+- **Utah, 134 "Cardiology 2" rows without a tier:** **Change → Tier** in the draft editor.
+
+Still by hand:
+
 - **North Carolina, 28 CPT codes with modifiers:** 28 drops. The review has no bulk drop, and
   the site has no modifier field.
-- **North Carolina, 228 rows naming two or three federal categories with " / ":** the state's
-  federal category cell reads only ";" and ",". Per-row edits would be needed to give both.
-- **Utah, 134 "Cardiology 2" rows without a tier:** no bulk tier change, in the review or the
-  draft.
 - **Utah, 48 categories with "Tier 1/Tier 2 Diagnoses (ICD-10-CM)" in the name:** step 7
   needs each one mapped.

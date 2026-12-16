@@ -6,6 +6,8 @@ import {
   codeSystems,
   formatCode,
   type MappedRow,
+  padShortNdc,
+  parseStateFederalCell,
   type Qualification,
   qualificationLabels,
   qualificationOptions,
@@ -152,6 +154,42 @@ function bulkAccept() {
   )
 }
 
+/** NDCs that lost their leading zeros (NV `54017713`), with the padded code. */
+const padRows = computed(() =>
+  live.value.flatMap((r) => {
+    const padded = r.codeSystem === 'ndc' ? padShortNdc(r.row.rawCode) : null
+    return padded === null ? [] : [{ key: r.key, padded }]
+  }),
+)
+function bulkPadNdc() {
+  patch(Object.fromEntries(padRows.value.map((r) => [r.key, { rawCode: r.padded }])))
+}
+
+/**
+ * Rows whose category names only federal categories (NC "Serious or Complex Medical Condition /
+ * Physical/IDD") and that have no federal category cell of their own.
+ */
+const federalFromCategoryRows = computed(() => {
+  const named = new Map<string, boolean>()
+  const namesFederal = (category: string) => {
+    let known = named.get(category)
+    if (known === undefined) {
+      const parsed = parseStateFederalCell(category)
+      known = parsed.unknown.length === 0 && parsed.categories.length > 0
+      named.set(category, known)
+    }
+    return known
+  }
+  return live.value.filter((r) => r.row.stateFederal === '' && namesFederal(r.row.category))
+})
+function bulkFederalFromCategory() {
+  patch(
+    Object.fromEntries(
+      federalFromCategoryRows.value.map((r) => [r.key, { stateFederal: r.row.category }]),
+    ),
+  )
+}
+
 type SystemChoice = CodeSystem | 'infer' | ''
 const bulkSystem = ref<SystemChoice>('')
 function applyBulkSystem() {
@@ -262,6 +300,10 @@ const fieldHelp = {
     'A “Guess” option ignores the file’s code-system column and decides from the shape of each code and the CMS lists.',
   scope:
     'This applies to a three-character code such as F20. “Whole category” also covers every code under F20; “This code only” covers just the code listed.',
+  padNdc:
+    'Use this only when a spreadsheet dropped the leading zeros, so 54017713 becomes 00054017713. Check a few padded codes against the source.',
+  federalFromCategory:
+    'Use this when the state’s category names the federal categories in the law, such as “Serious or Complex Medical Condition / Physical/IDD”. Each row then keeps the federal categories the state named.',
   review:
     'A row that cannot be read must be edited or dropped; above 2% of rows, such rows block publishing. Answer or accept a row that needs a decision; open questions go to the draft checks.',
 }
@@ -343,6 +385,23 @@ const fieldHelp = {
       <button v-if="acceptRows.length > 0" type="button" :class="smallButton" @click="bulkAccept">
         Accept flags for all shown
       </button>
+      <template v-if="padRows.length > 0">
+        <button type="button" :class="smallButton" @click="bulkPadNdc">
+          Pad {{ plural(padRows.length, 'NDC', 'NDCs') }} to 11 digits
+        </button>
+        <InfoTip label="Pad NDCs to 11 digits" :text="fieldHelp.padNdc" />
+      </template>
+      <template v-if="federalFromCategoryRows.length > 0">
+        <button type="button" :class="smallButton" @click="bulkFederalFromCategory">
+          Use the category as the state’s federal category ({{
+            plural(federalFromCategoryRows.length, 'row', 'rows')
+          }})
+        </button>
+        <InfoTip
+          label="Use the category as the state’s federal category"
+          :text="fieldHelp.federalFromCategory"
+        />
+      </template>
     </div>
 
     <p v-if="shown.length === 0" class="text-muted-foreground">

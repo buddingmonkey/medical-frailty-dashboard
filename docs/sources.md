@@ -547,12 +547,23 @@ pairing go in source notes only (no new fields).
   Medical Condition 2,150; Physical Intellectual (or) Developmental Disability 1,162; Substance
   Use Disorder 605; Disabling (Diabling) Mental Disorder 218; Blind or Disabled 87; and **"Serious
   or Complex Medical Condition\*"** 78, all pregnancy codes, the asterisk not explained. No tiers.
-- **Qualification: State doesn't say.** "Code Designation" is 0 (2,069), 1 (1,139) or 2 (1,092)
-  and is not defined. It is Louisiana's template; the pattern fits Louisiana's likely meaning
-  (every NDC is 2, diagnoses are 0 or 1). If mapped that way, mark it inferred by us.
+  **Decision (project lead, 2026-12-16):** the 78 asterisked pregnancy codes are kept under
+  Serious or Complex Medical Condition, as Nevada filed them (their own category, named as
+  Nevada wrote it, mapped to that federal category). Legal review item 15 covers pregnancy
+  codes.
+- **Qualification: Nevada doesn't say.** "Code Designation" is 0 (2,069), 1 (1,139) or 2
+  (1,092) and is not defined. It is Louisiana's template; the pattern fits Louisiana's likely
+  meaning (every NDC is 2, diagnoses are 0 or 1). **Decision (project lead, 2026-12-16):** read
+  it Louisiana's way, `0` enough by itself, `1` needs another code or documentation, `2`
+  supporting only, marked **"Inferred by us"** (qualification basis inferred).
 - **Repeats:** 83 exact repeats; 100 codes appear with **different designations** (`D70`,
   `E11311`: 0 on page 28, 1 on pages 41–42).
 - Not in ICD-10-CM FY2027: the WHO-style codes Louisiana also has (`F30.0`, `S06.7`, `R57.2` ...).
+- **Load helpers (2026-12-16):** a dotted code in a "HCPCS Level II" or "CPT" row now reads as
+  ICD-10-CM (214 rows; `E10.10` had read as the HCPCS code E1010). The 63 short NDCs (one
+  labelled "Other Clinical/Administrative Code") are padded with **Pad NDCs to 11 digits**. 10
+  undotted ICD-10-CM codes labelled HCPCS (`E0900`, `G9050`, `L4050` …) are valid HCPCS codes
+  too and still need a hand fix (`docs/load-batch-2026-12.md`, Nevada).
 - **Reader problems, fixed 2026-12-16:** the PDF prints "Code DesignationMedical Frailty
   Category" as one run, which merged the category into the code-system cell; 348 rows on pages
   3, 12, 16, 17, 41 and 46 shifted one column left. Now 4,301 rows, 71 unreadable: short NDCs
@@ -579,7 +590,9 @@ pairing go in source notes only (no new fields).
   SCOS the two tiers hold 13,399 rows. No repeats within a sheet; 9 codes are on both tiers.
 - **Categories:** the four federal ones in the law's words (no blind or disabled); 228 rows name
   two or three, joined with " / " ("Physical/IDD"). Policy §3.0: "Conditions may be listed in
-  more than one category."
+  more than one category." The review's **Use the category as the state's federal category**
+  copies the category into the state's federal category cell, which splits on " / " (since
+  2026-12-16), so each row keeps every federal category NC named.
 - **Qualification:**
   - Tier 1, enough by itself: "Tier 1 diagnoses and services qualify an individual as
     Medically Frail"; "Provider documentation is not required … if NC Medicaid is able to
@@ -595,6 +608,13 @@ pairing go in source notes only (no new fields).
 - **Reader:** correct on both sheets. Problems are in the data: SNOMED, LOINC and SCOS were
   unknown code types (one 11-digit SNOMED code read as an NDC); CPT with a modifier; 2 truncated
   PCS prefixes (`0FY0`, `0FYG`); `G0378`, `T1019`, `T1021` labelled CPT.
+- **Not loaded: 28 CPT codes with a modifier** (project lead, 2026-12-16), all on Tier 1 (rows
+  12582–12623). The site stores no modifier, and the base code alone would count every claim
+  with it, which NC does not do. Source note: "North Carolina also lists these CPT codes with
+  a modifier (HF, HG or HH; substance use programs); they are not shown here: 90785-HG,
+  90791-HG, 90792-HG, 90832-HG, 90834-HG, 90839-HG, 90846-HG, 90847-HG, 90853-HG, 96164-HG,
+  96165-HG, 99213-HG, 99214-HG, 99221-HF, 99221-HG, 99221-HH, 99222-HF, 99222-HG, 99222-HH,
+  99232-HF, 99232-HG, 99232-HH, 99233-HF, 99233-HG, 99233-HH, 99238-HF, 99238-HG, 99238-HH."
 
 ## Ohio (OH)
 

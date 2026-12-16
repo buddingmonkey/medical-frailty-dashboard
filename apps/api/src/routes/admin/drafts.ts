@@ -239,6 +239,7 @@ async function draftToken(db: Db, versionId: number): Promise<string> {
       descriptionPublished: entries.descriptionPublished,
       stateCategory: entries.stateCategory,
       stateSubcategory: entries.stateSubcategory,
+      tier: entries.tier,
       qualification: entries.qualification,
       qualificationBasis: entries.qualificationBasis,
     })

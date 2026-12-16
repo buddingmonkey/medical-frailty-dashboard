@@ -390,6 +390,41 @@ describe('correcting a published list in a draft', () => {
       ])
     })
 
+    it('changes the tier of the matching rows, with or without a new code system (UT)', async () => {
+      const copy = await copyOf(await publishedNh())
+      const change = { filter: { part: 'DX Codes' }, set: { tier: 'Tier 2' } }
+      expect(await bulkOk(copy.id, { ...change, preview: true })).toMatchObject({
+        matched: 4,
+        changed: 4,
+      })
+      expect((await list(copy.id, { part: 'DX Codes' })).items.map((e) => e.tier)).toEqual([
+        null,
+        null,
+        null,
+        null,
+      ])
+      const { token } = await checksOf(copy.id)
+      expect(await bulkOk(copy.id, change)).toMatchObject({ changed: 4 })
+      // A tier change means running the checks again before publishing.
+      expect((await checksOf(copy.id)).token).not.toBe(token)
+      expect(await bulkOk(copy.id, { ...change, preview: true })).toMatchObject({ changed: 0 })
+      const [audit] = await audits('draft.edit')
+      expect(audit?.details).toEqual({ filter: change.filter, set: change.set, changed: 4 })
+
+      const recode = { filter: { part: 'DRG Codes' }, set: { codeSystem: 'drg', tier: 'Tier 1' } }
+      expect(await bulkOk(copy.id, recode)).toMatchObject({ changed: 2, misfits: 1 })
+      const rows = await list(copy.id)
+      expect(rows.items.map((e) => [e.rawCode, e.tier])).toEqual([
+        ['F20.0', 'Tier 2'],
+        ['F31.0', 'Tier 2'],
+        ['F32.9', 'Tier 2'],
+        ['E10.9', 'Tier 2'],
+        ['100', 'Tier 1'],
+        ['101', 'Tier 1'],
+        ['1000', null],
+      ])
+    })
+
     it('drops the matching rows and keeps the part counts whole', async () => {
       const copy = await copyOf(await publishedNh())
       const drop = { filter: { part: 'DX Codes', qualificationValue: 'N' }, drop: true }

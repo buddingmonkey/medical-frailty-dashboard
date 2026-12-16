@@ -5,6 +5,7 @@
 import {
   type CodeFlag,
   type CodeProblem,
+  inferCodeSystem,
   type ParsedCode,
   parseCodeCell,
   type ParseOptions,
@@ -31,6 +32,8 @@ export type ReviewNote =
   | 'not_in_reference'
   /** The code cell held the description too (MN `T40.0X1A        Poisoning by …`): split. */
   | 'code_with_description'
+  /** The code cell ended in a dash (MN `0912 -`): removed. */
+  | 'trailing_dash'
 
 export const reviewFlagLabels: Record<ReviewFlag, string> = {
   category_scope: 'Whole category or this code only?',
@@ -47,6 +50,7 @@ export const reviewNoteLabels: Record<ReviewNote, string> = {
   system_from_reference: 'Code system from the CMS code lists',
   not_in_reference: 'Not in the CMS code list for this system',
   code_with_description: 'Code and description were in one cell, and have been split',
+  trailing_dash: 'A dash after the code was removed',
 }
 
 /** Flags that a plain "Accept" resolves. The others need a choice (scope, code system). */
@@ -186,6 +190,16 @@ export function codeSystemFromText(text: string): { system: CodeSystem | null; k
   return { system: null, known: false }
 }
 
+/**
+ * An NDC that lost its leading zeros in a numeric cell (NV `54017713`), padded to 11 digits; null
+ * for anything but 1 to 10 digits. Only an admin's choice ("Pad NDCs to 11 digits"): codes.ts
+ * never guesses the padding, because a 10-digit NDC without hyphens could be any of three forms.
+ */
+export function padShortNdc(raw: string): string | null {
+  const text = raw.trim()
+  return /^\d{1,10}$/.test(text) ? text.padStart(11, '0') : null
+}
+
 /** A stable key per row: its locator, with ` #2`, ` #3` when a locator repeats. */
 export function reviewKeys(rows: readonly MappedRow[]): string[] {
   const seen = new Map<string, number>()
@@ -206,11 +220,26 @@ const EDITABLE = [
 ] as const
 
 /**
- * `parseCodeCell`, except that a "HCPCS" column may hold CPT codes, which are HCPCS Level I (UT:
- * 1,410 rows). When the cell does not read as HCPCS Level II, it is read by shape, and kept if
- * every code is CPT or HCPCS. codes.ts stays strict: stored entries are checked against it.
+ * `parseCodeCell`, with two readings of a mislabelled "HCPCS" or "CPT" row. codes.ts stays
+ * strict: stored entries are checked against it.
+ * - A dot is never in a HCPCS or CPT code. A cell with a dot that reads by shape as ICD-10-CM
+ *   only is ICD-10-CM (NV: `E10.10` under "HCPCS Level II" read as the HCPCS code E1010).
+ * - A "HCPCS" column may hold CPT codes, which are HCPCS Level I (UT: 1,410 rows). When the
+ *   cell does not read as HCPCS Level II, it is read by shape, and kept if every code is CPT or
+ *   HCPCS.
+ * Both are silent, as a code system read from the code's shape always is.
  */
 function parseCell(raw: string, options: ParseOptions) {
+  if ((options.system === 'hcpcs' || options.system === 'cpt') && raw.includes('.')) {
+    const byShape = parseCodeCell(raw, { undottedIcd: false })
+    if (
+      byShape.problems.length === 0 &&
+      byShape.codes.length > 0 &&
+      byShape.codes.every((c) => c.codeSystem === 'icd10cm')
+    ) {
+      return byShape
+    }
+  }
   const parsed = parseCodeCell(raw, options)
   if (options.system !== 'hcpcs' || parsed.problems.length === 0) return parsed
   const byShape = parseCodeCell(raw, { undottedIcd: false })
@@ -220,25 +249,63 @@ function parseCell(raw: string, options: ParseOptions) {
   return byShape.problems.length === 0 && levelOneOrTwo ? byShape : parsed
 }
 
+/** A dash on its own: `0912 -`. */
+const DASH_ONLY = /^[-\u2013\u2014]$/
+const LEADING_DASH = /^[-\u2013\u2014]\s*/
+
+/** True when a word of the text reads as a code by its shape (`F20.81`, `2019`). */
+function holdsCode(text: string): boolean {
+  return text
+    .split(/\s+/)
+    .map((word) => word.replace(/^[^0-9A-Za-z]+|[^0-9A-Za-z*]+$/g, ''))
+    .some((word) => word !== '' && inferCodeSystem(word).system !== null)
+}
+
 /**
- * A code cell that holds the description too, after 2 or more spaces or a tab, while the
- * description cell is empty (MN: `T40.0X1A        Poisoning by opium, …`). The rest must have
- * a word of 3 letters, so a list of codes is never read as a description. Null otherwise.
+ * A code cell that holds the description too, or a stray dash, as Minnesota writes them. The
+ * code must read as exactly one code or range. Null otherwise.
+ * - After 2 or more spaces or a tab, while the description cell is empty (`T40.0X1A
+ *   Poisoning by opium, …`). The rest must have a word of 3 letters, so a list of codes is
+ *   never read as a description.
+ * - Only when the whole cell cannot be read: after one space, with an optional dash (`R63.4
+ *   Abnormal weight loss`, `A86 – Viral encephalitis`) or in parentheses (`I27.2x (Secondary
+ *   Pulmonary Hypertension)`). The rest must have a word of 3 letters and no word that reads as a
+ *   code, so `F20 (excluding F20.81)` stays a problem. With a description already there, only
+ *   words in parentheses are added to it (`77261–77263 (planning)`).
+ * - Only when the whole cell cannot be read: a dash after the code (`0912 -`) is removed.
  */
 function splitCodeAndDescription(
   row: MappedRow,
   options: ParseOptions,
-): { code: string; description: string } | null {
-  if (row.description.trim() !== '') return null
+): { code: string; description: string; note: ReviewNote } | null {
   const text = row.rawCode.trim()
+  const description = row.description.trim()
+  const readsAsOne = (code: string) => {
+    const parsed = parseCell(code, options)
+    return parsed.problems.length === 0 && parsed.codes.length === 1
+  }
   const gap = /\t|\s\s/.exec(text)
-  if (!gap) return null
-  const code = text.slice(0, gap.index)
-  const description = text.slice(gap.index).trim()
-  if (code === '' || /\s/.test(code) || !/\p{L}{3}/u.test(description)) return null
-  const parsed = parseCell(code, options)
-  if (parsed.problems.length > 0 || parsed.codes.length !== 1) return null
-  return { code, description }
+  if (gap && description === '') {
+    const code = text.slice(0, gap.index)
+    const rest = text.slice(gap.index).trim()
+    if (code !== '' && !/\s/.test(code) && /\p{L}{3}/u.test(rest) && readsAsOne(code)) {
+      return { code, description: rest, note: 'code_with_description' }
+    }
+  }
+  // Most cells have no space: test that before reading the whole cell.
+  const space = /\s/.exec(text)
+  if (!space || parseCell(text, options).problems.length === 0) return null
+  const code = text.slice(0, space.index)
+  let rest = text.slice(space.index).trim()
+  if (code === '' || !readsAsOne(code)) return null
+  if (DASH_ONLY.test(rest)) return { code, description: row.description, note: 'trailing_dash' }
+  rest = rest.replace(LEADING_DASH, '')
+  const inParentheses = /^\([^()]*\)$/.test(rest)
+  if (inParentheses) rest = rest.slice(1, -1).trim()
+  if (!/\p{L}{3}/u.test(rest) || holdsCode(rest)) return null
+  if (description === '') return { code, description: rest, note: 'code_with_description' }
+  if (!inParentheses) return null
+  return { code, description: `${description} (${rest})`, note: 'code_with_description' }
 }
 
 function applyEdit(source: MappedRow, edit: RowEdit): MappedRow {
@@ -332,7 +399,7 @@ export function buildReview(
     if (split) {
       row.rawCode = split.code
       row.description = split.description
-      notes.push('code_with_description')
+      notes.push(split.note)
     }
     let parsed = parseCell(row.rawCode, parseOptions)
     if (!codeSystem && options.reference) {
