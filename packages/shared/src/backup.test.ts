@@ -276,7 +276,7 @@ describe('restorePlan', () => {
   })
 
   it('reads a revenue family stored the old way (`065` padded to 0065) as the family 065X', () => {
-    const file = formatOne()
+    const file = { ...formatOne(), version: versionRow(3, 2, 'MN') }
     file.entries[0] = entryRow(1, 3, { codeSystem: 'revenue', rawCode: '065', codeNorm: '0065' })
     file.entries[1] = entryRow(2, 3, {
       codeSystem: 'revenue',
@@ -305,8 +305,19 @@ describe('restorePlan', () => {
     })
   })
 
-  it('restores revenue families stored the new way, and 4-digit codes as written', () => {
+  it('leaves Louisiana’s old 3-digit revenue rows alone (MS-DRGs mislabelled)', () => {
     const file = formatOne()
+    file.entries[0] = entryRow(1, 3, { codeSystem: 'revenue', rawCode: '054', codeNorm: '0054' })
+    const [version] = parseBackup(JSON.stringify(file)).versions
+    if (!version) throw new Error('no version')
+    expect(version.version.stateId).toBe('LA')
+    expect(restorePlan(version).problems).toEqual([
+      'Entry 1: “054” does not match the code sent with it.',
+    ])
+  })
+
+  it('restores revenue families stored the new way, and 4-digit codes as written', () => {
+    const file = { ...formatOne(), version: versionRow(3, 2, 'MN') }
     file.entries[0] = entryRow(1, 3, {
       codeSystem: 'revenue',
       rawCode: '065X',
@@ -326,7 +337,7 @@ describe('restorePlan', () => {
   })
 
   it('still refuses a revenue row whose stored code does not fit its raw code', () => {
-    const file = formatOne()
+    const file = { ...formatOne(), version: versionRow(3, 2, 'MN') }
     file.entries[0] = entryRow(1, 3, { codeSystem: 'revenue', rawCode: '065', codeNorm: '0066' })
     const [version] = parseBackup(JSON.stringify(file)).versions
     if (!version) throw new Error('no version')

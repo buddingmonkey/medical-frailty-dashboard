@@ -67,6 +67,9 @@ const stored: [number, number, string, string, string, string, string | null][] 
   [15, 21, 'revenue', '65-69', '0065', 'range', '0069'],
   [16, 21, 'drg', '065', '065', 'exact', null],
   [17, 21, 'icd10cm', 'F20.0', 'F200', 'exact', null],
+  // Louisiana: its 3-digit "revenue" codes are MS-DRGs mislabelled, left for the admin.
+  [20, 31, 'revenue', '054', '0054', 'exact', null],
+  [21, 31, 'revenue', '065-069', '0065', 'range', '0069'],
 ]
 
 async function seed() {
@@ -77,6 +80,7 @@ async function seed() {
   await run(
     `INSERT INTO dataset_versions (id, state_id, version_no, status, created_by, row_count)
      VALUES (22, 'MN', 1, 'superseded', 'admin', 1), (21, 'MN', 2, 'published', 'admin', 11),
+            (31, 'LA', 1, 'published', 'admin', 2),
             (23, 'MN', 3, 'draft', 'admin', 2)`,
   )
   await run(`UPDATE states SET status = 'published', published_version_id = 21 WHERE id = 'MN'`)
@@ -166,13 +170,15 @@ describe('migration 0021: revenue code families', () => {
     })
   })
 
-  it('leaves every other row as it was', async () => {
+  it('leaves every other row as it was, and Louisiana’s rows', async () => {
     const after = await entries()
-    for (const id of [10, 11, 12, 13, 14, 15, 16, 17]) expect(after.get(id)).toEqual(before.get(id))
+    for (const id of [10, 11, 12, 13, 14, 15, 16, 17, 20, 21])
+      expect(after.get(id)).toEqual(before.get(id))
   })
 
   it('leaves every row as the reader reads its raw code now (draft edits and restore)', async () => {
     for (const row of (await entries()).values()) {
+      if (row.version_id === 31) continue // Louisiana, left for the admin
       const { codes, problems } = parseCodeCell(row.raw_code, {
         system: row.code_system as 'revenue',
       })
@@ -199,6 +205,6 @@ describe('migration 0021: revenue code families', () => {
         `SELECT rowid FROM entries_fts WHERE entries_fts MATCH 'code_norm:0065' ORDER BY rowid`,
       )
       .all<{ rowid: number }>()
-    expect(results.map((r) => r.rowid)).toEqual([10, 11, 15])
+    expect(results.map((r) => r.rowid)).toEqual([10, 11, 15, 21])
   })
 })

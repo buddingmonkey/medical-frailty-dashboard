@@ -534,10 +534,11 @@ const namedStates = z
  * Before migration 0021 a revenue code family written `065` was stored padded, as the code 0065
  * (a range `065-069` as 0065–0069). A backup from then is read as the family, as 0021 did to the
  * stored rows: only when reading the raw code again gives a family and padding that back gives
- * exactly what was stored. Any other row is returned unchanged.
+ * exactly what was stored. Any other row is returned unchanged. Louisiana is skipped, as 0021
+ * skips it: its 3-digit "revenue" codes are MS-DRGs mislabelled (docs/data-model.md).
  */
-export function upgradeLegacyRevenueFamily(row: BackupEntryRow): BackupEntryRow {
-  if (row.codeSystem !== 'revenue' || row.matchKind === 'prefix') return row
+export function upgradeLegacyRevenueFamily(row: BackupEntryRow, stateId: string): BackupEntryRow {
+  if (stateId === 'LA' || row.codeSystem !== 'revenue' || row.matchKind === 'prefix') return row
   const parsed = parseCodeCell(row.rawCode, { system: 'revenue' })
   const [code] = parsed.codes
   if (!code || parsed.codes.length !== 1 || parsed.problems.length > 0) return row
@@ -604,7 +605,7 @@ export function restorePlan(version: BackupVersion): RestorePlan {
   const partRow = new Map(version.parts.map((p) => [`${String(p.sourceDocumentId)}|${p.part}`, p]))
   const parts = new Map<string, RestorePart>()
   for (const [index, stored] of version.entries.entries()) {
-    const row = upgradeLegacyRevenueFamily(stored)
+    const row = upgradeLegacyRevenueFamily(stored, version.version.stateId)
     if (!sourceIds.has(row.sourceDocumentId)) {
       note(`Entry ${String(index + 1)} cites a source the backup does not hold.`)
       continue
