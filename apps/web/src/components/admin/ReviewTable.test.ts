@@ -190,6 +190,44 @@ describe('ReviewTable', () => {
     })
   })
 
+  it('pads the short NDCs shown to 11 digits (NV)', async () => {
+    const { user, edits } = setup([
+      row('r1', '54017713', { codeSystemHint: 'NDC' }),
+      row('r2', '121101830', { codeSystemHint: 'NDC' }),
+      row('r3', '00054017613', { codeSystemHint: 'NDC' }),
+      row('r4', '912', { codeSystemHint: 'Revenue' }),
+    ])
+    await user.selectOptions(screen.getByLabelText('Show'), 'All rows')
+    await user.click(screen.getByRole('button', { name: 'Pad 2 NDCs to 11 digits' }))
+    expect(edits.value).toEqual({
+      r1: { rawCode: '00054017713' },
+      r2: { rawCode: '00121101830' },
+    })
+    expect(screen.getByText(/4 rows: 4 ready/)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /NDCs? to 11 digits/ })).toBeNull()
+  })
+
+  it('reads the category as the state’s federal category for the rows shown (NC)', async () => {
+    const both = 'Serious or Complex Medical Condition / Physical/IDD'
+    const { user, edits } = setup([
+      row('r1', 'F20.0', { category: both }),
+      row('r2', 'F20.1', { category: 'Substance Use Disorder' }),
+      row('r3', 'F20.2', { category: 'Cardiology' }),
+      row('r4', 'F20.3', { category: 'SUD', stateFederal: 'DMD' }),
+    ])
+    await user.selectOptions(screen.getByLabelText('Show'), 'All rows')
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Use the category as the state’s federal category (2 rows)',
+      }),
+    )
+    expect(edits.value).toEqual({
+      r1: { stateFederal: both },
+      r2: { stateFederal: 'Substance Use Disorder' },
+    })
+    expect(within(rowFor('F20.0')).getByText(`State’s federal category: ${both}`)).toBeTruthy()
+  })
+
   it('answers the category question for every row shown', async () => {
     const { user, edits } = setup([row('r1', 'F20'), row('r2', 'F31'), row('r3', 'F20.0')])
     await user.selectOptions(screen.getByLabelText('Show'), 'All rows')

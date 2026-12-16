@@ -94,6 +94,28 @@ describe('parseStateFederalCell', () => {
     })
   })
 
+  it('splits on “ / ” only when every part is a category (North Carolina)', () => {
+    const read = (text: string) => parseStateFederalCell(text).categories
+    expect(read('Serious or Complex Medical Condition / Physical/IDD')).toEqual([
+      'physical_idd_adl',
+      'serious_complex_medical',
+    ])
+    expect(read('Disabling Mental Disorder / Substance Use Disorder / Physical/IDD')).toEqual([
+      'sud',
+      'disabling_mental_disorder',
+      'physical_idd_adl',
+    ])
+    expect(
+      read(
+        'Physical, intellectual or developmental disability that significantly impairs their ability to perform 1 or more activities of daily living',
+      ),
+    ).toEqual(['physical_idd_adl'])
+    expect(parseStateFederalCell('SCMC / frailty')).toEqual({
+      categories: [],
+      unknown: ['SCMC / frailty'],
+    })
+  })
+
   it('reads an empty cell as none', () => {
     expect(parseStateFederalCell('')).toEqual({ categories: [], unknown: [] })
     expect(parseStateFederalCell(' ; ')).toEqual({ categories: [], unknown: [] })

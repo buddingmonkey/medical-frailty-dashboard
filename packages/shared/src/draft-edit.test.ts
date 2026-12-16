@@ -70,6 +70,14 @@ describe('draft editing schemas', () => {
     ).toBe(false)
   })
 
+  it('changes the tier in bulk, never to an empty one (UT)', () => {
+    const filter = { stateCategory: 'Cardiology 2 Diagnoses (ICD-10-CM)' }
+    expect(draftBulkEditRequestSchema.parse({ filter, set: { tier: ' Tier 2 ' } }).set).toEqual({
+      tier: 'Tier 2',
+    })
+    expect(draftBulkEditRequestSchema.safeParse({ filter, set: { tier: ' ' } }).success).toBe(false)
+  })
+
   it('edits one row by any of its editable fields', () => {
     expect(draftEntryEditSchema.safeParse({ rawCode: 'F20.1' }).success).toBe(true)
     expect(draftEntryEditSchema.safeParse({ descriptionPublished: null }).success).toBe(true)

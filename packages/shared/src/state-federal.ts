@@ -46,6 +46,7 @@ const normalize = (text: string) =>
  * - Nevada: "Physical Intellectual Developmental Disability", "Diabling Mental Disorder".
  * - Montana: "Blind/Disabled", "B", "SID-SDD-SPD" (serious intellectual, developmental or
  *   physical disability).
+ * - North Carolina: "Physical/IDD", and the (dd) clause without "with a".
  */
 const VARIANTS: Record<LawCategory, string[]> = {
   blind_or_disabled: ['blind and disabled', 'blind disabled', 'blindness or disability', 'aa', 'b'],
@@ -63,6 +64,7 @@ const VARIANTS: Record<LawCategory, string[]> = {
     'physical intellectual developmental disability',
     'developmental disability',
     'pd id dd',
+    'physical idd',
     'sid sdd spd',
     'dd',
   ],
@@ -85,10 +87,20 @@ for (const category of lawCategories) {
 
 const cellSchema = z.string().max(MAX_CELL_LENGTH)
 
+/** The part's pieces on "," or on " / ", if every piece of one of the two splits is a category. */
+function splitPieces(part: string): LawCategory[] | null {
+  for (const separator of [',', /\s+\/\s+/]) {
+    const pieces = part.split(separator).map((p) => KNOWN.get(normalize(p)))
+    if (pieces.length > 1 && pieces.every((p): p is LawCategory => p !== undefined)) return pieces
+  }
+  return null
+}
+
 /**
- * Reads a state's federal category cell: parts split on ";" (or on "," when every piece is a
- * category), each matched against the five categories ignoring case and punctuation. `unknown` holds the parts it could not read (a
- * review flag); an empty cell gives none.
+ * Reads a state's federal category cell: parts split on ";" (or on "," or " / " when every
+ * piece is a category), each matched against the five categories ignoring case and
+ * punctuation. `unknown` holds the parts it could not read (a review flag); an empty cell gives
+ * none.
  */
 export function parseStateFederalCell(text: string): {
   categories: LawCategory[]
@@ -100,10 +112,11 @@ export function parseStateFederalCell(text: string): {
     const trimmed = part.trim()
     if (trimmed === '') continue
     const category = KNOWN.get(normalize(trimmed))
-    // Montana's "SID-SDD-SPD, SCMC": split on "," only when every piece is a category, because
-    // the full labels hold commas themselves ("Physical, intellectual or ...").
-    const pieces = category ? [category] : trimmed.split(',').map((p) => KNOWN.get(normalize(p)))
-    if (pieces.length > 0 && pieces.every((p) => p !== undefined)) {
+    // Montana's "SID-SDD-SPD, SCMC" and North Carolina's "Serious or Complex Medical Condition /
+    // Physical/IDD": split on "," or " / " only when every piece is a category, because the full
+    // labels hold commas themselves ("Physical, intellectual or ...") and "Physical/IDD" a slash.
+    const pieces = category ? [category] : splitPieces(trimmed)
+    if (pieces) {
       for (const p of pieces) found.add(p)
     } else unknown.push(trimmed)
   }

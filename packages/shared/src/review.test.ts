@@ -5,6 +5,7 @@ import {
   buildReview,
   codeSystemFromText,
   guessUndottedIcd,
+  padShortNdc,
   referenceLookupCodes,
   type ReviewEdits,
   reviewKeys,
@@ -29,6 +30,21 @@ const row = (rawCode: string, extra: Partial<MappedRow> = {}): MappedRow => ({
 
 const review = (rows: MappedRow[], edits: ReviewEdits = {}, undottedIcd = false) =>
   buildReview(rows, edits, { undottedIcd })
+
+describe('padShortNdc', () => {
+  it('pads a digits-only NDC shorter than 11 digits with leading zeros (NV)', () => {
+    expect(padShortNdc('54017713')).toBe('00054017713')
+    expect(padShortNdc(' 121101830 ')).toBe('00121101830')
+  })
+
+  it('leaves 11 digits, hyphens, letters and longer numbers alone', () => {
+    expect(padShortNdc('00054017713')).toBeNull()
+    expect(padShortNdc('0054-4017-13')).toBeNull()
+    expect(padShortNdc('Oud #4')).toBeNull()
+    expect(padShortNdc('123456789012')).toBeNull()
+    expect(padShortNdc('')).toBeNull()
+  })
+})
 
 describe('codeSystemFromText', () => {
   it.each([
@@ -240,9 +256,44 @@ describe('buildReview', () => {
     expect(rows.every((r) => r.status === 'ready')).toBe(true)
   })
 
-  it('still reports an ICD-10-CM code under a “HCPCS” label', () => {
-    const [r] = review([row('S06.0X1A', { codeSystemHint: 'HCPCS' })]).rows
-    expect(r?.problems[0]?.problem).toBe('system_mismatch')
+  it('reads a dotted ICD-10-CM code in a “HCPCS” or “CPT” row as ICD-10-CM, with no problem (NV)', () => {
+    const rows = review(
+      [
+        row('S06.0X1A', { codeSystemHint: 'HCPCS' }),
+        // Valid HCPCS once the dot is gone (E1010), so it used to read as HCPCS silently.
+        row('E10.10', { codeSystemHint: 'HCPCS Level II' }),
+        row('G93.40-G93.49', { codeSystemHint: 'HCPCS Level II' }),
+        row('D89.81*', { codeSystemHint: 'HCPCS Level II' }),
+        row('F20.81', { codeSystemHint: 'CPT' }),
+      ],
+      {},
+      true,
+    ).rows
+    expect(rows.map((r) => [r.status, r.codes.map((c) => [c.codeSystem, c.codeNorm])])).toEqual([
+      ['ready', [['icd10cm', 'S060X1A']]],
+      ['ready', [['icd10cm', 'E1010']]],
+      ['ready', [['icd10cm', 'G9340']]],
+      ['ready', [['icd10cm', 'D8981']]],
+      ['ready', [['icd10cm', 'F2081']]],
+    ])
+  })
+
+  it('keeps the “HCPCS” reading for a code without a dot, or a cell that mixes the two', () => {
+    const rows = review(
+      [
+        row('E1010', { codeSystemHint: 'HCPCS' }),
+        row('E10.10, E1020', { codeSystemHint: 'HCPCS' }),
+      ],
+      {},
+      true,
+    ).rows
+    expect(rows.map((r) => r.codes.map((c) => [c.codeSystem, c.codeNorm]))).toEqual([
+      [['hcpcs', 'E1010']],
+      [
+        ['hcpcs', 'E1010'],
+        ['hcpcs', 'E1020'],
+      ],
+    ])
   })
 
   describe('a code cell that holds the description too (MN)', () => {
@@ -269,6 +320,65 @@ describe('buildReview', () => {
       const [r] = review([row(cell, { description: 'poisoning' })]).rows
       expect(r?.status).toBe('problem')
       expect(r?.row.description).toBe('poisoning')
+    })
+
+    it('splits after one space, a dash or a parenthesis when the cell cannot be read (MN)', () => {
+      const rows = review([
+        row('R63.4 Abnormal weight loss', { description: '' }),
+        row('I27.2x (Secondary Pulmonary Hypertension)', { description: '' }),
+        row('G93.40–G93.49 – Encephalopathy due to infection', { description: '' }),
+        row('U07.1 – COVID-19 (severe or complicated cases)', { description: '' }),
+        row('054–055 (nervous system neoplasms)', { description: '', codeSystemHint: 'MS-DRG' }),
+      ]).rows
+      expect(rows.map((r) => [r.status, r.row.rawCode, r.row.description])).toEqual([
+        ['ready', 'R63.4', 'Abnormal weight loss'],
+        ['ready', 'I27.2x', 'Secondary Pulmonary Hypertension'],
+        ['ready', 'G93.40–G93.49', 'Encephalopathy due to infection'],
+        ['ready', 'U07.1', 'COVID-19 (severe or complicated cases)'],
+        ['ready', '054–055', 'nervous system neoplasms'],
+      ])
+      expect(rows.every((r) => r.notes.includes('code_with_description'))).toBe(true)
+      expect(rows[4]?.codes[0]).toMatchObject({ codeSystem: 'drg', matchKind: 'range' })
+    })
+
+    it('adds the words after the code to a description that has text (MN)', () => {
+      const [r] = review([
+        row('77261–77263 (planning)', { description: 'Radiation Oncology', codeSystemHint: 'CPT' }),
+      ]).rows
+      expect(r?.status).toBe('ready')
+      expect(r?.row).toMatchObject({
+        rawCode: '77261–77263',
+        description: 'Radiation Oncology (planning)',
+      })
+    })
+
+    it('removes a dash after the code, and keeps the description (MN)', () => {
+      const rows = review([
+        row('0912 -', { description: 'Partial hospitalization', codeSystemHint: 'Revenue' }),
+        row('0905 –', { description: 'Intensive outpatient', codeSystemHint: 'Revenue' }),
+      ]).rows
+      expect(rows.map((r) => [r.status, r.row.rawCode, r.row.description])).toEqual([
+        ['ready', '0912', 'Partial hospitalization'],
+        ['ready', '0905', 'Intensive outpatient'],
+      ])
+      expect(rows.every((r) => r.notes.includes('trailing_dash'))).toBe(true)
+    })
+
+    it('never splits a cell that reads, or text that holds another code', () => {
+      const rows = review([
+        row('F20 and F21', { description: '' }),
+        row('F20 (excluding F20.81)', { description: '' }),
+        row('B4034-4036, B4148', { description: 'Enteral kits', codeSystemHint: 'HCPCS' }),
+        row('F20 -', { description: 'x', codeSystemHint: 'HCPCS' }),
+      ]).rows
+      expect(rows.map((r) => r.row.rawCode)).toEqual([
+        'F20 and F21',
+        'F20 (excluding F20.81)',
+        'B4034-4036, B4148',
+        'F20 -',
+      ])
+      expect(rows[0]?.codes).toHaveLength(2)
+      expect(rows.slice(1).every((r) => r.status === 'problem')).toBe(true)
     })
 
     it('leaves a list of codes, and text that does not start with a code, alone', () => {

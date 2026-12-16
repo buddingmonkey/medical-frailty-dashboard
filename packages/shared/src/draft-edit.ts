@@ -102,7 +102,10 @@ export const draftEntriesResponseSchema = z.object({
 })
 export type DraftEntriesResponse = z.infer<typeof draftEntriesResponseSchema>
 
-/** The fields a bulk edit can set. A new code system reads every raw code again. */
+/**
+ * The fields a bulk edit can set. A new code system reads every raw code again. A tier is text
+ * as the state writes it ("Tier 2"), never empty.
+ */
 export const draftEntrySetSchema = z
   .strictObject({
     qualification: qualificationSchema.optional(),
@@ -110,6 +113,7 @@ export const draftEntrySetSchema = z
     codeSystem: codeSystemSchema.optional(),
     stateCategory: label.optional(),
     stateSubcategory: label.optional(),
+    tier: label.min(1).optional(),
   })
   .refine((s) => Object.keys(s).length > 0, 'Name a field to change.')
 export type DraftEntrySet = z.infer<typeof draftEntrySetSchema>

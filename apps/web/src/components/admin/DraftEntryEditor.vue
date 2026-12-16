@@ -122,18 +122,21 @@ async function reload() {
 }
 
 // --- Bulk change ------------------------------------------------------------------------------
-type BulkField = 'qualification' | 'qualificationBasis' | 'codeSystem' | 'category' | 'drop'
+type BulkField =
+  'qualification' | 'qualificationBasis' | 'codeSystem' | 'category' | 'tier' | 'drop'
 const bulkLabels: Record<BulkField, string> = {
   qualification: 'Qualification',
   qualificationBasis: 'Qualification basis',
   codeSystem: 'Code system',
   category: 'Category',
+  tier: 'Tier',
   drop: 'Drop the rows',
 }
 const bulkField = ref<BulkField | ''>('')
 const bulkValue = ref('')
 const bulkCategory = ref('')
 const bulkSubcategory = ref('')
+const bulkTier = ref('')
 const valueOptions = computed<{ value: string; label: string }[]>(() => {
   switch (bulkField.value) {
     case 'qualification':
@@ -171,6 +174,10 @@ const bulkRequest = computed<Omit<DraftBulkEditRequest, 'preview'> | null>(() =>
               stateSubcategory: bulkSubcategory.value.trim(),
             },
           }
+    case 'tier':
+      return bulkTier.value.trim() === ''
+        ? null
+        : { filter: f, set: { tier: bulkTier.value.trim() } }
     case 'qualification':
       return bulkValue.value === ''
         ? null
@@ -336,6 +343,7 @@ const help = {
     'Each code is read again in the new code system. Rows whose code does not fit it keep all their old values.',
   subcategory:
     'The rows get this subcategory along with the new category. Leave it empty to give them none.',
+  tier: 'Enter the tier as the state writes it, such as Tier 2. Every row shown gets the same tier.',
   search: 'This finds the text in the code as written, the code without dots, or the description.',
 }
 </script>
@@ -476,6 +484,11 @@ const help = {
             />
           </div>
         </template>
+        <div v-if="bulkField === 'tier'">
+          <label :for="`${id}-bulk-tier`" class="text-sm font-medium">New tier</label
+          ><InfoTip label="New tier" :text="help.tier" />
+          <input :id="`${id}-bulk-tier`" v-model="bulkTier" maxlength="200" :class="inputClass" />
+        </div>
         <button
           v-if="!preview"
           type="button"
@@ -545,6 +558,7 @@ const help = {
                     ? `${r.stateCategory} / ${r.stateSubcategory}`
                     : r.stateCategory
                 }}
+                <span v-if="r.tier" class="block text-xs text-muted-foreground">{{ r.tier }}</span>
               </td>
               <td class="py-1.5 pr-3">
                 {{ qualificationLabels[r.qualification] }}
