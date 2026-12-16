@@ -311,9 +311,13 @@ describe('restorePlan', () => {
     const [version] = parseBackup(JSON.stringify(file)).versions
     if (!version) throw new Error('no version')
     expect(version.version.stateId).toBe('LA')
-    expect(restorePlan(version).problems).toEqual([
-      'Entry 1: “054” does not match the code sent with it.',
-    ])
+    const plan = restorePlan(version)
+    expect(plan.problems).toEqual([])
+    expect(plan.parts[0]?.entries[0]).toMatchObject({
+      rawCode: '054',
+      codeNorm: '0054',
+      matchKind: 'exact',
+    })
   })
 
   it('restores revenue families stored the new way, and 4-digit codes as written', () => {

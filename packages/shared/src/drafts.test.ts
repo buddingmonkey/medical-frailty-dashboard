@@ -146,6 +146,30 @@ describe('validateDraftEntry', () => {
     ).toBeNull()
   })
 
+  it('accepts a revenue row stored before migration 0021 (LA `054` as 0054), which LA keeps', () => {
+    const legacy = { codeSystem: 'revenue' as const, rawCode: '054', codeNorm: '0054' }
+    expect(validateDraftEntry(entry(legacy))).toBeNull()
+    expect(
+      validateDraftEntry(
+        entry({
+          ...legacy,
+          rawCode: '065-069',
+          codeNorm: '0065',
+          matchKind: 'range',
+          rangeEndNorm: '0069',
+        }),
+      ),
+    ).toBeNull()
+    // The new form is accepted too, and a padded code that does not fit its raw code is not.
+    expect(
+      validateDraftEntry(
+        entry({ ...legacy, codeNorm: '054', matchKind: 'prefix', includesChildren: 1 }),
+      ),
+    ).toBeNull()
+    expect(validateDraftEntry(entry({ ...legacy, codeNorm: '0055' }))).toContain('does not match')
+    expect(validateDraftEntry(entry({ ...legacy, rawCode: '54' }))).toBeNull() // `54` pads to 0054
+  })
+
   it('refuses a code that does not match its parsed form', () => {
     expect(validateDraftEntry(entry({ codeNorm: 'F201' }))).toContain('does not match')
     expect(validateDraftEntry(entry({ rawCode: 'SMI', codeNorm: 'SMI' }))).toContain('not a code')
