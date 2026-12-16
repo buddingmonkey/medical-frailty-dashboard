@@ -33,19 +33,22 @@ const SOURCES = [
   // page 393 whose second line opens page 394, headings at the top of 410 and 466, a page
   // (505) that starts with ICD-10-PCS codes, and a heading under T1012 on page 506.
   { file: 'UT.pdf', out: 'ut', pages: [1, 2, 393, 394, 410, 466, 505, 506] },
-  // For the next reader fixes (profiles of 2026-12-16): codes wrapped inside the code cell
-  // (GA-A 17, 30); a header that takes the first row's wrapped text (GA-B 73, 182); misplaced
-  // columns (GA-B 303).
+  // Codes wrapped inside the code cell (GA-A 17, 30); a line-end hyphen printed as a run of its
+  // own (GA-B 22); a header that takes the first row's wrapped text (GA-B 73, 145, 182); a cell
+  // printed as two touching runs (GA-B 303).
   { file: 'GA-A.pdf', out: 'ga-a-2026-12', pages: [1, 17, 30] },
-  { file: 'GA-B.pdf', out: 'ga-b-2026-12', pages: [1, 73, 182, 303] },
-  // A two-line header with a label below the others; rows centred on the code; columns that
-  // differ between page 1 and the rest.
-  { file: 'MT.pdf', out: 'mt-2026-12', pages: [1, 2, 3] },
+  { file: 'GA-B.pdf', out: 'ga-b-2026-12', pages: [1, 22, 73, 145, 182, 303] },
+  // A header on three lines, with labels above and below the others; rows centred on the code;
+  // a range wrapped in its code cell, centred too (page 4).
+  { file: 'MT.pdf', out: 'mt-2026-12', pages: [1, 2, 3, 4] },
   // Header cells printed as one run; pages 3 and 41 shift a column left.
   { file: 'NV.pdf', out: 'nv', pages: [1, 2, 3, 41] },
-  // Centred code columns (6), footers and a page header (every page), the CPT header under a
-  // note (73), revenue rows (90).
-  { file: 'ME.pdf', out: 'me', pages: [2, 3, 6, 72, 73, 90] },
+  // Centred code columns (6), footers and a page header (every page), HCPCS descriptions
+  // wrapped above and below the code (68), the CPT header under a note (73), revenue rows (90).
+  { file: 'ME.pdf', out: 'me', pages: [2, 3, 6, 68, 72, 73, 90] },
+  // Descriptions centred on the code: half the text above the code line, half below (page 2
+  // for the header).
+  { file: 'UT.pdf', out: 'ut-centred', pages: [2, 386, 388] },
 ]
 
 const dir = process.env['PDF_SOURCE_DIR'] ?? ''

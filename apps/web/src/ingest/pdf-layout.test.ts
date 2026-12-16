@@ -323,6 +323,58 @@ describe('rebuildPdfTables', () => {
     expect(tables[0]?.rows[1]?.locator).toBe('page 1, line 2')
   })
 
+  it('wrap "center": each line without a code goes to the nearest code line (UT, MT, ME)', () => {
+    const { tables, wrap } = rebuildPdfTables(
+      [
+        page(
+          1,
+          [73, 122],
+          ['Code', 'Description'],
+          [
+            [60, 'F0151', 'Vascular dementia, unspecified severity'],
+            [75, null, 'VASCULAR DEMENTIA, UNSPECIFIED SEVERITY, WITHOUT BEHAVIORAL'],
+            [82, 'F0150', null],
+            [89, null, 'DISTURBANCE, MOOD'],
+            [104, 'F01511', 'VASCULAR DEMENTIA, UNSPECIFIED SEVERITY, WITH AGITATION'],
+          ],
+        ),
+      ],
+      { name: 'ut.pdf', wrap: 'center' },
+    )
+    expect(wrap).toBe('center')
+    expect(cells(tables)).toEqual([
+      ['F0151', 'Vascular dementia, unspecified severity'],
+      ['F0150', 'VASCULAR DEMENTIA, UNSPECIFIED SEVERITY, WITHOUT BEHAVIORAL DISTURBANCE, MOOD'],
+      ['F01511', 'VASCULAR DEMENTIA, UNSPECIFIED SEVERITY, WITH AGITATION'],
+    ])
+  })
+
+  it('joins a code wrapped in its cell only to a line above that lacks the rest of the row', () => {
+    const { tables } = rebuildPdfTables(
+      [
+        page(
+          1,
+          [53, 95, 166],
+          ['Code', 'Code Type', 'Description'],
+          [
+            // GA-A: "C50.01" / "1", the type on the second line.
+            [60, 'C50.01', null, 'Malignant neoplasm of nipple and areola, right'],
+            [75, '1', 'ICD-10-CM', 'female breast'],
+            // NV: two-digit DRGs are whole rows.
+            [90, '53', 'MS-DRG', 'Spinal disorders'],
+            [105, '54', 'MS-DRG', 'Nervous system neoplasms'],
+          ],
+        ),
+      ],
+      { name: 'ga.pdf', wrap: 'above' },
+    )
+    expect(cells(tables)).toEqual([
+      ['C50.011', 'ICD-10-CM', 'Malignant neoplasm of nipple and areola, right female breast'],
+      ['53', 'MS-DRG', 'Spinal disorders'],
+      ['54', 'MS-DRG', 'Nervous system neoplasms'],
+    ])
+  })
+
   it('keeps reading a code that wraps after a comma, hyphen or "and" (NE)', () => {
     const { tables } = rebuildPdfTables(
       [
