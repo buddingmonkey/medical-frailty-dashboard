@@ -66,6 +66,44 @@ describe('/admin/versions', () => {
     expect(screen.getByRole('link', { name: 'Versions' }).getAttribute('aria-current')).toBe('page')
   })
 
+  it('updates coverage itself when the rollback found the database busy', async () => {
+    const rollbacks = fakeApi()
+    const warning =
+      'Saved. Coverage could not be updated; press Rebuild coverage on Admin → Unified categories. If that fails too, report it with reference ab12cd34.'
+    server.use(
+      http.post('/api/admin/states/MT/rollback', async ({ request }) => {
+        rollbacks.push(await request.json())
+        return HttpResponse.json({ ok: true, warning, coveragePending: { stateId: 'MT' } })
+      }),
+    )
+    const user = userEvent.setup()
+    await renderRoute('/admin/versions')
+    await screen.findByRole('option', { name: 'Montana' })
+    await user.selectOptions(screen.getByLabelText('State'), 'MT')
+    await user.click(await screen.findByRole('button', { name: 'Restore v1' }))
+    await user.click(screen.getByRole('button', { name: 'Yes, make v1 public again' }))
+    expect(await screen.findByText(/Updating coverage…/)).toBeTruthy()
+    // The warning waits until the update itself fails (src/components/admin/CoverageUpdate.vue).
+    expect(screen.queryByText(warning)).toBeNull()
+    expect(rollbacks).toEqual([{ versionId: 5 }])
+  })
+
+  it('shows the warning when the rollback’s coverage recompute failed otherwise', async () => {
+    fakeApi()
+    const warning =
+      'Saved. Coverage could not be updated; press Rebuild coverage on Admin → Unified categories. If that fails too, report it with reference ab12cd34.'
+    server.use(
+      http.post('/api/admin/states/MT/rollback', () => HttpResponse.json({ ok: true, warning })),
+    )
+    const user = userEvent.setup()
+    await renderRoute('/admin/versions')
+    await screen.findByRole('option', { name: 'Montana' })
+    await user.selectOptions(screen.getByLabelText('State'), 'MT')
+    await user.click(await screen.findByRole('button', { name: 'Restore v1' }))
+    await user.click(screen.getByRole('button', { name: 'Yes, make v1 public again' }))
+    expect((await screen.findByRole('alert')).textContent).toBe(warning)
+  })
+
   it('copies the public version into a new draft and opens it', async () => {
     fakeApi()
     const copies: unknown[] = []

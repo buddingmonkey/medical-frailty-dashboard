@@ -107,6 +107,11 @@ this is the second file or table of the same list. Sending the same table again 
 Tick each confirmation, type the state code where asked, and publish. The previous list is
 backed up and stays one click away under **Versions → Restore**.
 
+After a large list, the page may say **Updating coverage…**: the database was busy, so the page
+brings this state's coverage up to date itself. Keep the page open until it says **Coverage is
+up to date.** Only if it shows "Saved. Coverage could not be updated" do you press **Rebuild
+coverage** on Admin → Unified categories.
+
 ## Fixing a mistake in a published list
 
 When the published list is wrong in a way you can describe by its rows (for example, every

@@ -2,12 +2,9 @@
 import {
   ccsrCategoryListResponseSchema,
   coverageRebuildProgressText,
-  type CoverageRebuildRequest,
   type CoverageRebuildResponse,
-  coverageRebuildResponseSchema,
   type CoverageRebuildStep,
   coverageRebuildStepLabels,
-  coverageRebuildStepSchema,
   federalCategories,
   federalCategoryInfo,
   type UnifiedCategoryBody,
@@ -20,7 +17,8 @@ import { computed, nextTick, ref, useTemplateRef } from 'vue'
 
 import UnifiedCategoryForm from '../../components/admin/UnifiedCategoryForm.vue'
 import { unifiedStatusClasses, unifiedStatusLabels } from '../../lib/admin-unified'
-import { ApiError, getJson, sendJson } from '../../lib/api'
+import { getJson, sendJson } from '../../lib/api'
+import { runCoverageRebuild } from '../../lib/coverage-rebuild'
 
 // Unified categories (roadmap M5 step 3; docs/data-model.md, "Unified categories (M5)"):
 // admin-curated groups between the federal categories and each state's own.
@@ -74,72 +72,27 @@ const save = useMutation({
   },
 })
 
-// Rebuild coverage (docs/deployment.md, "Preview data"): after seed data, or a new CCSR or
-// ICD-10-CM release. Each unit writes only what changed. The API does a bounded amount of work
-// per call (about 0.5 s of D1 time, src/routes/admin/coverage.ts) and answers with progress and
-// a cursor; this calls again until it is done.
-//
-// D1 limits load over a 10-second window ("Too many resources consumed within a 10 second
-// window", preview 2026-11-05), so the page pauses between calls: at most about 0.5 s of D1 work
-// per 2 s or so, well under the load that failed. 54 calls on preview (19 categories, 51 states,
-// 44 states' pairs), so the pauses add about 80 s. When D1 still answers busy (`retryable`), the
-// page waits longer each time and sends the same cursor again, which is safe because a unit
-// writes only what is still missing; after the last retry it shows the error.
-/** Pause between two calls. */
-const CALL_PAUSE_MS = 1500
-/** Waits before each retry of a call that found the database busy. */
-const RETRY_WAITS_MS = [5000, 10_000, 20_000]
-const sleep = (ms: number) =>
-  new Promise<void>((resolve) => {
-    setTimeout(resolve, ms)
-  })
+// Rebuild coverage for every state (src/lib/coverage-rebuild.ts): after seed data, or a new
+// CCSR or ICD-10-CM release.
 /** True while a busy call waits to be retried. */
 const waitingToRetry = ref(false)
-
-/** One call, retried after a wait while the database is busy. */
-async function rebuildCall(body: CoverageRebuildRequest): Promise<CoverageRebuildResponse> {
-  for (let attempt = 0; ; attempt++) {
-    try {
-      return await sendJson(
-        'POST',
-        '/api/admin/coverage/rebuild',
-        body,
-        coverageRebuildResponseSchema,
-      )
-    } catch (err) {
-      const wait = RETRY_WAITS_MS[attempt]
-      if (!(err instanceof ApiError && err.retryable) || wait === undefined) throw err
-      waitingToRetry.value = true
-      await sleep(wait)
-    } finally {
-      waitingToRetry.value = false
-    }
-  }
-}
-
 const progress = ref<CoverageRebuildResponse['progress'] | null>(null)
+/** The steps of a full rebuild, in order (`suggestions` runs only in a scoped one). */
+const fullSteps: CoverageRebuildStep[] = ['universe', 'placements', 'similarity']
 /** The step the call in flight works on: the next one once a step's units are all done. */
 const currentStep = computed<CoverageRebuildStep>(() => {
   const p = progress.value
   if (!p) return 'universe'
   if (p.completed < p.total) return p.step
-  const steps = coverageRebuildStepSchema.options
-  return steps[steps.indexOf(p.step) + 1] ?? p.step
+  return fullSteps[fullSteps.indexOf(p.step) + 1] ?? p.step
 })
 const rebuild = useMutation({
-  mutationFn: async () => {
+  mutationFn: () => {
     progress.value = null
-    let body: CoverageRebuildRequest = {}
-    let ms = 0
-    for (;;) {
-      // `body` changes only after a call succeeds, so a retry resends the last good cursor.
-      const r = await rebuildCall(body)
-      ms += r.ms
-      progress.value = r.progress
-      if (r.done || !r.next) return { ...r, ms }
-      body = { cursor: r.next }
-      await sleep(CALL_PAUSE_MS)
-    }
+    return runCoverageRebuild(undefined, {
+      onProgress: (p) => (progress.value = p),
+      onWaiting: (waiting) => (waitingToRetry.value = waiting),
+    })
   },
   onSuccess: async () => {
     await queryClient.invalidateQueries({ queryKey: ['admin', 'unified'] })

@@ -1,15 +1,17 @@
 import {
+  type CoveragePending,
   type CoverageRebuildCursor,
   coverageRebuildRequestSchema,
   coverageRebuildResponseSchema,
   type CoverageRebuildStep,
   coverageRebuildStepSchema,
 } from '@mfcd/shared'
-import { asc, count, isNotNull, ne, sql } from 'drizzle-orm'
+import { and, asc, count, eq, isNotNull, ne, sql } from 'drizzle-orm'
 import { Hono } from 'hono'
 
 import { auditInsert } from '../../db/audit'
 import { createDb, type Db } from '../../db/client'
+import { suggestAfterPublish } from '../../db/federal-suggestions'
 import { bumpDataVersion } from '../../db/meta'
 import {
   loadPlacementCategories,
@@ -18,6 +20,7 @@ import {
   universeStatements,
 } from '../../db/placement'
 import {
+  datasetVersions,
   entryUnified,
   states,
   stateSimilarity,
@@ -26,7 +29,7 @@ import {
 } from '../../db/schema'
 import { recomputeSimilarity } from '../../db/similarity'
 import type { AppEnv } from '../../types'
-import { actorOf } from './request'
+import { actorOf, notFound } from './request'
 
 // "Rebuild coverage" (docs/deployment.md, "Preview data"). Admin writes keep the derived tables
 // current one change at a time; this rebuilds all of them from the base rows: after seed data
@@ -62,6 +65,13 @@ import { actorOf } from './request'
 // whichever comes first, and the admin page pauses between calls (unified.vue) so D1's window
 // recovers. If D1 still answers "overloaded", the error carries `retryable: true` and the page
 // waits and sends the same cursor again.
+//
+// Scoped to one state (2026-12-19): publishing lists of 6k to 22k entries on production
+// committed, but the recompute right after it found D1 "overloaded". The answer then carries
+// `coveragePending`, and the admin page waits and sends it here as `scope`: that state's
+// placements, its federal suggestions when the publish did not get to them, then its pairs with
+// every other state. One unit per call: a state's placements and suggestions grow with its list
+// (22k entries for Utah), so the page's pause between calls separates them too.
 
 /** Wall time per call before it stops at a unit's end (a unit never splits). */
 const BUDGET_MS = 2000
@@ -70,6 +80,7 @@ const BUDGET_MS = 2000
 const UNIT_WEIGHT: Record<CoverageRebuildStep, number> = {
   universe: 2,
   placements: 1,
+  suggestions: 2,
   similarity: 10,
 }
 /** The most weight one call runs; the first unit always runs, whatever its weight. */
@@ -81,6 +92,15 @@ interface Unit {
   step: CoverageRebuildStep
   /** A category id (as text) or a state id; '' only for similarity with no state listed. */
   key: string
+}
+
+/** A scoped rebuild's units: the state's placements, suggestions if asked, then its pairs. */
+function scopedUnits(scope: CoveragePending): Unit[] {
+  return [
+    { step: 'placements', key: scope.stateId },
+    ...(scope.suggest ? [{ step: 'suggestions' as const, key: scope.stateId }] : []),
+    { step: 'similarity', key: scope.stateId },
+  ]
 }
 
 /** Every unit, in order. Category ids sort as numbers, state ids as text. */
@@ -128,6 +148,7 @@ async function runUnit(
   db: Db,
   unit: Unit,
   placementCategories: () => Promise<PlacementCategories>,
+  scope: CoveragePending | undefined,
 ): Promise<void> {
   if (unit.step === 'universe') {
     await db.batch([
@@ -140,9 +161,29 @@ async function runUnit(
       { stateIds: [unit.key] },
       { categories: await placementCategories() },
     )
+  } else if (unit.step === 'suggestions') {
+    await suggestAfterPublish(db, unit.key, scope?.suggest?.carryFrom ?? null)
+  } else if (scope) {
+    await recomputeSimilarity(db, { stateIds: [unit.key] })
   } else {
     await recomputeSimilarity(db, { pairsAfter: unit.key })
   }
+}
+
+/** 404 when the scope names no state, 400 when it carries from a version of another state. */
+async function scopeError(db: Db, scope: CoveragePending): Promise<404 | 400 | null> {
+  const [state] = await db
+    .select({ id: states.id })
+    .from(states)
+    .where(eq(states.id, scope.stateId))
+  if (!state) return 404
+  const carryFrom = scope.suggest?.carryFrom
+  if (carryFrom === undefined || carryFrom === null) return null
+  const [version] = await db
+    .select({ id: datasetVersions.id })
+    .from(datasetVersions)
+    .where(and(eq(datasetVersions.id, carryFrom), eq(datasetVersions.stateId, scope.stateId)))
+  return version ? null : 400
 }
 
 export const coverageRoute = new Hono<AppEnv>().post('/rebuild', async (c) => {
@@ -151,8 +192,16 @@ export const coverageRoute = new Hono<AppEnv>().post('/rebuild', async (c) => {
   if (!body.success) return c.json({ error: 'Invalid request' }, 400)
   const budget = body.data.budgetMs ?? BUDGET_MS
   const db = createDb(c.env.DB)
+  const scope = body.data.scope
+  if (scope) {
+    const refused = await scopeError(db, scope)
+    if (refused === 404) return notFound(c)
+    if (refused === 400) return c.json({ error: 'Invalid request' }, 400)
+  }
 
-  const { units, categories: categoryCount } = await listUnits(db)
+  const listed = await listUnits(db)
+  const categoryCount = listed.categories
+  const units = scope ? scopedUnits(scope) : listed.units
   let i = startIndex(units, body.data.cursor)
   // Categories and CCSR groups are the same for every state: read them once per call.
   let categories: Promise<PlacementCategories> | undefined
@@ -162,8 +211,8 @@ export const coverageRoute = new Hono<AppEnv>().post('/rebuild', async (c) => {
     const unit = units[i]
     if (!unit) break
     const next = weight + UNIT_WEIGHT[unit.step]
-    if (weight > 0 && (next > CALL_WEIGHT || Date.now() - started >= budget)) break
-    await runUnit(db, unit, placementCategories)
+    if (weight > 0 && (scope || next > CALL_WEIGHT || Date.now() - started >= budget)) break
+    await runUnit(db, unit, placementCategories, scope)
     weight = next
     i += 1
   }
@@ -195,7 +244,7 @@ export const coverageRoute = new Hono<AppEnv>().post('/rebuild', async (c) => {
     await auditInsert(db, {
       actorEmail: actorOf(c),
       action: 'coverage.rebuild',
-      target: 'coverage:all',
+      target: scope ? `state:${scope.stateId}` : 'coverage:all',
       details: {
         categories: result.categories,
         universeCodes: result.universeCodes,

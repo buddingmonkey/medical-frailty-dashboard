@@ -24,7 +24,7 @@ import {
 } from '../../db/schema'
 import { ADMIN, accessToken, call } from '../../test/access-fixtures'
 import { checksOf, draftWith, entry, publishAll, send, sourceIds } from '../../test/draft-fixtures'
-import { failingD1 } from '../../test/failing-d1'
+import { D1_OVERLOADED, failingD1 } from '../../test/failing-d1'
 import { resetDb } from '../../test/reset-db'
 
 // Publish and rollback (docs/data-model.md, "Replacing a state's list"), including the
@@ -491,6 +491,46 @@ describe('publish and rollback', () => {
     expect(await (await publishAll(next, 'MT')).json()).not.toHaveProperty('warning')
   })
 
+  it('says coverage is pending when the recompute found the database busy', async () => {
+    const first = await draftWith('MT', [entry('F20.0')])
+    await publishAll(first, 'MT')
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    // Busy during placements: suggestions never ran, so the page runs them, carrying reviews
+    // over from the version this publish replaced.
+    const second = await draftWith('MT', [entry('F31.0')])
+    const busyPlacements = publishResponseSchema.parse(
+      await (
+        await publishAll(second, 'MT', {
+          DB: failingD1(env.DB, /entry_unified/, D1_OVERLOADED),
+        })
+      ).json(),
+    )
+    expect(busyPlacements.warning).toMatch(/^Saved\./)
+    expect(busyPlacements.coveragePending).toEqual({
+      stateId: 'MT',
+      suggest: { carryFrom: first },
+    })
+    expect(await statusOf(second)).toBe('published')
+    // Busy only in the pairs: suggestions are done, so only coverage is pending.
+    const third = await draftWith('MT', [entry('F32.0')])
+    const busyPairs = publishResponseSchema.parse(
+      await (
+        await publishAll(third, 'MT', {
+          DB: failingD1(env.DB, /state_similarity/, D1_OVERLOADED),
+        })
+      ).json(),
+    )
+    expect(busyPairs.coveragePending).toEqual({ stateId: 'MT' })
+    // Any other failure keeps the warning alone: Rebuild coverage by hand.
+    const fourth = await draftWith('MT', [entry('F33.0')])
+    const failed = publishResponseSchema.parse(
+      await (await publishAll(fourth, 'MT', { DB: failingD1(env.DB, /entry_unified/) })).json(),
+    )
+    logged.mockRestore()
+    expect(failed.warning).toMatch(/^Saved\./)
+    expect(failed).not.toHaveProperty('coveragePending')
+  })
+
   it('keeps a rollback whose coverage recompute fails, and says so with a warning', async () => {
     const first = await draftWith('MT', [entry('F20.0')])
     await publishAll(first, 'MT')
@@ -506,5 +546,22 @@ describe('publish and rollback', () => {
     expect(res.status).toBe(200)
     expect(rollbackResponseSchema.parse(await res.json()).warning).toMatch(/^Saved\./)
     expect(await statusOf(first)).toBe('published')
+  })
+
+  it('says coverage is pending when the rollback recompute found the database busy', async () => {
+    const first = await draftWith('MT', [entry('F20.0')])
+    await publishAll(first, 'MT')
+    await publishAll(await draftWith('MT', [entry('F31.0')]), 'MT')
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const res = await send(
+      'POST',
+      '/api/admin/states/MT/rollback',
+      { versionId: first },
+      { DB: failingD1(env.DB, /entry_unified/, D1_OVERLOADED) },
+    )
+    logged.mockRestore()
+    const body = rollbackResponseSchema.parse(await res.json())
+    expect(body.warning).toMatch(/^Saved\./)
+    expect(body.coveragePending).toEqual({ stateId: 'MT' })
   })
 })
