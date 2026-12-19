@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { qualificationBasisLabels } from '@mfcd/shared'
 
 import { makePdf } from '../../ingest/fixtures/make-pdf'
+import { makeXlsx } from '../../ingest/fixtures/make-xlsx'
 import { server } from '../../test/msw-server'
 import { renderRoute } from '../../test/render-route'
 
@@ -421,6 +422,30 @@ describe('/admin/ingest', () => {
     await waitFor(() => {
       expect(screen.queryByText(/The file names these states/)).toBeNull()
     })
+  })
+
+  it('checks only the sent sheet’s own title for state names', async () => {
+    fakeApi()
+    await renderRoute('/admin/ingest')
+    await screen.findByRole('option', { name: 'Louisiana' })
+    await user.selectOptions(screen.getByLabelText('State'), 'Louisiana')
+    const xlsx = makeXlsx([
+      {
+        name: 'Codes',
+        rows: [
+          ['Code', 'Description'],
+          ['F20.0', 'Schizophrenia'],
+        ],
+      },
+      { name: 'Notes', rows: [['Montana crosswalk'], ['Code', 'Description'], ['G35', 'MS']] },
+    ])
+    await user.upload(screen.getByLabelText('File'), new File([xlsx], 'list.xlsx'))
+    expect(await screen.findByText(/1 row mapped/)).toBeTruthy()
+    // The first sheet is sent; the Montana title sits on the second, so it is not read.
+    expect(screen.queryByText(/The file names these states/)).toBeNull()
+
+    await user.selectOptions(screen.getByLabelText('Sheet'), '1')
+    expect(await screen.findByText(/The file names these states: MT\./)).toBeTruthy()
   })
 
   it('reads an AI assistant’s answer for a file it cannot read, then maps it', async () => {

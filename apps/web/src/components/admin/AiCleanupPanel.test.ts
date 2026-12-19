@@ -67,6 +67,21 @@ describe('AiCleanupPanel', () => {
     )
   })
 
+  it('names a pasted table by its part name, or “Pasted table” without one', async () => {
+    const named = setup({ kind: 'paste', text: 'Garbled\nF20 thing', name: ' Page 321 ' })
+    await named.user.click(screen.getByRole('button', { name: 'Prepare the prompt' }))
+    expect(
+      (await screen.findByLabelText<HTMLTextAreaElement>('Prompt for part 1')).value,
+    ).toContain('State: Montana. File: Page 321. This is part 1 of 1')
+    named.unmount()
+
+    const plain = setup({ kind: 'paste', text: 'Garbled\nF20 thing', name: '' })
+    await plain.user.click(screen.getByRole('button', { name: 'Prepare the prompt' }))
+    expect(
+      (await screen.findByLabelText<HTMLTextAreaElement>('Prompt for part 1')).value,
+    ).toContain('File: Pasted table.')
+  })
+
   it('reads a pasted answer as a table, and explains a bad one', async () => {
     const { user, emitted } = setup(csv(3))
     await user.click(screen.getByRole('button', { name: 'Prepare the prompt' }))

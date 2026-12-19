@@ -5,6 +5,7 @@ import { MAX_PART_NAME } from '@mfcd/shared'
 import { describe, expect, it } from 'vitest'
 
 import { makePdf } from './fixtures/make-pdf'
+import { makeXlsx } from './fixtures/make-xlsx'
 import { ParseError, parseDelimited, parseJson, parseSource } from './parse'
 
 const bytes = (s: string) => new TextEncoder().encode(s)
@@ -178,7 +179,7 @@ describe('parseSource', () => {
     const xlsx = new Uint8Array(
       readFileSync(join(import.meta.dirname, 'fixtures/title-block.xlsx')),
     )
-    const { tables, titleText } = await parseSource({
+    const { tables, tableTitles } = await parseSource({
       kind: 'file',
       name: 'title-block.xlsx',
       bytes: xlsx,
@@ -193,9 +194,29 @@ describe('parseSource', () => {
     expect(cells(0)).toEqual(['ICD-10', 'A15.0', 'Tuberculosis of lung'])
     expect(cells(2)).toEqual(['NDC', '00054017613', 'BUPRENORPHINE HCL   '])
     expect(cells(4)?.[1]).toBe('G2067')
+    const [titleText] = tableTitles ?? []
     expect(titleText).toContain('Connecticut Department of Social Services')
     expect(titleText).toContain('Effective January 1, 2027')
     expect(titleText).not.toContain('Code Type')
+  })
+
+  it('keeps each sheet’s title with its own table', async () => {
+    const xlsx = makeXlsx([
+      { name: 'Notes', rows: [['Alaska crosswalk'], [], ['Code', 'Description'], ['F20.0', 'S']] },
+      {
+        name: 'Codes',
+        rows: [
+          ['Code', 'Description'],
+          ['G35', 'MS'],
+        ],
+      },
+      { name: 'Drugs', rows: [['Minnesota drugs'], ['Code', 'Description'], ['J0001', 'x']] },
+    ])
+    const result = await parseSource({ kind: 'file', name: 'mn.xlsx', bytes: xlsx })
+    expect(result.tables.map((t) => t.name)).toEqual(['Notes', 'Codes', 'Drugs'])
+    expect(result.tableTitles).toEqual(['Alaska crosswalk', '', 'Minnesota drugs'])
+    // A workbook has no one title: each table carries its own.
+    expect(result.titleText).toBeUndefined()
   })
 
   it('refuses a file named .xlsx that is not a workbook', async () => {
