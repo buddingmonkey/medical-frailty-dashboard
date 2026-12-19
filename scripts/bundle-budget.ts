@@ -41,7 +41,8 @@ export const BUDGETS: readonly Budget[] = [
   // The home page's own chunk: the US map shapes are most of it.
   { group: '(home).js', brotli: 35_000, gzip: 49_000 },
   // Admin only, loaded on demand. pdf.js counts both copies (the page's and the worker's).
-  { group: 'ingest.js', brotli: 26_000, gzip: 30_000 },
+  // Raised 2026-12-19 (+0.5 KiB) for the minor-and-patch update group (Vue, Vite): 26,078 B.
+  { group: 'ingest.js', brotli: 26_500, gzip: 30_000 },
   { group: 'pdf.js', brotli: 271_000, gzip: 323_000 },
   // Two chunks share the name: the admin Federal categories page (most of it, with its field help
   // since 2026-11-16) and the public compare categories list (about 1 KB).
@@ -55,8 +56,9 @@ export const BUDGETS: readonly Budget[] = [
   // chunk was tried and pulled all of ui-sdk into the first load.
   // Raised 2026-12-03 for ui-sdk 0.1.0-beta.18 (popup +0.9 KiB, create-parts +0.1 KiB brotli);
   // the same update cut the first load by about 3 KiB.
-  { group: 'popup.js', brotli: 19_300, gzip: 21_300 },
-  { group: 'create-parts.js', brotli: 11_900, gzip: 13_000 },
+  // Raised 2026-12-19 for ui-sdk 0.1.0-beta.24 (popup 19,508 B and create-parts 12,821 B brotli).
+  { group: 'popup.js', brotli: 19_800, gzip: 21_900 },
+  { group: 'create-parts.js', brotli: 13_100, gzip: 14_300 },
 ]
 
 /** `assets/runtime-core.esm-bundler-GIwZZenQ.js` → `runtime-core.esm-bundler.js`. */
