@@ -49,6 +49,9 @@ const SOURCES = [
   // Descriptions centred on the code: half the text above the code line, half below (page 2
   // for the header).
   { file: 'UT.pdf', out: 'ut-centred', pages: [2, 386, 388] },
+  // 2026-12-19: the CPT/HCPCS page (321) has a header with one cell fewer than its body, and
+  // codes printed at the right edge of their cell (page 2 for the header, 320 the page before).
+  { file: 'NE.pdf', out: 'ne-2026-12', pages: [2, 320, 321] },
 ]
 
 const dir = process.env['PDF_SOURCE_DIR'] ?? ''
