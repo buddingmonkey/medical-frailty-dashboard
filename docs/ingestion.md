@@ -455,6 +455,6 @@ before turning it on.
 
 ## Seed states
 
-The first data load (roadmap M2) used the four files in `docs/sources.md`. Parser tests run
+The first data load (roadmap M2) used the four seed files. Parser tests run
 on text-run snapshots of real pages from each file (`apps/web/src/ingest/fixtures/`,
 `docs/testing.md`, "Fixtures"), so parser changes are tested against real layouts.

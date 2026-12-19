@@ -11,7 +11,7 @@ column means.
 
 ## What happened
 1. Shared `ingest.ts`: `RawTable`, column roles, `guessColumnRoles` (tested on the real GA,
-   LA and MT header rows from `docs/sources.md`), `columnProfileSchema` (exactly one code
+   LA and MT header rows from the state notes), `columnProfileSchema` (exactly one code
    column; other roles at most once; a column rule needs its column) and `applyMapping`.
 2. Adapters in `apps/web/src/ingest/`: CSV and pasted tables through one linear-scan parser
    (quotes, doubled quotes, newlines in quotes; no regexes, so nothing for CodeQL), JSON arrays

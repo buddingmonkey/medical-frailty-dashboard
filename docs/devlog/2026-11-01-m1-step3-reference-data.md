@@ -26,7 +26,7 @@ from CMS's public-domain files, and document the yearly update.
    exactly `QA` so a category name like `SMI` is still not read as a code.
 5. Local load: 22 chunks, ~20 s; a second run skips everything.
 6. Checked the seed files against FY2027: GA misses 1 and 3 codes, LA 12 of 647 (1.9%), mostly
-   WHO ICD-10 codes that ICD-10-CM does not have. Recorded in `docs/sources.md`.
+   WHO ICD-10 codes that ICD-10-CM does not have. Recorded in the state notes (now outside the repo).
 7. A self-review caught a wrong count in the loader's summary line (always 0). Fixed before
    commit.
 

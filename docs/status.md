@@ -1,26 +1,16 @@
 # Status
 
-_Last updated: 2026-12-19. M0–M7 done. M8 steps 1–4, 6 and 7 (except the restore drill) done; steps 5 (usability gate) and 8 (go live) wait for the project lead. Production runs `v0.15.1` (six more code systems, PDF reader fixes, revenue families, loading helpers). 16 state lists are published on production; eleven of them (WA, MI, OH, MA, ME, UT, NC, MN, NV new; MT, GA, NE updated) were loaded on 2026-12-19._
+_Last updated: 2026-12-19. M0–M7 done. M8 steps 1–4, 6 and 7 (except the restore drill) done; steps 5 (usability gate) and 8 (go live) wait for the project lead. Production runs `v0.15.1` (six more code systems, PDF reader fixes, revenue families, loading helpers). Which lists are loaded is recorded in the deployment's private notes, not here._
 
 The devlog (`docs/devlog/`) records how each step was built. This file keeps what is true now,
 what is still open, and the decisions behind it.
 
 ## Where things stand
 
-- **Production** holds the real lists for the four seed states (GA, LA, MT, NE), copied from
-  preview on 2026-11-02, and admins edit them there. **Indiana** (Tier 1 only, 4,250 ICD-10-CM
-  codes) was added on production by the project lead on 2026-11-13 (`docs/sources.md`,
-  Indiana). **Connecticut** (xlsx, a state draft effective 2027-01-01; ICD-10-CM, NDC and
-  HCPCS) arrived 2026-11-21. The ingest code now reads it (NDC parsing, header below a title
-  block, federal override by code system, migration 0018); it shipped in `v0.12.0`, and the project
-  lead loaded it on production on 2026-11-22 (checked 2026-11-23) (`docs/devlog/2026-11-21-connecticut-ingest.md`). The whole site stays behind Cloudflare Access (the pre-launch gate) until go-live.
-- **Loaded 2026-12-19** on production, through the admin screens and `docs/load-batch-2026-12.md`:
-  Washington, Michigan, Ohio, Massachusetts (preliminary), Maine, Utah, North Carolina,
-  Minnesota and Nevada (a state draft) are new; Montana (v3), Georgia (v2), Nebraska (v2, the
-  December 2026 list with tiers) and Louisiana (v2, 30 MS-DRGs no longer stored as revenue codes)
-  were updated. Counts per state are in `docs/sources.md`. Coverage was rebuilt after the last
-  publish. **Not yet done for the new states:** comparison mappings and federal categories
-  (steps 7 and 8 of `docs/add-state-source.md`).
+- **Production** holds the real lists, first copied from preview on 2026-11-02, and admins
+  load and edit them there through the admin screens. What is loaded, and the notes on each
+  state's files, are kept in the deployment's private notes, not in this repo (project lead,
+  2026-12-19). The whole site stays behind Cloudflare Access (the pre-launch gate) until go-live.
 - **Preview** is a test site with seed data and a gold "Preview site: test data" banner: 4 real
   states (up to 300 real entries each), 40 synthetic lists, 4 announced and 3 with no list
   (`apps/api/seed/seed.sql`, written by `pnpm db:seed:make`). Never seed production.
@@ -91,7 +81,7 @@ summary; the copy-state-data workflow does the same for its copy. Look there for
 | `v0.14.0` | 2026-12-03 | Copy a published version to a new draft; filter, bulk-change and edit its rows; "Qualification changed" in the diff |
 | `v0.15.0` | 2026-12-16 | Migration 0020: SNOMED CT, LOINC, ICD-10-PCS, place of service, type of bill, FDB MedID; PDF reader fixes; a standalone row wins over its twin on publish |
 | `v0.15.1` | 2026-12-19 | Migration 0021: 3-digit revenue codes read as families (`065X`); NDC padding, dotted codes never HCPCS, " / " federal split, bulk tier |
-| `v0.15.2` | 2026-12-19 | Reader gaps: Nebraska page 321, bulk drop in the review, paste part name, "Alaska Native" no longer names Alaska (live) |
+| `v0.15.2` | 2026-12-19 | Reader gaps: a PDF page the reader missed, bulk drop in the review, paste part name, "Alaska Native" no longer names Alaska (live) |
 | `v0.15.3` | 2026-12-19 | Coverage finishes itself after a busy publish; busy reads retry; per-sheet titles for the state check; dependency updates (tagged; deploy waits for approval) |
 
 ## For the project lead
@@ -103,15 +93,6 @@ Open items, with the date each was raised. Close them here when done.
 - **M8 step 8, go live:** domain or a host organization, then `docs/deployment.md`, "Going
   live".
 - **Restore drill** on preview, together (M8 step 7, 2026-11-03).
-- **Indiana on production** (2026-11-13): map its 159 categories on `/admin/categories` and
-  `/admin/mappings`. 2,319 entries are "Not yet classified" because the guess works from
-  names. After the release with the state's own federal category column and suggestions by code
-  (project lead, 2026-11-13), open Indiana's stored CSV again in **Read and map** (uploading it again
-  is refused as a duplicate), map the federal column and publish it, then press **Re-run automatic suggestions** on `/admin/categories` for GA, LA, MT and NE,
-  and review their suggestions. The state page will not mention Indiana's Tier 2, which has no
-  published codes (project lead, 2026-11-13).
-- **Georgia sources on production:** set the URL (DCH public notices page) and publisher date
-  (2026-07-09) on GA's two source documents in `/admin/sources` (2026-11-03).
 - **Condition groups on production:** the 19 starter comparison categories are published
   (2026-11-16). Check whether the 8 condition groups' CPT ranges (numbers only, unchecked) are
   right (2026-11-03).
@@ -128,13 +109,10 @@ Open items, with the date each was raised. Close them here when done.
 - **Approve the mapping proposals** (2026-12-19): proposals are saved, unapproved, on the
   deployment. The review notes are kept with the deployment's data, not in this repo. Approve on
   `/admin/mappings` and confirm federal categories on `/admin/categories`.
-- **The 12 lists loaded on 2026-12-19** (2026-12-19): map their categories on
-  `/admin/categories` and `/admin/mappings` (steps 7 and 8). Utah has 48 categories named by tier;
-  Minnesota's "Tier 2 utilization codes" needs a choice; Nevada's "Serious or Complex Medical
-  Condition\*" (pregnancy) maps to serious or complex medical condition; Nebraska's 690 new codes
-  get suggestions from Indiana's list.
-- **Reader gaps found while loading** (2026-12-19) are fixed on `main` (Nebraska page 321, bulk
-  drop, a part name for pasted tables, the false "AK" match) and shipped in `v0.15.2`. The two
+- **Map newly loaded lists** (2026-12-19): steps 7 and 8 of `docs/add-state-source.md`. The
+  per-state notes are in the deployment's private notes.
+- **Reader gaps found while loading** (2026-12-19) are fixed on `main` (a PDF page the reader
+  missed, bulk drop, a part name for pasted tables, the false "AK" match) and shipped in `v0.15.2`. The two
   leftovers (a workbook's title text is now per sheet; the AI cleanup prompt uses the part name)
   are on `main` for the next release.
 - **Legal review:** every provisional wording item and rule is in
@@ -147,7 +125,7 @@ Open items, with the date each was raised. Close them here when done.
   rows.
 - A remap of a large state costs about 8k D1 writes. A new CCSR or ICD-10-CM release needs
   **Rebuild coverage** pressed by hand.
-- D1 answers "overloaded" when one 10-second window uses too much (publishing GA, UT and NE did,
+- D1 answers "overloaded" when one 10-second window uses too much (publishing three large lists did,
   2026-12-19). Since the fix on `main` after `v0.15.2`, the admin page then waits and runs the
   paced rebuild for that state itself, and busy reads are retried; unified-mapping saves still
   give only the warning.
@@ -156,8 +134,7 @@ Open items, with the date each was raised. Close them here when done.
 - The weekly dump uses 65–160 ms CPU, so it needs Workers Paid (`docs/deployment.md`, "Weekly
   maintenance").
 - The real Claude API call in "Ask Claude" is untested; tests use a fake. The button stays off
-  until `ANTHROPIC_API_KEY` is set (about $5–6 for Nebraska's whole file on Opus 5.5).
-- GA-B page 60 has a row with no code (`docs/sources.md`).
+  until `ANTHROPIC_API_KEY` is set (about $5–6 for an 8,000-row file on Opus 5.5).
 - workerd 1.20261110 refused statements that expand one CTE 4 times ("VIEWs and/or subqueries
   nested too deep"); 1.20261113 (wrangler 4.162.0, taken 2026-11-16) accepts them again. The
   state-similarity statement was rewritten to expand `sets` 3 times (`similarity.test.ts` checks
@@ -187,7 +164,7 @@ Open items, with the date each was raised. Close them here when done.
 | Admins | Two Google accounts. The emails live only in the Access policy and the `ADMIN_EMAILS` Worker secret, **never in the public repo** |
 | Georgia A/B | Two tiers, loaded as one version; tier kept in `entries.tier` |
 | Tiers and qualification | Show **each state's own rule**: the state's tier label plus a badge (qualifies alone / needs another code / supporting evidence / state doesn't say), with "inferred" where we deduced it. Site-wide note on the 2026-10-29 *Massachusetts v. Oz* ruling. Compare and search can filter to "qualifies alone" (user, 2026-11-01, after research showed the ruling does not strike down tiers). **Provisional:** the lawyers may ask to remove or reword the badges |
-| Step 11 assumptions | Bare 3-character codes read as whole categories; GA A = qualifies alone, GA B = needs another code (both stated); MT Tier 1 = qualifies alone, Tier 2 = state doesn't say; NE = state doesn't say; LA designation 0/1/2 inferred (`docs/sources.md`). The project lead says these look right and will verify later (2026-11-02) |
+| Step 11 assumptions | Bare 3-character codes read as whole categories; each seed state's qualification reading is in the deployment's private notes. The project lead says these look right and will verify later (2026-11-02) |
 | Look and feel | Colours based on the Georgetown CCF palette; open-licensed fonts (Jost headings, Source Sans 3 body, IBM Plex Mono codes), self-hosted; no serif for now. **Not an official CCF site**: no CCF name or logo; branding may be added later (user, 2026-11-01) |
 | Dark mode | Light, dark and "follow system" must all work; axe runs in both themes (user, 2026-11-01) |
 | Theme menu | Dropdown with icons in the header (System / Light / Dark) (user, 2026-11-01) |
@@ -219,17 +196,7 @@ Open items, with the date each was raised. Close them here when done.
 
 1. **Dates to watch** live in the app at `/admin/watch`. Next: ~2026-12-28, the
    *Massachusetts v. Oz* appeal deadline.
-2. **Louisiana "Code Designation" (0/1/2):** likely 0 = qualifies alone, 1 = needs a
-   supporting code, 2 = supporting evidence only (SHVS 2026-09-11 and a fit against the data).
-   LDH has not confirmed it, so the site shows it as "inferred". The "code system" explanation
-   does not fit the data. See `docs/sources.md`.
-3. **Louisiana .xlsx:** none public (search, 2026-11-01). LDH's work requirements page
-   (https://ldh.la.gov/Medicaid/work-requirements) links only PDFs, none of them the code list;
-   the source URL of our `HR1-Codes` PDF is unknown. Next step if wanted: ask LDH or an MCO
-   provider-relations line for the .xlsx and the Code Designation definition. Until then, parse
-   the PDF.
-4. **Georgia:** the source was found on 2026-11-03 (DCH public notices page, posted 2026-07-09;
-   `docs/sources.md`). Watch for a list with the 2026-08 HIV additions.
+2. **Questions about a state's list** are kept in the deployment's private notes.
 
 ## Watch dates
 
@@ -238,13 +205,12 @@ Open items, with the date each was raised. Close them here when done.
 
 | Date | What | Why it matters | Source |
 | --- | --- | --- | --- |
-| ~2026-12-28 | *Massachusetts v. Oz*: CMS appeal deadline (60 days from judgment; exact date depends on when judgment was entered) | An appeal or stay may change the site's ruling note; states may loosen combination rules either way | `docs/sources.md`, "Federal and court rulings" |
+| ~2026-12-28 | *Massachusetts v. Oz*: CMS appeal deadline (60 days from judgment; exact date depends on when judgment was entered) | An appeal or stay may change the site's ruling note; states may loosen combination rules either way | `docs/MedicalFrailtyCode-design-wiki.md`, "Federal law and court rulings" |
 | ~2026-12 | CMS posts the January 2027 HCPCS file | Build the diff loader first, so the update loads only new and changed codes (`packages/reference-data/README.md`, "Updating") | CMS HCPCS quarterly update page |
 | ~2027-06 | CMS posts ICD-10-CM FY2028 files (valid 2027-10-01) | Load the changes into `ref_codes`; re-run checks for every state | CMS ICD-10 page |
 | 2027-01-01 | Work requirements take effect | States may publish final or revised lists before this date; re-check all seed states | H.R.1 §71119 |
 | ~2027-04-29 | End of the 6-month enforcement stay for the 26 plaintiff states (6 months from 2026-10-29; confirm against the order) | Plaintiff states' frailty processes may change | Opinion, "Relief" |
-| No date | *Taylor v. Kennedy* (D. Md. 1:26-cv-03705) pending | A ruling could change the federal rules again | `docs/sources.md` |
-| No date | LDH confirms Louisiana "Code Designation" meaning | Remove the "inferred" label, or fix the mapping | `docs/sources.md`, Louisiana |
+| No date | *Taylor v. Kennedy* (D. Md. 1:26-cv-03705) pending | A ruling could change the federal rules again | `docs/MedicalFrailtyCode-design-wiki.md` |
 | No date | Legal team decides the licence of the compiled lists (for the `license` field in the `Dataset` JSON-LD and the downloads; left out until then) | Search engines recommend a licence on datasets | `docs/seo.md` |
 | No date | Legal team reviews the provisional wording and rules ([`docs/legal-review.md`](legal-review.md)) | Badges may be removed or reworded; AI training signal may change | Decisions table; `docs/seo.md` |
 
