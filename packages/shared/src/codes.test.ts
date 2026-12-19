@@ -1,4 +1,4 @@
-// Table-driven tests: one row per code pattern seen in the state files (docs/sources.md).
+// Table-driven tests: one row per code pattern seen in the state files.
 // Every bug in parsing or normalization gets a row here (docs/testing.md).
 import { describe, expect, it } from 'vitest'
 

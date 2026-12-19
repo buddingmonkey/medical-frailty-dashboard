@@ -25,7 +25,7 @@ lead run the Indiana steps on production, and fix what was confusing on the way.
 4. "Re-run automatic suggestions" said only that no reference list existed. It now says how to
    make one (#127).
 5. Nebraska has no state categories, so its one row said "Not mapped" although Indiana's
-   suggestions classified 4,096 of 8,182 entries. The status now gives that count (#129).
+   suggestions classified about half its entries. The status now gives that count (#129).
 6. A watch date came within 14 days, its banner added a second `role="status"`, and six admin
    e2e tests failed in strict mode on every PR (#124). Tests now find their own message.
 7. Windows API tests timed out three times: the 120 s allowance applied to hooks only, not
@@ -56,7 +56,6 @@ lead run the Indiana steps on production, and fix what was confusing on the way.
 
 ## Numbers
 - PRs merged: #112, #116, #119, #122, #124, #126–#131. Releases: v0.10.0, v0.10.1.
-- Nebraska: 4,096 of 8,182 entries classified by Indiana's suggestions (production).
 - `pnpm check:full` at the end: 792 unit, 401 component, 653 api, 287 e2e.
 
 ## Open threads
