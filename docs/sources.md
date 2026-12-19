@@ -97,6 +97,7 @@ Profiled 2026-12-16 and compared with the July files row by row.
   hyphen moved to Yes/No on 46 rows; page 303 of B misplaced columns on 11 rows. Now A reads
   1,687 rows with every wrapped code joined, and B reads 4,491 rows as one table. Still for
   review: the 11 `C7A` codes Georgia's own print cuts short.
+- **December 2026 files loaded** on production 2026-12-19 as version 2 (6,050 entries): 4 codes added (`B20`, `B21`, `B97`, `Z21`), none removed, 89 descriptions reworded. The 11 `C7A.0x` codes Georgia's print cuts short were restored to the codes their descriptions name.
 
 ## Louisiana (LA)
 
@@ -163,6 +164,13 @@ Profiled 2026-12-16 and compared with the July files row by row.
 - **Against ICD-10-CM FY2027** (2026-11-01, 647 dotted exact codes): 12 are not in ICD-10-CM
   (1.9%), e.g. `F30.0`, `M23.1`, `O75.7`, `R57.2`, `S06.7`; several look like WHO ICD-10 codes.
   189 are header (non-billable) codes.
+- **MS-DRGs read as revenue codes** (fixed 2026-12-19): the PDF has no code-system column, so
+  its 3-digit MS-DRGs were stored as revenue codes (`054` shown as `0054`). Version 2 (copied
+  from version 1 and edited) sets these 30 to MS-DRG, judged by their DRG titles: `054`, `055`,
+  `064`–`066`, `163`–`168`, `582`–`585`, `652`–`654`, `682`–`686`, `820`–`822`, `837`–`840`.
+  About 10 rows with drug names are still stored as revenue codes (`1628` prochlorperazine,
+  `1660`–`1662` haloperidol, `1875` naltrexone, `4080`–`4086` TB drugs). They look like drug
+  identifiers of some other kind; left as they are until LDH says what they are.
 
 ## Indiana (IN)
 
@@ -257,6 +265,7 @@ category and the truncated ranges are gone in the December list (see "December 2
 - **Reader problems, fixed 2026-12-16:** the reader got 3 columns and 502 rows for 314 ("IFC
   Category" prints one line below the other header words; rows are vertically centered). It now
   reads 4 columns and 314 rows, none unreadable.
+- **December 7, 2026 list loaded** on production 2026-12-19 as version 3: 314 entries, all enough by itself, stated. Categories now Blind/Disabled, DMD, SCMC, SID-SDD-SPD, "SID-SDD-SPD, SCMC" and SUD; "B" and "Impact on Ability to Work" are gone. Watch item: updated appendices.
 
 ## Nebraska (NE)
 
@@ -283,6 +292,26 @@ category and the truncated ranges are gone in the December list (see "December 2
 - The CPT/HCPCS section uses ranges with en-dashes (`32851–32854`), hyphens, "and" lists
   (`33230 and 33240`), comma lists across lines (`T2042, X2042, T2043, ...`) and multi-range
   lines (`E1037-E1224 and E1229-E1295`). The normalizer must split these into separate entries.
+- **December 2026 update** (file created 2026-12-15, same URL; "December 2026" in each footer, no
+  full date, so the stored file has no date). Stored on production and loaded as **version 2**
+  on 2026-12-19:
+  - 321 pages. One table now, with **Tier** (1 or 2) and **Condition title** (the ICD chapter)
+    columns. The file no longer names Nebraska, so the state-name check stays quiet.
+  - 690 ICD-10-CM codes added (mostly `S06`, `T71`, `S02`, `C44`; 28 of them Tier 1); `C6412`
+    (a typo) removed; the CPT/HCPCS section unchanged. 8,871 entries: 826 Tier 1, 8,045 Tier 2.
+  - The process PDF (updated December 2026) defines the tiers: Tier 1 is "sufficient"; Tier 2
+    needs "additional claims evidence" in the preceding 12 months. Loaded as Tier 1 → enough by
+    itself, Tier 2 → needs another code or documentation, both stated by the state. The 12-month
+    lookback is a source note only.
+  - 11 code cells say "(only need 1 claim)". Six are Tier 1 (`O98711`–`O9873`). Five are Tier 2
+    Z codes (`Z51.5`, `Z74.01`, `Z95.811`, `Z95.812`, `Z99.3`): kept as Tier 2, needs another code
+    (project lead, 2026-12-19); the note stays in the description.
+  - Condition title stays on Ignore (only the chapter), so "(no category)" keeps its mapping.
+  - **Reader gap:** page 321 (CPT/HCPCS) has a header with one cell fewer, so every cell moves one
+    column right and right-aligned codes join the row above. Its 17 rows were dropped and the 27
+    lines pasted as a table (part "Pasted table", 37 entries). `SS064X0` (a typo; `S064X0` is on
+    its own row) was dropped.
+  - Neither PDF mentions "significant impairment" or the court ruling.
 
 ## Connecticut (CT)
 
@@ -432,6 +461,7 @@ pairing go in source notes only (no new fields).
   shifted cells; page titles and footers read as rows; the CPT header merged with a note line.
   The reader now gets 4,439 rows with 5 unreadable: CPT cells holding lists of codes, for AI
   cleanup or hand edits. The PDF is a print of an .xlsx; the workbook would still be cleaner.
+- **Loaded on production** 2026-12-19, version 1: 4,456 entries (3,209 ICD-10-CM, 640 CPT, 348 NDC, 203 HCPCS, 56 revenue) in the 5 federal categories. Page 77, line 17 loses the start of its first CPT range (Maine's own print); the rest of the cell is loaded and a watch item asks Maine.
 
 ## Massachusetts (MA)
 
@@ -458,6 +488,7 @@ pairing go in source notes only (no new fields).
 - Overlap: 5,058 codes are also on Michigan's list.
 - **Reader:** stopped with "no table header with a code column" until 2026-12-16; it now reads
   the `CODE - DESCRIPTION` lines as a two-column table, 6,571 codes, none unreadable.
+- **Loaded on production** 2026-12-19, version 1 (the preliminary list; published by the project lead's decision, 2026-12-19): 6,571 entries, "state doesn't say". Watch item: comment period ends 2027-01-15.
 
 ## Michigan (MI)
 
@@ -482,6 +513,7 @@ pairing go in source notes only (no new fields).
   Bulletins and other relevant information on how these codes are used". Not yet read.
 - **Reader:** reads every code correctly. The page footer read as a row (142 rows, 2.5%, above
   the 2% publish block) until 2026-12-16; it is now dropped: 5,612 codes, none unreadable.
+- **Loaded on production** 2026-12-19, version 1: 5,612 entries (5,372 ICD-10-CM, 232 HCPCS, 8 CPT), all "state doesn't say".
 
 ## Minnesota (MN)
 
@@ -527,6 +559,7 @@ pairing go in source notes only (no new fields).
 - **Reader:** reads every sheet completely. Problems are in MN's cells: about 320 rows hold the
   code and description in one cell (`T40.0X1A        Poisoning by opium…`, `G00.x – Bacterial
   meningitis`); a few code-type labels are wrong (PCS labelled CPT, `450` labelled revenue).
+- **Loaded on production** 2026-12-19, version 1: 7,806 entries from 9 sheets (388 duplicate rows merged). Tier 1 codes that are not ICD-10-CM are marked inferred. The draft check said "The file names AK", a false match on Minnesota's own file; confirmed by typing MN.
 
 ## Nevada (NV)
 
@@ -569,6 +602,7 @@ pairing go in source notes only (no new fields).
   3, 12, 16, 17, 41 and 46 shifted one column left. Now 4,301 rows, 71 unreadable: short NDCs
   (lost leading zeros) and DRGs, problems in the codes themselves. No title text, so the
   state-name check has nothing to match.
+- **Loaded on production** 2026-12-19, version 1 (Nevada's draft of 10/8/26; published by the project lead's decision, 2026-12-19): 4,123 entries in 6 categories, designation 0/1/2 read Louisiana's way and marked inferred. Watch item: Nevada's final code set.
 
 ## North Carolina (NC)
 
@@ -615,6 +649,7 @@ pairing go in source notes only (no new fields).
   90791-HG, 90792-HG, 90832-HG, 90834-HG, 90839-HG, 90846-HG, 90847-HG, 90853-HG, 96164-HG,
   96165-HG, 99213-HG, 99214-HG, 99221-HF, 99221-HG, 99221-HH, 99222-HF, 99222-HG, 99222-HH,
   99232-HF, 99232-HG, 99232-HH, 99233-HF, 99233-HG, 99233-HH, 99238-HF, 99238-HG, 99238-HH."
+- **Loaded on production** 2026-12-19, version 1: 24,578 entries (11,207 ICD-10-CM, 11,169 SNOMED CT, 1,062 CPT, 798 HCPCS, 172 ICD-10-PCS, 94 revenue, 44 LOINC, 37 MS-DRG, 4 other); Tier 1 enough by itself, Tier 2 needs another code. Not loaded: the 28 modifier codes and `G000`. `0FY0` and `0FYG` loaded as the transplant ranges `0FY00Z0-0FY00Z2` and `0FYG0Z0-0FYG0Z2`.
 
 ## Ohio (OH)
 
@@ -638,6 +673,7 @@ pairing go in source notes only (no new fields).
   uppercase short form and mixed-case long form; two lists merged, it seems).
 - 299 descriptions print "." where the workbook had a line break; shown as published.
 - **Reader:** correct (1,935 of 1,935 in order).
+- **Loaded on production** 2026-12-19, version 1: 1,896 ICD-10-CM entries in 4 categories (39 duplicate rows merged); Ohio's `bb`..`ee` column is the state's federal category.
 
 ## Utah (UT)
 
@@ -682,6 +718,7 @@ pairing go in source notes only (no new fields).
   Tier columns from each heading, reads all 401 centered descriptions right, and recovers
   `HZ48ZZZ`, `HZ49ZZZ`, `HZ4BZZZ` and `T1012`: 22,216 rows, 77 unreadable before the new code
   systems (7 glossary rows, 15 POS, 55 ICD-10-PCS).
+- **Loaded on production** 2026-12-19, version 1: 22,196 entries (20,349 diagnosis rows; 1,860 service codes as supporting only: CPT, HCPCS, ICD-10-PCS, place of service, type of bill, revenue). The 134 "Cardiology 2" rows were set to Tier 2, needs another code.
 
 ## Washington (WA)
 
@@ -708,6 +745,7 @@ pairing go in source notes only (no new fields).
 - **Repeats:** 5,761 distinct codes; 304 codes sit in several clusters (418 extra rows); 4
   (`Z74.01`–`Z74.3`) under two statutory categories; 7 exact repeats.
 - **Reader:** correct (6,179 rows, none unreadable).
+- **Loaded on production** 2026-12-19, version 1: 6,172 entries (5,800 ICD-10-CM, 348 NDC, 24 HCPCS), all enough by itself, 71 categories.
 
 ## Codes the seed lists contain that ICD-10-CM FY2027 does not
 
