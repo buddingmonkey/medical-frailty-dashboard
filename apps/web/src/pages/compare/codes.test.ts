@@ -37,12 +37,21 @@ const published = (totalEntries: number) => ({
 const statesList: PublicStatesResponse = {
   dataVersion: 3,
   items: [
-    { id: 'AL', slug: 'al', name: 'Alabama', fips: '01', status: 'none', published: null },
+    {
+      id: 'AL',
+      slug: 'al',
+      name: 'Alabama',
+      fips: '01',
+      status: 'none',
+      medicaidExpansion: true,
+      published: null,
+    },
     {
       id: 'GA',
       slug: 'ga',
       name: 'Georgia',
       fips: '13',
+      medicaidExpansion: true,
       status: 'published',
       published: published(6046),
     },
@@ -51,6 +60,7 @@ const statesList: PublicStatesResponse = {
       slug: 'mt',
       name: 'Montana',
       fips: '30',
+      medicaidExpansion: true,
       status: 'published',
       published: published(309),
     },
@@ -116,8 +126,8 @@ const cell = (
 const comparison: CompareResponse = {
   dataVersion: 3,
   states: [
-    { id: 'GA', slug: 'ga', name: 'Georgia', published: true },
-    { id: 'MT', slug: 'mt', name: 'Montana', published: true },
+    { id: 'GA', slug: 'ga', name: 'Georgia', medicaidExpansion: true, published: true },
+    { id: 'MT', slug: 'mt', name: 'Montana', medicaidExpansion: true, published: true },
   ],
   totalRows: 230,
   page: 1,

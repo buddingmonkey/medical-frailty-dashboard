@@ -15,7 +15,8 @@ import {
   formatDay,
   noListText,
   pageTitles,
-  stateDescription,
+  stateExpansionSentences,
+  stateMetaDescription,
   type PublicStateDetail,
   type Qualification,
   qualificationLabels,
@@ -71,13 +72,17 @@ const categoryName = stateCategoryName
 function summarySentences(detail: PublicStateDetail): string[] {
   const { state } = detail
   const p = state.published
-  if (!p) return [noListText(state.name, state.status === 'announced')]
+  // Medicaid expansion (packages/shared/src/expansion.ts): replaces "no list" without one.
+  const expansion = stateExpansionSentences(state.name, state)
+  if (!p)
+    return expansion.length > 0 ? expansion : [noListText(state.name, state.status === 'announced')]
   const dated = p.sourceDate
     ? `from the state’s document dated ${formatDay(p.sourceDate)}`
     : 'from a state document that gives no date'
   const sentences = [
     `${state.name}’s medical frailty code list on this site has ${formatCount(p.totalEntries)} entries (version ${String(p.versionNo)}), ${dated}.`,
   ]
+  sentences.push(...expansion)
   const byRule = (Object.entries(p.byQualification) as [Qualification, number][])
     .filter(([, n]) => n > 0)
     .map(([q, n]) => `${qualificationLabels[q]}, ${formatCount(n)}`)
@@ -91,7 +96,7 @@ export function statePage(detail: PublicStateDetail, origin: string): PageParts 
   const p = state.published
   const url = `${origin}/states/${state.slug}`
   const sentences = summarySentences(detail)
-  const description = stateDescription(state)
+  const description = stateMetaDescription(state)
 
   const jsonLd: unknown[] = []
   if (p) {

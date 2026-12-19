@@ -3,6 +3,11 @@ import {
   FEDERAL_OVERLAP_NOTE,
   MAPPINGS_NOT_REVIEWED_NOTE,
   MAP_CARD_PLACEHOLDER,
+  NO_EXPANSION_LEGEND,
+  NO_EXPANSION_MARKER,
+  NO_EXPANSION_OWN_PROGRAM_TEXT,
+  NO_EXPANSION_STATUS,
+  NO_EXPANSION_TEXT,
   federalCategories,
   type PublicStateSummary,
   qualifications,
@@ -15,6 +20,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 
+import '../test/ui-sdk-stubs'
 import { server } from '../test/msw-server'
 import { renderRoute } from '../test/render-route'
 
@@ -25,6 +31,7 @@ const georgia: PublicStateSummary = {
   slug: 'ga',
   name: 'Georgia',
   fips: '13',
+  medicaidExpansion: true,
   status: 'published',
   published: {
     versionNo: 2,
@@ -43,6 +50,7 @@ const montana: PublicStateSummary = {
   slug: 'mt',
   name: 'Montana',
   fips: '30',
+  medicaidExpansion: true,
   status: 'announced',
   published: null,
 }
@@ -52,9 +60,24 @@ const alabama: PublicStateSummary = {
   slug: 'al',
   name: 'Alabama',
   fips: '01',
+  medicaidExpansion: true,
   status: 'none',
   published: null,
 }
+
+// Has not adopted Medicaid expansion (an admin setting): no list needed, hatched grey on the map.
+const texas: PublicStateSummary = {
+  id: 'TX',
+  slug: 'tx',
+  name: 'Texas',
+  fips: '48',
+  medicaidExpansion: false,
+  status: 'none',
+  published: null,
+}
+
+// Without expansion, yet a list from its own program: a published list wins.
+const georgiaOwn: PublicStateSummary = { ...georgia, medicaidExpansion: false }
 
 function serve(items: PublicStateSummary[]) {
   server.use(http.get('/api/public/states', () => HttpResponse.json({ dataVersion: 3, items })))
@@ -219,6 +242,66 @@ describe('home page', () => {
     expect(within(gaRow).getByRole('link', { name: 'Georgia' }).getAttribute('href')).toBe(
       '/states/ga',
     )
+  })
+
+  it('hatches a state without Medicaid expansion and without a list, and says so in words', async () => {
+    serve([alabama, georgiaOwn, texas])
+    await renderRoute('/')
+
+    const map = await screen.findByRole('group', {
+      name: 'Map of state medical frailty code lists',
+    })
+    const tx = within(map).getByRole('link', {
+      name: 'Texas: no list needed, has not adopted Medicaid expansion',
+    })
+    const fill = tx.querySelector('path')?.getAttribute('fill') ?? ''
+    expect(fill).toMatch(/^url\(#.+\)$/)
+    expect(document.getElementById(fill.slice(5, -1))?.tagName.toLowerCase()).toBe('pattern')
+    // A published list wins: normal colour, and the name still says it.
+    const ga = within(map).getByRole('link', {
+      name: 'Georgia: list on this site, 6,047 entries, has not adopted Medicaid expansion',
+    })
+    expect(ga.querySelector('path')?.getAttribute('fill')).toBeNull()
+    expect(within(map).getByRole('link', { name: 'Alabama: no list yet' })).toBeTruthy()
+
+    const key = screen.getByRole('list', { name: 'Map key' })
+    expect(key.textContent).toContain(NO_EXPANSION_LEGEND)
+    expect(screen.getByText(/of the 50 states and DC have a list/).textContent).toContain(
+      '1 state has not adopted Medicaid expansion and has no list, so it does not need one.',
+    )
+  })
+
+  it('leaves the key and the count alone when every state has adopted expansion', async () => {
+    serve([alabama, georgia])
+    await renderRoute('/')
+
+    const key = await screen.findByRole('list', { name: 'Map key' })
+    expect(key.textContent).not.toContain(NO_EXPANSION_LEGEND)
+    expect(screen.queryByText(/have not adopted|has not adopted/)).toBeNull()
+  })
+
+  it('marks states without expansion in the table, with the reason in a tooltip', async () => {
+    serve([alabama, georgiaOwn, texas])
+    const user = userEvent.setup()
+    await renderRoute('/')
+    await user.click(await screen.findByRole('button', { name: 'Table' }))
+
+    const table = screen.getByRole('table', { name: 'State medical frailty code lists' })
+    const rows = within(table).getAllByRole('row').slice(1)
+    const [al, ga, tx] = rows
+    if (!al || !ga || !tx) throw new Error('missing rows')
+    expect(within(al).queryByRole('button', { name: NO_EXPANSION_MARKER })).toBeNull()
+    expect(
+      within(ga).getByRole('button', {
+        name: NO_EXPANSION_MARKER,
+        description: NO_EXPANSION_OWN_PROGRAM_TEXT,
+      }),
+    ).toBeTruthy()
+    expect(ga.textContent).toContain('List on this site')
+    expect(
+      within(tx).getByRole('button', { name: NO_EXPANSION_MARKER, description: NO_EXPANSION_TEXT }),
+    ).toBeTruthy()
+    expect(tx.textContent).toContain(NO_EXPANSION_STATUS)
   })
 
   it('says so when the states cannot be loaded', async () => {

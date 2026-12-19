@@ -35,6 +35,8 @@ export const overlapStateSchema = z.object({
   id: stateIdSchema,
   slug: z.string().regex(/^[a-z]{2}$/),
   name: z.string(),
+  /** Has adopted Medicaid expansion (`expansion.ts`). */
+  medicaidExpansion: z.boolean(),
   /** The state's set size: rows of the category it includes. */
   codeCount: z.number().int().min(1),
 })
@@ -93,7 +95,7 @@ const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 /** States' set sizes and the exclusive intersections of their sets. */
 export function buildOverlaps(
   rows: readonly OverlapInputRow[],
-  states: readonly { id: string; slug: string; name: string }[],
+  states: readonly { id: string; slug: string; name: string; medicaidExpansion: boolean }[],
 ): Pick<OverlapsResponse, 'states' | 'totalCodes' | 'intersections'> {
   const known = new Set(states.map((s) => s.id))
   const sizes = new Map<string, number>()
@@ -114,7 +116,17 @@ export function buildOverlaps(
     states: states
       .flatMap((s) => {
         const codeCount = sizes.get(s.id)
-        return codeCount === undefined ? [] : [{ id: s.id, slug: s.slug, name: s.name, codeCount }]
+        return codeCount === undefined
+          ? []
+          : [
+              {
+                id: s.id,
+                slug: s.slug,
+                name: s.name,
+                medicaidExpansion: s.medicaidExpansion,
+                codeCount,
+              },
+            ]
       })
       .sort((a, b) => b.codeCount - a.codeCount || byText(a.name, b.name)),
     totalCodes,

@@ -307,6 +307,8 @@ export const drillStateSchema = z.object({
   id: stateIdSchema,
   slug: z.string().regex(/^[a-z]{2}$/),
   name: z.string(),
+  /** Has adopted Medicaid expansion (`expansion.ts`). */
+  medicaidExpansion: z.boolean(),
 })
 export type DrillState = z.infer<typeof drillStateSchema>
 

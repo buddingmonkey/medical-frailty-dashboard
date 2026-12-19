@@ -32,6 +32,7 @@ const base = (id: string, name: string, status: CodeDetailState['status']): Code
   id,
   slug: id.toLowerCase(),
   name,
+  medicaidExpansion: true,
   status,
   narrowerCount: 0,
   entries: [],

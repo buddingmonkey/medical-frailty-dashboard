@@ -49,6 +49,28 @@ test('the state map is keyboard navigable and has a table view', async ({ page }
   expect(errors).toEqual([])
 })
 
+// Medicaid expansion (project lead, 2026-12-19): the seed sets Wyoming to no expansion and no
+// list. Its shape is filled with an SVG pattern, the key says what the hatch means, and its name
+// says it in words (WCAG 1.4.1).
+test('a state without Medicaid expansion and without a list is hatched grey, with a key', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const map = page.getByRole('group', { name: MAP })
+  const wy = map.getByRole('link', {
+    name: 'Wyoming: no list needed, has not adopted Medicaid expansion',
+  })
+  await expect(wy).toHaveCount(1)
+  const fill = await wy.locator('path').getAttribute('fill')
+  expect(fill).toMatch(/^url\(#.+\)$/)
+  const patternId = (fill ?? '').slice(5, -1)
+  await expect(page.locator(`pattern[id="${patternId}"]`)).toHaveCount(1)
+  await expect(page.getByRole('list', { name: 'Map key' })).toContainText(
+    'No Medicaid expansion, no list needed',
+  )
+  expect(await seriousA11yViolations(page)).toEqual([])
+})
+
 test('no serious accessibility problems in the light theme', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })
   await page.goto('/')

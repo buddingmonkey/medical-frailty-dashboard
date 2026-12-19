@@ -20,6 +20,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import LikeCodes from '../../../components/codes/LikeCodes.vue'
 import QualificationBadge from '../../../components/compare/QualificationBadge.vue'
+import ExpansionMarker from '../../../components/states/ExpansionMarker.vue'
 import { useCodeDetail } from '../../../composables/useCodeDetail'
 import { ApiError } from '../../../lib/api'
 import { usePageMeta } from '../../../lib/page-meta'
@@ -170,6 +171,7 @@ const showRule = computed(() => data.value?.showQualification !== 'none')
                     <RouterLink :to="`/states/${s.slug}`" class="text-link">{{
                       s.name
                     }}</RouterLink>
+                    <ExpansionMarker :medicaid-expansion="s.medicaidExpansion" :has-list="true" />
                   </th>
                   <td class="px-3 py-2 font-mono whitespace-nowrap">
                     {{ e.rawCode }}
@@ -231,7 +233,10 @@ const showRule = computed(() => data.value?.showQualification !== 'none')
               v-if="g.status === 'narrower'"
               class="text-muted-foreground"
               >: {{ codeDetailNarrowerText(s.narrowerCount) }}</span
-            >
+            ><ExpansionMarker
+              :medicaid-expansion="s.medicaidExpansion"
+              :has-list="s.status !== 'no_list'"
+            />
           </li>
         </ul>
       </section>

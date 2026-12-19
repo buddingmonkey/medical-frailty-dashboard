@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   assertIdsBelow,
   assertNoEmails,
+  expansionSql,
   insertRowsSql,
   mappingSql,
   parseArgs,
@@ -98,6 +99,18 @@ describe('RESET_SQL', () => {
     expect(sql).not.toMatch(/DELETE FROM (ref_|states|unified_categories|watch_items)/)
     // Deleting a version while a state points at it would break the foreign key.
     expect(sql.indexOf('UPDATE states')).toBeLessThan(sql.indexOf('DELETE FROM dataset_versions'))
+  })
+})
+
+describe('expansionSql', () => {
+  it('sets every state to expansion, then the listed test states to none', () => {
+    expect(expansionSql(['TX', 'AL'])).toBe(
+      "UPDATE states SET medicaid_expansion = CASE WHEN id IN ('AL', 'TX') THEN 0 ELSE 1 END;",
+    )
+  })
+
+  it('refuses an id that is not a postal code', () => {
+    expect(() => expansionSql(["T'"])).toThrow(/state id/)
   })
 })
 

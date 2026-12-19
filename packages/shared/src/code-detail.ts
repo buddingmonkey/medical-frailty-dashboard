@@ -81,6 +81,8 @@ export const codeDetailStateSchema = z.object({
   id: z.string().regex(/^[A-Z]{2}$/),
   slug: z.string().regex(/^[a-z]{2}$/),
   name: z.string(),
+  /** Has adopted Medicaid expansion (`expansion.ts`). */
+  medicaidExpansion: z.boolean(),
   status: z.enum(codeDetailStatuses),
   /** For `narrower`: how many of the state's entries sit under the code. */
   narrowerCount: z.number().int().min(0),

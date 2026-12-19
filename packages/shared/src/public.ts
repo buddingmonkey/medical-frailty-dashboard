@@ -41,6 +41,11 @@ export const publicStateSummarySchema = z.object({
   name: z.string().min(1),
   fips: z.string().regex(/^\d{2}$/),
   status: stateStatusSchema,
+  /**
+   * The state has adopted Medicaid expansion. H.R.1's work requirements, and so the medically
+   * frail exemption, apply to the expansion group; an admin sets this on the Versions page.
+   */
+  medicaidExpansion: z.boolean(),
   /** Null until the state's first list is published here. */
   published: z
     .object({
@@ -156,6 +161,8 @@ export const similarStateSchema = z.object({
   id: z.string().regex(/^[A-Z]{2}$/),
   slug: z.string().regex(/^[a-z]{2}$/),
   name: z.string(),
+  /** Has adopted Medicaid expansion (`expansion.ts`). */
+  medicaidExpansion: z.boolean(),
   /** Jaccard index, 0–1, over both states' codes (docs/data-model.md, "Pair similarity"). */
   jaccard: z.number().min(0).max(1),
   shared: z.number().int().min(0),

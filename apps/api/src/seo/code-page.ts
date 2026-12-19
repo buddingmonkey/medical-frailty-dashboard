@@ -32,6 +32,7 @@ import {
 
 import { Html, html } from './html'
 import type { PageParts } from './pages'
+import { expansionNoteHtml } from './pages/shared'
 
 // The code page as plain semantic HTML (roadmap M6 step 5; docs/seo.md): the same facts and
 // words as the Vue page (apps/web/src/pages/codes/[system]/[code].vue), from the same loader
@@ -49,8 +50,11 @@ function sourceHtml(source: CodeDetailEntry['source']): Html {
   }`
 }
 
-const stateLink = (s: Pick<CodeDetailState, 'slug' | 'name'>) =>
-  html`<a href="/states/${s.slug}">${s.name}</a>`
+const stateLink = (s: Pick<CodeDetailState, 'slug' | 'name' | 'medicaidExpansion' | 'status'>) =>
+  html`<a href="/states/${s.slug}">${s.name}</a>${expansionNoteHtml({
+      medicaidExpansion: s.medicaidExpansion,
+      hasList: s.status !== 'no_list',
+    })}`
 
 /** An "Included" group: one row per entry, the state's cell spanning its entries. */
 function includedTable(heading: string, states: readonly CodeDetailState[], showRule: boolean) {

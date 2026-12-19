@@ -1,4 +1,6 @@
 import {
+  medicaidExpansionRequestSchema,
+  medicaidExpansionResponseSchema,
   rollbackRequestSchema,
   rollbackResponseSchema,
   stateListResponseSchema,
@@ -18,7 +20,7 @@ import type { AppEnv } from '../../types'
 import { actorOf, notFound, stateParam } from './request'
 
 // Mounted behind requireAdmin and adminWriteGuard. The state picker for uploads and watch
-// items, a state's versions, and rollback.
+// items, a state's versions, rollback, and the Medicaid expansion setting.
 const stateIdParam = (c: Context<AppEnv>) => stateParam(c)
 
 export const adminStates = new Hono<AppEnv>()
@@ -28,6 +30,48 @@ export const adminStates = new Hono<AppEnv>()
       .from(states)
       .orderBy(asc(states.name))
     return c.json(stateListResponseSchema.parse({ items: rows }))
+  })
+
+  // Medicaid expansion (project lead, 2026-12-19): H.R.1's work requirements, and so the
+  // medically frail exemption, apply to the expansion group. Public pages read the flag, so the
+  // data version moves with it (public caches); the audit row records the change.
+  .get('/:stateId/medicaid-expansion', async (c) => {
+    const stateId = stateIdParam(c)
+    if (!stateId) return notFound(c)
+    const [state] = await createDb(c.env.DB)
+      .select({ medicaidExpansion: states.medicaidExpansion })
+      .from(states)
+      .where(eq(states.id, stateId))
+    if (!state) return notFound(c)
+    return c.json(medicaidExpansionResponseSchema.parse({ stateId, ...state }))
+  })
+
+  .put('/:stateId/medicaid-expansion', async (c) => {
+    const stateId = stateIdParam(c)
+    if (!stateId) return notFound(c)
+    const body = medicaidExpansionRequestSchema.safeParse(await c.req.json().catch(() => null))
+    if (!body.success) return c.json({ error: 'Invalid request' }, 400)
+    const db = createDb(c.env.DB)
+    const [state] = await db
+      .select({ medicaidExpansion: states.medicaidExpansion })
+      .from(states)
+      .where(eq(states.id, stateId))
+    if (!state) return notFound(c)
+    const to = body.data.medicaidExpansion
+    await db.batch([
+      db
+        .update(states)
+        .set({ medicaidExpansion: to, updatedAt: new Date().toISOString() })
+        .where(eq(states.id, stateId)),
+      bumpDataVersion(db),
+      auditInsert(db, {
+        actorEmail: actorOf(c),
+        action: 'state.medicaid_expansion',
+        target: `state:${stateId}`,
+        details: { from: state.medicaidExpansion, to },
+      }),
+    ])
+    return c.json(medicaidExpansionResponseSchema.parse({ stateId, medicaidExpansion: to }))
   })
 
   .get('/:stateId/versions', async (c) => {

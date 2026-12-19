@@ -12,7 +12,8 @@ import {
   formatDay,
   MAPPINGS_NOT_REVIEWED_NOTE,
   SOURCE_DATE_HEADING,
-  stateStatusLabels,
+  expansionNote,
+  stateStatusText,
 } from '@mfcd/shared'
 import { computed, useId } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -26,6 +27,12 @@ import InfoTip from '../ui/InfoTip.vue'
 const props = defineProps<{ state: PublicStateSummary }>()
 
 const headingId = useId()
+const note = computed(() =>
+  expansionNote({
+    medicaidExpansion: props.state.medicaidExpansion,
+    hasList: props.state.published !== null,
+  }),
+)
 
 const bySystem = computed(() => {
   const p = props.state.published
@@ -53,7 +60,8 @@ const byCategory = computed(() => {
     <h2 :id="headingId" class="font-display text-2xl font-medium text-heading">
       {{ state.name }}
     </h2>
-    <p class="text-sm text-muted-foreground">{{ stateStatusLabels[state.status] }}</p>
+    <p class="text-sm text-muted-foreground">{{ stateStatusText(state) }}</p>
+    <p v-if="note" class="text-sm">{{ note }}</p>
 
     <template v-if="state.published">
       <p class="text-lg">

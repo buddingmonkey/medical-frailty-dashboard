@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { NO_EXPANSION_OWN_PROGRAM_TEXT, NO_EXPANSION_TEXT } from './expansion'
 import type {
   OverviewCategory,
   OverviewCell,
@@ -86,6 +87,7 @@ const state = (id: string, name: string, cells: OverviewCell[]): OverviewState =
   name,
   status: cells.length > 0 ? 'published' : 'none',
   hasList: cells.length > 0,
+  medicaidExpansion: true,
   cells,
 })
 
@@ -178,6 +180,39 @@ describe('tileMapTiles', () => {
         label: `${name}, Psychoses: No list on this site yet`,
       })
     }
+  })
+})
+
+describe('tileMapTiles and Medicaid expansion', () => {
+  const noExpansion: PublicOverviewResponse = {
+    ...data,
+    states: data.states.map((s) => (s.id === 'MT' ? s : { ...s, medicaidExpansion: false })),
+  }
+  const [psychoses] = data.categories
+  if (!psychoses) throw new Error('fixture')
+
+  it('a state without expansion and without a list: hatched grey, and the words say why', () => {
+    const al = tileMapTiles(noExpansion, psychoses).find((t) => t.id === 'AL')
+    expect(al).toMatchObject({
+      text: 'Not needed',
+      tableText: 'No list needed',
+      shade: 'noexpansion',
+      href: null,
+      expansionNote: NO_EXPANSION_TEXT,
+      label: `Alabama, Psychoses: No list needed. ${NO_EXPANSION_TEXT}`,
+    })
+  })
+
+  it('a published list wins: its usual tile, with the note in its name', () => {
+    const ne = tileMapTiles(noExpansion, psychoses).find((t) => t.id === 'NE')
+    expect(ne).toMatchObject({
+      shade: 'none',
+      expansionNote: NO_EXPANSION_OWN_PROGRAM_TEXT,
+      label: `Nebraska, Psychoses: 0%, none listed. ${NO_EXPANSION_OWN_PROGRAM_TEXT}`,
+    })
+    expect(tileMapTiles(noExpansion, psychoses).find((t) => t.id === 'MT')?.expansionNote).toBe(
+      null,
+    )
   })
 })
 

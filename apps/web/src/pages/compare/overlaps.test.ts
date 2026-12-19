@@ -49,9 +49,9 @@ const alcohol: OverlapsResponse = {
   dataVersion: 2,
   category: { id: 2, slug: 'alcohol-use', label: 'Alcohol use', federalCategory: 'sud' },
   states: [
-    { id: 'MT', slug: 'mt', name: 'Montana', codeCount: 5 },
-    { id: 'GA', slug: 'ga', name: 'Georgia', codeCount: 3 },
-    { id: 'NE', slug: 'ne', name: 'Nebraska', codeCount: 1 },
+    { id: 'MT', slug: 'mt', name: 'Montana', medicaidExpansion: true, codeCount: 5 },
+    { id: 'GA', slug: 'ga', name: 'Georgia', medicaidExpansion: true, codeCount: 3 },
+    { id: 'NE', slug: 'ne', name: 'Nebraska', medicaidExpansion: true, codeCount: 1 },
   ],
   totalCodes: 6,
   intersections: [
@@ -72,7 +72,7 @@ const alcohol: OverlapsResponse = {
 const psychoses: OverlapsResponse = {
   ...alcohol,
   category: { id: 1, slug: 'psychoses', label: 'Psychoses', federalCategory: 'sud' },
-  states: [{ id: 'GA', slug: 'ga', name: 'Georgia', codeCount: 1 }],
+  states: [{ id: 'GA', slug: 'ga', name: 'Georgia', medicaidExpansion: true, codeCount: 1 }],
   totalCodes: 1,
   intersections: [{ stateIds: ['GA'], size: 1, codes: [code('F20.0')] }],
 }
@@ -222,6 +222,28 @@ describe('the Overlaps tab', () => {
     expect(within(t).getAllByRole('rowheader')).toHaveLength(25)
     await user.click(screen.getByRole('button', { name: 'Show the top 20' }))
     expect(within(t).getAllByRole('rowheader')).toHaveLength(20)
+  })
+
+  it('says under the table which states have not adopted Medicaid expansion', async () => {
+    server.use(
+      http.get('/api/public/overlaps', () =>
+        HttpResponse.json({
+          ...alcohol,
+          states: alcohol.states.map((s) =>
+            s.id === 'GA' ? { ...s, medicaidExpansion: false } : s,
+          ),
+        }),
+      ),
+    )
+    await renderRoute('/compare/overlaps')
+    await table()
+
+    expect(
+      screen.getByText(
+        'Georgia has not adopted Medicaid expansion. This list is from the state’s own program.',
+      ),
+    ).toBeTruthy()
+    expect(screen.queryByText(/Montana has not adopted/)).toBeNull()
   })
 
   it('says so when no state lists anything in the category', async () => {

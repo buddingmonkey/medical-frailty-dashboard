@@ -65,9 +65,9 @@ describe('GET /api/public/compare', () => {
     const res = await body('states=ga,mt,ne&category=sud')
 
     expect(res.states).toEqual([
-      { id: 'GA', slug: 'ga', name: 'Georgia', published: true },
-      { id: 'MT', slug: 'mt', name: 'Montana', published: true },
-      { id: 'NE', slug: 'ne', name: 'Nebraska', published: false },
+      { id: 'GA', slug: 'ga', name: 'Georgia', medicaidExpansion: true, published: true },
+      { id: 'MT', slug: 'mt', name: 'Montana', medicaidExpansion: true, published: true },
+      { id: 'NE', slug: 'ne', name: 'Nebraska', medicaidExpansion: true, published: false },
     ])
     // GA's F codes count as SUD (chapter override); MT has no SUD mapping, so none of its own.
     expect(res.rows.map((r) => r.display)).toEqual(['F10.*', 'F20.0'])

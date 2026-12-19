@@ -13,6 +13,7 @@ import {
   overviewOverall,
   orderOverviewStates,
   OVERVIEW_HEADING,
+  NO_EXPANSION_STATUS,
   OVERVIEW_NO_LIST,
   OVERVIEW_OVERALL_HEADING,
   OVERVIEW_UNION_MARK,
@@ -22,6 +23,7 @@ import { createHoverCardController, HoverCardTrigger } from '@ui-sdk/vue/hover-c
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 
+import ExpansionMarker from '../states/ExpansionMarker.vue'
 import OverviewCellCard from './OverviewCellCard.vue'
 
 // The overview matrix (roadmap M5 step 5): a row per state, a column per published unified
@@ -157,13 +159,14 @@ const shade: Record<CoverageBand, string> = {
             class="sticky left-0 z-10 border-b border-border bg-background px-3 py-1 text-left font-normal sm:whitespace-nowrap"
           >
             <RouterLink :to="`/states/${s.slug}`">{{ s.name }}</RouterLink>
+            <ExpansionMarker :medicaid-expansion="s.medicaidExpansion" :has-list="s.hasList" />
           </th>
           <td
             v-if="!s.hasList"
             :colspan="data.categories.length + 1"
             class="border-b border-border bg-cover-nolist px-3 py-1 text-muted-foreground"
           >
-            {{ OVERVIEW_NO_LIST }}
+            {{ s.medicaidExpansion ? OVERVIEW_NO_LIST : NO_EXPANSION_STATUS }}
           </td>
           <template v-else>
             <td

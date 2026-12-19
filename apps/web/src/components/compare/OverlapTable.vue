@@ -14,6 +14,7 @@ import {
 } from '@mfcd/shared'
 import { computed, ref, watch } from 'vue'
 
+import ExpansionNotes from '../states/ExpansionNotes.vue'
 import OverlapRow from './OverlapRow.vue'
 
 // The Overlaps table (an UpSet view, Lex et al. 2014): a row per exclusive intersection, the
@@ -105,5 +106,6 @@ const rowText = (row: OverlapsResponse['intersections'][number]) =>
       {{ overlapsToggleText(all, data.intersections.length) }}
     </button>
     <p class="max-w-prose text-sm text-muted-foreground">{{ OVERLAPS_COUNT_NOTE }}</p>
+    <ExpansionNotes :states="data.states.map((s) => ({ ...s, hasList: true }))" />
   </div>
 </template>

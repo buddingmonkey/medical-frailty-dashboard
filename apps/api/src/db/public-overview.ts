@@ -57,6 +57,7 @@ export async function publicOverview(db: Db, dataVersion: number): Promise<Publi
           slug: states.slug,
           name: states.name,
           status: states.status,
+          medicaidExpansion: states.medicaidExpansion,
           publishedVersionId: states.publishedVersionId,
         })
         .from(states)
@@ -135,7 +136,15 @@ export async function publicOverview(db: Db, dataVersion: number): Promise<Publi
             }
           })
         : []
-      return { id: s.id, slug: s.slug, name: s.name, status: s.status, hasList, cells }
+      return {
+        id: s.id,
+        slug: s.slug,
+        name: s.name,
+        status: s.status,
+        hasList,
+        medicaidExpansion: s.medicaidExpansion,
+        cells,
+      }
     }),
   })
 }

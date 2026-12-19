@@ -84,7 +84,9 @@ const listing = usePublicStates()
 const listingStates = computed(() => {
   const items = listing.data.value?.items
   if (!items) return null
-  return items.filter((s) => s.published !== null).map((s) => ({ slug: s.slug, name: s.name }))
+  return items
+    .filter((s) => s.published !== null)
+    .map((s) => ({ slug: s.slug, name: s.name, medicaidExpansion: s.medicaidExpansion }))
 })
 
 const ready = computed(() => searchReady(active.value.q))

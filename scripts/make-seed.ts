@@ -66,6 +66,24 @@ export function assertNoEmails(sql: string): void {
 }
 
 /**
+ * Test states that have not adopted Medicaid expansion (project lead, 2026-12-19), for the seed
+ * only. Production keeps whatever admins set on the Versions page; the site's code holds no
+ * such list.
+ */
+export const SEED_NON_EXPANSION = ['AL', 'FL', 'GA', 'KS', 'MS', 'SC', 'TN', 'TX', 'WI', 'WY']
+
+/** Sets `states.medicaid_expansion` for every state: 0 for the ids given, 1 for the rest. */
+export function expansionSql(nonExpansion: readonly string[]): string {
+  for (const id of nonExpansion)
+    if (!/^[A-Z]{2}$/.test(id)) throw new Error(`Unexpected state id: ${id}`)
+  const list = [...nonExpansion]
+    .sort()
+    .map((id) => `'${id}'`)
+    .join(', ')
+  return `UPDATE states SET medicaid_expansion = CASE WHEN id IN (${list}) THEN 0 ELSE 1 END;`
+}
+
+/**
  * Clears state data and the derived rows, never reference data, states, unified categories or
  * watch items. States first: a state must not point at a deleted version.
  */
@@ -479,6 +497,7 @@ function main() {
     // The starter categories (migration 0011), published so every public page has content.
     "UPDATE unified_categories SET status = 'published', updated_by = 'seed@localhost' WHERE status = 'draft' AND created_by = 'migration 0011';",
     ...statesSql([...states, ...syntheticStates]),
+    expansionSql(SEED_NON_EXPANSION),
     ...finishSql({ entries: sample.length + syntheticEntries.length }, now).map((s) =>
       s.replace(
         "'ci: copy-state-data', 'data.copy', 'env:preview'",

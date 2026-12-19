@@ -58,6 +58,7 @@ export async function publicSummaries(db: Db, stateId?: string): Promise<PublicS
         name: states.name,
         fips: states.fips,
         status: states.status,
+        medicaidExpansion: states.medicaidExpansion,
         versionNo: datasetVersions.versionNo,
         statePublishedDate: datasetVersions.statePublishedDate,
         contentUpdatedAt: datasetVersions.contentUpdatedAt,
@@ -229,6 +230,7 @@ export async function publicSummaries(db: Db, stateId?: string): Promise<PublicS
       name: s.name,
       fips: s.fips,
       status: s.status,
+      medicaidExpansion: s.medicaidExpansion,
       published: published.get(s.id) ?? null,
     })),
     categories: new Map(

@@ -57,7 +57,9 @@ export const BUDGETS: readonly Budget[] = [
   // Raised 2026-12-03 for ui-sdk 0.1.0-beta.18 (popup +0.9 KiB, create-parts +0.1 KiB brotli);
   // the same update cut the first load by about 3 KiB.
   // Raised 2026-12-19 for ui-sdk 0.1.0-beta.24 (popup 19,508 B and create-parts 12,821 B brotli).
-  { group: 'popup.js', brotli: 19_800, gzip: 21_900 },
+  // Since 2026-12-19 (Medicaid expansion markers, which use the tooltip on many more pages) the
+  // bundler names ui-sdk's popup chunk after AppTooltip: 22,588 B brotli, was popup.js 19,508 B.
+  { group: 'AppTooltip.js', brotli: 23_500, gzip: 26_000 },
   { group: 'create-parts.js', brotli: 13_100, gzip: 14_300 },
 ]
 

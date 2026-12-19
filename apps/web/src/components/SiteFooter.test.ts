@@ -88,6 +88,7 @@ describe('site footer', () => {
         slug: 'ga',
         name: 'Georgia',
         fips: '13',
+        medicaidExpansion: true,
         status: 'published',
         published: published('2026-10-01T10:00:00Z'),
       },
@@ -96,10 +97,19 @@ describe('site footer', () => {
         slug: 'mt',
         name: 'Montana',
         fips: '30',
+        medicaidExpansion: true,
         status: 'published',
         published: published('2026-11-02T10:00:00Z'),
       },
-      { id: 'OH', slug: 'oh', name: 'Ohio', fips: '39', status: 'none', published: null },
+      {
+        id: 'OH',
+        slug: 'oh',
+        name: 'Ohio',
+        fips: '39',
+        status: 'none',
+        medicaidExpansion: true,
+        published: null,
+      },
     ])
     await renderApp('/privacy')
     const footer = screen.getByRole('contentinfo')

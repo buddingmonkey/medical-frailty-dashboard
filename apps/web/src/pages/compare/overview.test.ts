@@ -1,9 +1,16 @@
-import type { OverviewCell, OverviewState, PublicOverviewResponse } from '@mfcd/shared'
+import {
+  NO_EXPANSION_OWN_PROGRAM_TEXT,
+  NO_EXPANSION_TEXT,
+  type OverviewCell,
+  type OverviewState,
+  type PublicOverviewResponse,
+} from '@mfcd/shared'
 import { screen, waitFor, within } from '@testing-library/vue'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 
+import '../../test/ui-sdk-stubs'
 import { server } from '../../test/msw-server'
 import { renderRoute } from '../../test/render-route'
 
@@ -28,6 +35,7 @@ function listed(id: string, name: string, shares: [number, number, number], revi
     id,
     slug: id.toLowerCase(),
     name,
+    medicaidExpansion: true,
     status: 'published' as const,
     hasList: true,
     cells: shares.map((s, i) => cell(i + 1, s, i === 0 ? reviewed : true)),
@@ -39,6 +47,7 @@ const noList = (id: string, name: string, status: 'none' | 'announced' = 'none')
     id,
     slug: id.toLowerCase(),
     name,
+    medicaidExpansion: true,
     status,
     hasList: false,
     cells: [],
@@ -104,6 +113,40 @@ const rowOrder = (table: HTMLElement) =>
     .map((h) => h.textContent.trim())
 
 describe('overview matrix', () => {
+  it('marks states without Medicaid expansion; one without a list needs none', async () => {
+    server.use(
+      http.get('/api/public/overview', () =>
+        HttpResponse.json({
+          ...overview,
+          states: overview.states.map((s) =>
+            s.id === 'AL' || s.id === 'GA' ? { ...s, medicaidExpansion: false } : s,
+          ),
+        }),
+      ),
+    )
+    await renderRoute('/compare')
+    const table = await matrix()
+
+    const al = within(table).getByRole('row', { name: /^Alabama/ })
+    expect(al.textContent).toContain('No list needed')
+    expect(
+      within(al).getByRole('button', {
+        name: 'No Medicaid expansion',
+        description: NO_EXPANSION_TEXT,
+      }),
+    ).toBeTruthy()
+    const ga = within(table).getByRole('row', { name: /^Georgia/ })
+    expect(
+      within(ga).getByRole('button', {
+        name: 'No Medicaid expansion',
+        description: NO_EXPANSION_OWN_PROGRAM_TEXT,
+      }),
+    ).toBeTruthy()
+    expect(within(table).getByRole('row', { name: /^Louisiana/ }).textContent).toContain(
+      'No list on this site yet',
+    )
+  })
+
   it('groups the categories under their federal category, with an overall column', async () => {
     await renderRoute('/compare')
 

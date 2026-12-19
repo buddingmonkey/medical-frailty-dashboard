@@ -23,6 +23,7 @@ function summary(id: string, name: string, hasList: boolean): PublicStateSummary
     slug: id.toLowerCase(),
     name,
     fips: '01',
+    medicaidExpansion: true,
     status: hasList ? 'published' : 'none',
     published: hasList
       ? {
@@ -54,8 +55,26 @@ const georgia: PublicStateDetail = {
   versions: [],
   categories: [],
   similar: [
-    { id: 'NE', slug: 'ne', name: 'Nebraska', jaccard: 0.6, shared: 6, onlyThis: 2, onlyOther: 2 },
-    { id: 'MT', slug: 'mt', name: 'Montana', jaccard: 0.1, shared: 1, onlyThis: 7, onlyOther: 2 },
+    {
+      id: 'NE',
+      slug: 'ne',
+      name: 'Nebraska',
+      medicaidExpansion: true,
+      jaccard: 0.6,
+      shared: 6,
+      onlyThis: 2,
+      onlyOther: 2,
+    },
+    {
+      id: 'MT',
+      slug: 'mt',
+      name: 'Montana',
+      medicaidExpansion: true,
+      jaccard: 0.1,
+      shared: 1,
+      onlyThis: 7,
+      onlyOther: 2,
+    },
   ],
 }
 

@@ -43,6 +43,17 @@ describe('GET /api/public/states', () => {
     expect(mt).toMatchObject({ slug: 'mt', name: 'Montana', status: 'announced', published: null })
   })
 
+  it('says whether each state has adopted Medicaid expansion (an admin setting)', async () => {
+    await db.update(states).set({ medicaidExpansion: false }).where(eq(states.id, 'MT'))
+    const { body } = await getStates()
+
+    expect(body.items.map((s) => [s.id, s.medicaidExpansion])).toEqual([
+      ['GA', true],
+      ['MT', false],
+      ['NE', true],
+    ])
+  })
+
   it('counts the published entries by code system, federal category and qualification', async () => {
     const { body } = await getStates()
     const ga = body.items[0]?.published

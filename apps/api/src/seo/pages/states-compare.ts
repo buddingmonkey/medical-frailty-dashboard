@@ -42,7 +42,14 @@ import {
 
 import { Html, html } from '../html'
 import { drillCellWords } from './drill'
-import { codeLink, compareTabsHtml, describedText, learnMoreHtml, type PageParts } from './shared'
+import {
+  codeLink,
+  compareTabsHtml,
+  describedText,
+  expansionNoteHtml,
+  learnMoreHtml,
+  type PageParts,
+} from './shared'
 import { similarSection } from './state'
 
 // Compare 2–4 states, its landing page and its not-found page. Moved from seo/pages.ts (2026-11-04).
@@ -172,7 +179,7 @@ export function statesComparePage(
             <tr>
               <th scope="col">Code</th>
               <th scope="col">Description</th>
-              ${data.states.map((s) => html`<th scope="col">${s.name}</th>`)}
+              ${data.states.map((s) => html`<th scope="col">${s.name}${expansionNoteHtml(s)}</th>`)}
             </tr>
           </thead>
           ${data.groups.map(

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PublicStateSummary, StateStatus } from '@mfcd/shared'
+import { noExpansionNoList, type PublicStateSummary, type StateStatus } from '@mfcd/shared'
 import { usMap } from '@mfcd/shared/us-map'
 import { computed, useId } from 'vue'
 import { useRouter } from 'vue-router'
@@ -9,13 +9,16 @@ import { stateLinkLabel } from '../../lib/public-states'
 // The home map (roadmap M3 step 2): Albers USA shapes, precomputed (packages/reference-data,
 // us-map.ts), filled by status. Every state is a link in alphabetical tab order; hover or focus
 // makes it the active state, which the page shows in its card. Status is never colour alone:
-// announced states are hatched, and the table view holds the same data.
+// announced states are hatched, and the table view holds the same data. A state that has not
+// adopted Medicaid expansion and has no list is hatched grey the other way, and its name says
+// so (project lead, 2026-12-19); a published list wins, so such a state with a list is blue.
 
 const props = defineProps<{ states: readonly PublicStateSummary[] }>()
 const active = defineModel<string | null>('active', { required: true })
 
 const router = useRouter()
 const hatchId = useId()
+const noExpansionId = useId()
 
 const shapes = computed(() => {
   const byId = new Map(props.states.map((s) => [s.id, s]))
@@ -27,9 +30,16 @@ const shapes = computed(() => {
         name: shape.name,
         fips: shape.fips,
         status: 'none',
+        medicaidExpansion: true,
         published: null,
       }
-      return { ...shape, state, href: `/states/${state.slug}`, label: stateLinkLabel(state) }
+      return {
+        ...shape,
+        state,
+        href: `/states/${state.slug}`,
+        label: stateLinkLabel(state),
+        fill: fillOf(state),
+      }
     })
     .sort((a, b) => a.state.name.localeCompare(b.state.name))
 })
@@ -46,6 +56,12 @@ const fillClass: Record<StateStatus, string> = {
   published: 'fill-map-published',
   announced: '',
   none: 'fill-map-none',
+}
+
+/** A pattern for the hatched states; undefined lets the status class fill the shape. */
+function fillOf(state: PublicStateSummary): string | undefined {
+  if (noExpansionNoList(state)) return `url(#${noExpansionId})`
+  return state.status === 'announced' ? `url(#${hatchId})` : undefined
 }
 
 function open(event: MouseEvent, href: string) {
@@ -75,6 +91,17 @@ function open(event: MouseEvent, href: string) {
         <rect width="6" height="6" class="fill-map-none" />
         <line x1="0" y1="0" x2="0" y2="6" class="stroke-map-announced" stroke-width="3" />
       </pattern>
+      <!-- Grey lines the other way: no Medicaid expansion and no list (not "still to come"). -->
+      <pattern
+        :id="noExpansionId"
+        width="6"
+        height="6"
+        patternUnits="userSpaceOnUse"
+        patternTransform="rotate(-45)"
+      >
+        <rect width="6" height="6" class="fill-map-none" />
+        <line x1="0" y1="0" x2="0" y2="6" class="stroke-muted-foreground" stroke-width="1.5" />
+      </pattern>
     </defs>
     <a
       v-for="s in shapes"
@@ -88,8 +115,8 @@ function open(event: MouseEvent, href: string) {
     >
       <path
         :d="s.d"
-        :class="fillClass[s.state.status]"
-        :fill="s.state.status === 'announced' ? `url(#${hatchId})` : undefined"
+        :class="s.fill ? '' : fillClass[s.state.status]"
+        :fill="s.fill"
         class="stroke-map-border"
         stroke-width="1"
       />
@@ -99,7 +126,8 @@ function open(event: MouseEvent, href: string) {
         :cx="s.cx"
         :cy="s.cy"
         r="6"
-        :class="fillClass[s.state.status]"
+        :class="s.fill ? '' : fillClass[s.state.status]"
+        :fill="s.fill"
         class="stroke-map-border"
         stroke-width="1.5"
       />

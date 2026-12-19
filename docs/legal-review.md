@@ -250,6 +250,34 @@ it does for CPT (item 6).
 **Question:** May the site show SNOMED CT codes and descriptions as a state published them? Or
 does it need a UMLS license, or should it show the codes without descriptions?
 
+### 17. States that have not adopted Medicaid expansion (added 2026-12-19, provisional)
+
+H.R.1's work requirements, and so the medically frail exemption, apply to the Medicaid
+expansion group. The project lead decided (2026-12-19) that the site shows, wherever a state
+appears, when the state has not adopted expansion. Admins set this per state (Admin → Versions);
+the site's code holds no list of states. A state that has not adopted expansion and has no list is
+drawn with a grey diagonal hatch on the maps, and is not counted among the states still to
+publish. A state that has not adopted expansion but published a list anyway shows its list like
+any other state. The wording (in `packages/shared/src/expansion.ts`):
+
+- Marker beside a state's name (its tooltip holds one of the two sentences below): "No Medicaid
+  expansion".
+- No list: "Has not adopted Medicaid expansion, so it does not need to exempt medically frail
+  members." On the state page, with the state's name first, then: "A list will be added here if
+  the state adopts expansion and publishes one."
+- A published list: "Has not adopted Medicaid expansion. This list is from the state’s own
+  program."
+- Status in tables and on the map's card: "No list needed". Map key: "No Medicaid expansion, no
+  list needed".
+- Home page and All states, after the count of lists: "N states have not adopted Medicaid
+  expansion and have no list, so they do not need one."
+- Under a search result: "Georgia has not adopted Medicaid expansion; its list is from the state’s
+  own program." (or the plural, "their lists are from the states’ own programs").
+
+**Question:** Is it right to say such a state "does not need to exempt medically frail members"
+and "does not need" a list? Is "the state’s own program" a fair description of a list a state
+without expansion publishes?
+
 ---
 
 ## Part 2: Public wording by page

@@ -14,6 +14,7 @@ import {
 } from '@mfcd/shared'
 import { computed, ref, watch } from 'vue'
 
+import ExpansionMarker from '../states/ExpansionMarker.vue'
 import DrillCellView from './DrillCellView.vue'
 import { qualificationColours } from './qualification-colours'
 
@@ -78,6 +79,7 @@ const percent = (n: number) => (total.value === 0 ? 0 : Math.round((n / total.va
             class="min-w-36 border-l-2 border-l-highlight px-3 py-2"
           >
             {{ focusState.name }}
+            <ExpansionMarker :medicaid-expansion="focusState.medicaidExpansion" :has-list="true" />
           </th>
         </tr>
       </thead>

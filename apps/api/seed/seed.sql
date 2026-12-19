@@ -13639,5 +13639,6 @@ UPDATE states SET status = 'published', published_version_id = 1036, updated_at 
 UPDATE states SET status = 'published', published_version_id = 1037, updated_at = '2026-08-27T12:00:00.000Z' WHERE id = 'WI';
 UPDATE states SET status = 'published', published_version_id = 1038, updated_at = '2026-09-27T12:00:00.000Z' WHERE id = 'WV';
 UPDATE states SET status = 'published', published_version_id = 1039, updated_at = '2026-04-03T12:00:00.000Z' WHERE id = 'WY';
+UPDATE states SET medicaid_expansion = CASE WHEN id IN ('AL', 'FL', 'GA', 'KS', 'MS', 'SC', 'TN', 'TX', 'WI', 'WY') THEN 0 ELSE 1 END;
 INSERT INTO app_meta (key, value) VALUES ('data_version', '1') ON CONFLICT (key) DO UPDATE SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT);
 INSERT INTO audit_log (at, actor_email, action, target, details_json) VALUES ('2026-11-03T05:36:41.747Z', 'seed@localhost', 'seed.load', 'env:production', '{"rows":{"entries":12153}}');

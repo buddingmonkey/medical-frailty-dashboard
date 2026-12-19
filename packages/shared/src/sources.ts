@@ -144,3 +144,15 @@ export const stateListResponseSchema = z.object({
 })
 
 export type StateListResponse = z.infer<typeof stateListResponseSchema>
+
+/** Body of `PUT /api/admin/states/:stateId/medicaid-expansion`. */
+export const medicaidExpansionRequestSchema = z.strictObject({ medicaidExpansion: z.boolean() })
+
+/**
+ * Body of `GET` and answer of `PUT /api/admin/states/:stateId/medicaid-expansion`: the stored
+ * value (`expansion.ts`). Set on the Versions page.
+ */
+export const medicaidExpansionResponseSchema = z.object({
+  stateId: z.string(),
+  medicaidExpansion: z.boolean(),
+})

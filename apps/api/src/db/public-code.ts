@@ -74,6 +74,7 @@ export async function publicCode(
         id: states.id,
         slug: states.slug,
         name: states.name,
+        medicaidExpansion: states.medicaidExpansion,
         vid: states.publishedVersionId,
       })
       .from(states)
@@ -145,7 +146,14 @@ export async function publicCode(
   })
 
   const toState = (s: (typeof stateRows)[number]): CodeDetailState => {
-    const base = { id: s.id, slug: s.slug, name: s.name, narrowerCount: 0, entries: [] }
+    const base = {
+      id: s.id,
+      slug: s.slug,
+      name: s.name,
+      medicaidExpansion: s.medicaidExpansion,
+      narrowerCount: 0,
+      entries: [],
+    }
     if (s.vid === null) return { ...base, status: 'no_list' }
     const found = byState.get(s.id)
     if (found) {

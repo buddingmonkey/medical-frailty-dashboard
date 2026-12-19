@@ -2,11 +2,13 @@
 import {
   HOME_INTRO,
   MAP_CARD_PLACEHOLDER,
+  NO_EXPANSION_LEGEND,
+  noExpansionNoList,
   pageTitles,
   STATUTE_CITATION,
   STATUTE_LINK_TEXT,
   STATUTE_URL,
-  statesWithListText,
+  stateCountsText,
   TILE_MAP_HOME_LINK,
   learnMore,
   pageDescriptions,
@@ -41,7 +43,6 @@ onMounted(() => {
 })
 
 const states = computed(() => data.value?.items ?? [])
-const withList = computed(() => states.value.filter((s) => s.published !== null).length)
 
 const activeId = ref<string | null>(null)
 const activeState = computed(
@@ -52,11 +53,18 @@ const activeState = computed(
     null,
 )
 
-const legend = [
-  { key: 'published', label: 'List on this site' },
-  { key: 'announced', label: 'List announced, not on this site yet' },
-  { key: 'none', label: 'No list yet' },
-] as const
+/** States without Medicaid expansion and without a list: not counted as still to publish. */
+const noListNeeded = computed(() => states.value.filter(noExpansionNoList).length)
+
+// The key matches StateMap's fills; the grey hatch shows only when a state is drawn with it.
+const legend = computed(() => [
+  { key: 'published', label: 'List on this site', fillClass: 'fill-map-published' },
+  { key: 'announced', label: 'List announced, not on this site yet', fill: 'url(#legend-hatch)' },
+  { key: 'none', label: 'No list yet', fillClass: 'fill-map-none' },
+  ...(noListNeeded.value > 0
+    ? [{ key: 'no-expansion', label: NO_EXPANSION_LEGEND, fill: 'url(#legend-no-expansion)' }]
+    : []),
+])
 </script>
 
 <template>
@@ -79,7 +87,7 @@ const legend = [
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 id="states-heading" class="font-display text-2xl font-medium text-heading">States</h2>
-          <p v-if="data" class="text-muted-foreground">{{ statesWithListText(withList) }}</p>
+          <p v-if="data" class="text-muted-foreground">{{ stateCountsText(states) }}</p>
         </div>
         <div
           class="inline-flex rounded-md border border-input-border"
@@ -129,20 +137,32 @@ const legend = [
                       stroke-width="3"
                     />
                   </pattern>
+                  <pattern
+                    v-if="item.key === 'no-expansion'"
+                    id="legend-no-expansion"
+                    width="6"
+                    height="6"
+                    patternUnits="userSpaceOnUse"
+                    patternTransform="rotate(-45)"
+                  >
+                    <rect width="6" height="6" class="fill-map-none" />
+                    <line
+                      x1="0"
+                      y1="0"
+                      x2="0"
+                      y2="6"
+                      class="stroke-muted-foreground"
+                      stroke-width="1.5"
+                    />
+                  </pattern>
                   <rect
                     width="15"
                     height="15"
                     x="0.5"
                     y="0.5"
                     class="stroke-map-border"
-                    :class="
-                      item.key === 'published'
-                        ? 'fill-map-published'
-                        : item.key === 'none'
-                          ? 'fill-map-none'
-                          : ''
-                    "
-                    :fill="item.key === 'announced' ? 'url(#legend-hatch)' : undefined"
+                    :class="item.fillClass"
+                    :fill="item.fill"
                   />
                 </svg>
                 {{ item.label }}

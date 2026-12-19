@@ -6,15 +6,25 @@ import {
   pageDescriptions,
   pageTitles,
   type PublicStateSummary,
+  expansionNote,
   SOURCE_DATE_HEADING,
-  stateStatusLabels,
-  statesWithListText,
+  stateCountsText,
+  stateStatusText,
 } from '@mfcd/shared'
 
 import { Html, html } from '../html'
 import { type PageParts } from './shared'
 
 // The state list (`/states`). Moved from seo/pages.ts (2026-11-04).
+
+/** A state without Medicaid expansion: the note after its status, in words (no tooltip here). */
+function expansionCell(s: PublicStateSummary): Html | null {
+  const note = expansionNote({
+    medicaidExpansion: s.medicaidExpansion,
+    hasList: s.published !== null,
+  })
+  return note ? html`<br />${note}` : null
+}
 
 /** Every state with its status, entries and date: the home page and `/states`. */
 export function stateListTable(items: readonly PublicStateSummary[]): Html {
@@ -35,7 +45,7 @@ export function stateListTable(items: readonly PublicStateSummary[]): Html {
         (s) =>
           html`<tr>
             <th scope="row"><a href="/states/${s.slug}">${s.name}</a></th>
-            <td>${stateStatusLabels[s.status]}</td>
+            <td>${stateStatusText(s)}${expansionCell(s)}</td>
             <td>${s.published ? formatCount(s.published.totalEntries) : ''}</td>
             <td>${s.published?.sourceDate ? formatDay(s.published.sourceDate) : ''}</td>
           </tr>`,
@@ -45,7 +55,6 @@ export function stateListTable(items: readonly PublicStateSummary[]): Html {
 }
 
 export function statesPage(items: readonly PublicStateSummary[], origin: string): PageParts {
-  const withList = items.filter((s) => s.published !== null).length
   return {
     status: 200,
     title: pageTitles.states,
@@ -56,7 +65,7 @@ export function statesPage(items: readonly PublicStateSummary[], origin: string)
     jsonLd: [],
     dataUpdatedAt: dataLastUpdated(items),
     body: html`<h1>All states</h1>
-      <p>${statesWithListText(withList)}</p>
+      <p>${stateCountsText(items)}</p>
       <p>${ENTRY_DEFINITION}</p>
       ${stateListTable(items)}`,
   }

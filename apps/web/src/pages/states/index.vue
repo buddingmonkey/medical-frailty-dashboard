@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { pageTitles, statesWithListText, pageDescriptions } from '@mfcd/shared'
-import { computed } from 'vue'
+import { pageTitles, stateCountsText, pageDescriptions } from '@mfcd/shared'
 
 import StateTable from '../../components/home/StateTable.vue'
 import { usePageMeta } from '../../lib/page-meta'
@@ -10,7 +9,6 @@ import { usePublicStates } from '../../lib/public-states'
 
 usePageMeta({ title: pageTitles.states, description: pageDescriptions.states })
 const { data, isPending, isError } = usePublicStates()
-const withList = computed(() => data.value?.items.filter((s) => s.published !== null).length ?? 0)
 </script>
 
 <template>
@@ -18,7 +16,7 @@ const withList = computed(() => data.value?.items.filter((s) => s.published !== 
     <header class="max-w-prose space-y-3">
       <h1 class="font-display text-4xl font-medium text-heading">All states</h1>
       <p v-if="data">
-        {{ statesWithListText(withList) }}
+        {{ stateCountsText(data.items) }}
       </p>
     </header>
     <p v-if="isPending" class="text-muted-foreground">Loading…</p>

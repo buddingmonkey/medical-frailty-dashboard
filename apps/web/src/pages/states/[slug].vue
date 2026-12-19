@@ -14,6 +14,7 @@ import {
   formatDay,
   NO_SOURCE_DATE,
   noListText,
+  stateExpansionSentences,
   pageTitles,
   type Qualification,
   qualificationLabels,
@@ -29,7 +30,7 @@ import {
   REPORT_PROBLEM_URL,
   reportListText,
   pageDescriptions,
-  stateDescription,
+  stateMetaDescription,
 } from '@mfcd/shared'
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
@@ -53,11 +54,18 @@ const { data, error, isPending } = usePublicState(slug)
 const notFound = computed(() => error.value instanceof ApiError && error.value.status === 404)
 const state = computed(() => data.value?.state ?? null)
 const published = computed(() => state.value?.published ?? null)
+/** Medicaid expansion: empty for an expansion state (packages/shared/src/expansion.ts). */
+const expansionLines = computed(() =>
+  state.value ? stateExpansionSentences(state.value.name, state.value) : [],
+)
 usePageMeta(() =>
   notFound.value
     ? { title: pageTitles.notFound, description: pageDescriptions.notFound }
     : state.value
-      ? { title: pageTitles.state(state.value.name), description: stateDescription(state.value) }
+      ? {
+          title: pageTitles.state(state.value.name),
+          description: stateMetaDescription(state.value),
+        }
       : null,
 )
 
@@ -125,10 +133,16 @@ function categoryName(category: string, subcategory: string) {
     <header class="space-y-2">
       <p class="text-sm"><RouterLink to="/states" class="text-link">All states</RouterLink></p>
       <h1 class="font-display text-4xl font-medium text-heading">{{ state.name }}</h1>
+      <p v-if="published && expansionLines.length > 0" class="max-w-prose">
+        {{ expansionLines.join(' ') }}
+      </p>
     </header>
 
     <section v-if="!published" class="max-w-prose">
-      <p class="text-lg">{{ noListText(state.name, state.status === 'announced') }}</p>
+      <template v-if="expansionLines.length > 0">
+        <p v-for="line in expansionLines" :key="line" class="text-lg">{{ line }}</p>
+      </template>
+      <p v-else class="text-lg">{{ noListText(state.name, state.status === 'announced') }}</p>
       <p class="mt-3">
         {{ reportListText(state.name) }}
         <AboutLinkView :link="{ text: REPORT_LIST_LINK_TEXT, href: REPORT_PROBLEM_URL }" />

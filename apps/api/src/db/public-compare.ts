@@ -46,6 +46,7 @@ export async function publicCompare(
         id: states.id,
         slug: states.slug,
         name: states.name,
+        medicaidExpansion: states.medicaidExpansion,
         publishedVersionId: states.publishedVersionId,
       })
       .from(states)
@@ -103,6 +104,7 @@ export async function publicCompare(
         slug: s.slug,
         name: s.name,
         published: s.publishedVersionId !== null,
+        medicaidExpansion: s.medicaidExpansion,
       })),
       entries: rows.map(({ parents, stateFederal, suggestion, ...r }) => ({
         ...r,

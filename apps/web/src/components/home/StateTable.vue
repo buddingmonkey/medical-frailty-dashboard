@@ -5,10 +5,11 @@ import {
   formatDay,
   type PublicStateSummary,
   SOURCE_DATE_HEADING,
-  stateStatusLabels,
+  stateStatusText,
 } from '@mfcd/shared'
 import { RouterLink } from 'vue-router'
 
+import ExpansionMarker from '../states/ExpansionMarker.vue'
 import InfoTip from '../ui/InfoTip.vue'
 
 // The map's data as a table: for screen readers, small screens and anyone who prefers it.
@@ -36,8 +37,12 @@ defineProps<{ states: readonly PublicStateSummary[] }>()
         <tr v-for="s in states" :key="s.id" class="border-b border-border">
           <th scope="row" class="py-2 pr-4 font-normal">
             <RouterLink :to="`/states/${s.slug}`" class="text-link">{{ s.name }}</RouterLink>
+            <ExpansionMarker
+              :medicaid-expansion="s.medicaidExpansion"
+              :has-list="s.published !== null"
+            />
           </th>
-          <td class="py-2 pr-4">{{ stateStatusLabels[s.status] }}</td>
+          <td class="py-2 pr-4">{{ stateStatusText(s) }}</td>
           <td class="py-2 pr-4 text-right tabular-nums">
             {{ s.published ? formatCount(s.published.totalEntries) : '' }}
           </td>

@@ -22,6 +22,7 @@ const state = (id: string, name: string, share: number): OverviewState => ({
   id,
   slug: id.toLowerCase(),
   name,
+  medicaidExpansion: true,
   status: 'published',
   hasList: true,
   cells: [

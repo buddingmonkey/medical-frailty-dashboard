@@ -16,6 +16,7 @@ import { RouterLink } from 'vue-router'
 
 import CoverageLegend from '../compare/CoverageLegend.vue'
 import OverviewCellCard from '../compare/OverviewCellCard.vue'
+import ExpansionMarker from '../states/ExpansionMarker.vue'
 
 // The tile map (roadmap M5 step 8): one published unified category across the country, an
 // equal square per state on the US tile grid, with the overview's numbers and shades. The tiles
@@ -50,6 +51,7 @@ const payloads = computed(() => {
 })
 const caption = computed(() => (current.value ? tileMapCaption(current.value) : ''))
 const anyNotReviewed = computed(() => tiles.value.some((t) => t.notReviewed))
+const anyNoExpansion = computed(() => tiles.value.some((t) => t.shade === 'noexpansion'))
 
 // Whole class names, so Tailwind generates them (8 rows, 11 columns).
 const rowStart = [
@@ -82,6 +84,7 @@ const shade: Record<TileMapShade, string> = {
   low: 'bg-cover-low text-on-cover-low',
   none: 'hatch-none text-foreground',
   nolist: 'bg-cover-nolist text-muted-foreground',
+  noexpansion: 'hatch-no-expansion text-foreground',
 }
 
 const tileClass =
@@ -106,7 +109,7 @@ const tileClass =
           </optgroup>
         </select>
       </div>
-      <CoverageLegend />
+      <CoverageLegend :no-expansion="anyNoExpansion" />
     </div>
 
     <div role="group" :aria-label="caption" class="@container max-w-3xl">
@@ -165,6 +168,11 @@ const tileClass =
           <tr v-for="t in tiles" :key="t.id">
             <th scope="row" class="border-b border-border px-3 py-1 text-left font-normal">
               <RouterLink :to="`/states/${t.slug}`">{{ t.name }}</RouterLink>
+              <ExpansionMarker
+                v-if="t.expansionNote"
+                :medicaid-expansion="false"
+                :has-list="t.shade !== 'noexpansion'"
+              />
             </th>
             <td class="border-b border-border px-3 py-1">
               <RouterLink v-if="t.href" :to="t.href">{{ t.tableText }}</RouterLink>

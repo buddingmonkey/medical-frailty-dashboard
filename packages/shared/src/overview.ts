@@ -63,6 +63,8 @@ export const overviewStateSchema = z.object({
   status: stateStatusSchema,
   /** The state has a published list here. */
   hasList: z.boolean(),
+  /** Has adopted Medicaid expansion (`expansion.ts`). */
+  medicaidExpansion: z.boolean(),
   /** One per category, in `categories` order; empty when the state has no list. */
   cells: z.array(overviewCellSchema),
 })
