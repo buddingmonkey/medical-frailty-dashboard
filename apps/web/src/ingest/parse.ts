@@ -2,6 +2,7 @@ import {
   fileTypeFromName,
   guessColumnRoles,
   MAX_COLUMNS,
+  MAX_PART_NAME,
   MAX_ROWS,
   type RawRow,
   type RawTable,
@@ -28,7 +29,12 @@ export type ParseInput =
       /** Return the file's text in pages (for an AI assistant) instead of tables. */
       textOnly?: boolean
     }
-  | { kind: 'paste'; text: string }
+  | {
+      kind: 'paste'
+      text: string
+      /** The part name for the draft ("Page 321 (CPT/HCPCS)"); empty → "Pasted table". */
+      name?: string
+    }
 
 export interface ParseResult {
   tables: RawTable[]
@@ -305,12 +311,19 @@ export async function parseXlsx(
   return { tables, titles }
 }
 
+/** A pasted table's part name: the name given, trimmed and cut to the draft's limit. */
+function pastedTableName(name = ''): string {
+  const trimmed = name.trim().slice(0, MAX_PART_NAME).trim()
+  return trimmed === '' ? 'Pasted table' : trimmed
+}
+
 /** Text from bytes; TextDecoder drops a UTF-8 byte-order mark. */
 const decode = (bytes: Uint8Array) => new TextDecoder('utf-8').decode(bytes)
 
 export function parseSource(input: ParseInput): Promise<ParseResult> {
   return Promise.resolve().then(async (): Promise<ParseResult> => {
-    if (input.kind === 'paste') return delimitedResult(input.text, '\t', 'Pasted table')
+    if (input.kind === 'paste')
+      return delimitedResult(input.text, '\t', pastedTableName(input.name))
     if (input.textOnly) return { tables: [], pageTexts: await extractText(input) }
     switch (fileTypeFromName(input.name)) {
       case 'csv':

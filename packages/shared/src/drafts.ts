@@ -100,8 +100,10 @@ export const draftCreateSchema = z
     'A draft comes from a backup or from a version, not both.',
   )
 
+/** The longest part name a draft takes. */
+export const MAX_PART_NAME = 200
 /** A table or sheet of a source file ("Pages 2–294", "Sheet1"). */
-const part = z.string().trim().min(1).max(200)
+const part = z.string().trim().min(1).max(MAX_PART_NAME)
 
 /**
  * Body of `PUT /api/admin/drafts/:id/sources/:sourceId`: adds one part (table or sheet) of a

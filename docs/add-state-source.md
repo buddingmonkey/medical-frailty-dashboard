@@ -34,6 +34,11 @@ show the new citation right away.
 
 1. Choose the state and the same file. A PDF can take a few seconds. The file is read in your
    browser and not stored here; a draft cites only a file stored on Source files.
+   To fix a page the reader gets wrong, copy its cells from a spreadsheet into **Paste a
+   table** instead, header row first. Give it a **Part name** that says where it came from
+   (Nebraska: "Page 321 (CPT/HCPCS)"); left empty, the part is called "Pasted table". Sending
+   another paste with the same part name for the same source file replaces its rows, so give
+   each paste its own name.
 2. If the file has several tables (Nebraska: diagnoses, then a CPT/HCPCS page) or sheets, the
    **Table** list shows them. Each Excel sheet, and each PDF table with its own header, is its
    own table. Map and send each one; they go to the same draft, and sending a table again
@@ -74,6 +79,10 @@ The review table shows what needs you first.
   Medical Condition / Physical/IDD"): **Use the category as the state's federal category**
   copies it into each row's federal category cell, so a row keeps every category the state
   named. The button counts only rows whose category is made of federal categories.
+- **Rows that are not codes at all** (North Carolina's modifier codes, a page the PDF reader
+  got wrong): filter or search for them, then click **Drop the N rows shown**. It drops every
+  row the filters and search list, on every page of the table, not just the page you see. To
+  undo it, show **Dropped** and click **Restore** on each row you want back.
 - The review fixes some cells by itself, with a note: a code with a dot in a row labelled HCPCS
   or CPT reads as ICD-10-CM, and a cell that holds a code and its description (`R63.4
   Abnormal weight loss`, `A86 – Viral encephalitis`) or a stray dash (`0912 -`) is split.
