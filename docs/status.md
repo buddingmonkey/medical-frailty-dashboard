@@ -1,7 +1,6 @@
 # Status
 
-_Last updated: 2026-12-16. M0–M7 done. M8 steps 1–4, 6 and 7 (except the restore drill) done; steps 5 (usability gate)
-and 8 (go live) wait for the project lead. Production runs `v0.14.0` (copy a published version to a draft and edit it, 2026-12-03). New Hampshire loaded 2026-12-03 (DX qualification fixed in version 3). Eleven more state lists profiled 2026-12-16 and ready to load after `v0.15.0` (migration 0020, six code systems, PDF reader fixes)._
+_Last updated: 2026-12-19. M0–M7 done. M8 steps 1–4, 6 and 7 (except the restore drill) done; steps 5 (usability gate) and 8 (go live) wait for the project lead. Production runs `v0.15.1` (six more code systems, PDF reader fixes, revenue families, loading helpers). 16 state lists are published on production; eleven of them (WA, MI, OH, MA, ME, UT, NC, MN, NV new; MT, GA, NE updated) were loaded on 2026-12-19._
 
 The devlog (`docs/devlog/`) records how each step was built. This file keeps what is true now,
 what is still open, and the decisions behind it.
@@ -15,6 +14,13 @@ what is still open, and the decisions behind it.
   HCPCS) arrived 2026-11-21. The ingest code now reads it (NDC parsing, header below a title
   block, federal override by code system, migration 0018); it shipped in `v0.12.0`, and the project
   lead loaded it on production on 2026-11-22 (checked 2026-11-23) (`docs/devlog/2026-11-21-connecticut-ingest.md`). The whole site stays behind Cloudflare Access (the pre-launch gate) until go-live.
+- **Loaded 2026-12-19** on production, through the admin screens and `docs/load-batch-2026-12.md`:
+  Washington, Michigan, Ohio, Massachusetts (preliminary), Maine, Utah, North Carolina,
+  Minnesota and Nevada (a state draft) are new; Montana (v3), Georgia (v2), Nebraska (v2, the
+  December 2026 list with tiers) and Louisiana (v2, 30 MS-DRGs no longer stored as revenue codes)
+  were updated. Counts per state are in `docs/sources.md`. Coverage was rebuilt after the last
+  publish. **Not yet done for the new states:** comparison mappings and federal categories
+  (steps 7 and 8 of `docs/add-state-source.md`).
 - **Preview** is a test site with seed data and a gold "Preview site: test data" banner: 4 real
   states (up to 300 real entries each), 40 synthetic lists, 4 announced and 3 with no list
   (`apps/api/seed/seed.sql`, written by `pnpm db:seed:make`). Never seed production.
@@ -82,7 +88,9 @@ summary; the copy-state-data workflow does the same for its copy. Look there for
 | `v0.12.1` | 2026-11-25 | State field on the watch item form; Dependabot updates (wrangler 4.165, jsdom 31); ui-sdk age exemption removed |
 | `v0.13.0` | 2026-12-03 | Migration 0019: MS-DRG code system; stored check report capped for large lists |
 | `v0.13.1` | 2026-12-03 | Dependabot updates (wrangler 4.168, ui-sdk beta.18); overrides for minimatch, glob, cross-spawn, ws |
-| `v0.14.0` | 2026-12-03 | Copy a published version to a new draft; filter, bulk-change and edit its rows; "Qualification changed" in the diff (live) |
+| `v0.14.0` | 2026-12-03 | Copy a published version to a new draft; filter, bulk-change and edit its rows; "Qualification changed" in the diff |
+| `v0.15.0` | 2026-12-16 | Migration 0020: SNOMED CT, LOINC, ICD-10-PCS, place of service, type of bill, FDB MedID; PDF reader fixes; a standalone row wins over its twin on publish |
+| `v0.15.1` | 2026-12-19 | Migration 0021: 3-digit revenue codes read as families (`065X`); NDC padding, dotted codes never HCPCS, " / " federal split, bulk tier (live) |
 
 ## For the project lead
 
@@ -115,6 +123,15 @@ Open items, with the date each was raised. Close them here when done.
 - **Run getting-started.md on a fresh machine:** steps 5, 8 and 14 (GitHub, Claude Code
   sign-in) were never run; the Windows CI job covers only the scripts (2026-11-03).
 - **Try "Run maintenance now"** on preview (Backup and restore page; 2026-11-03).
+- **The 12 lists loaded on 2026-12-19** (2026-12-19): map their categories on
+  `/admin/categories` and `/admin/mappings` (steps 7 and 8). Utah has 48 categories named by tier;
+  Minnesota's "Tier 2 utilization codes" needs a choice; Nevada's "Serious or Complex Medical
+  Condition\*" (pregnancy) maps to serious or complex medical condition; Nebraska's 690 new codes
+  get suggestions from Indiana's list.
+- **Reader gaps found while loading** (2026-12-19): a PDF page whose header has one cell fewer
+  (Nebraska page 321) shifts every cell; the review has no bulk drop (North Carolina's 28 modifier
+  codes, Nebraska's 17 rows); a pasted table cannot be given a part name; the state-name check
+  matched "AK" in Minnesota's file.
 - **Legal review:** every provisional wording item and rule is in
   [`docs/legal-review.md`](legal-review.md). Add new items there.
 
