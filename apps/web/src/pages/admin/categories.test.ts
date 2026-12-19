@@ -287,6 +287,11 @@ describe('/admin/categories', () => {
       },
     ])
     expect(previews).toEqual([])
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        within(rowOf(table, 'SMI')).getByRole('button', { name: 'Confirm SMI' }),
+      )
+    })
   })
 
   it('previews one row’s change as a one-item remap before saving it', async () => {
@@ -311,6 +316,26 @@ describe('/admin/categories', () => {
     expect(await screen.findByText('Remapped 1 item in Louisiana.')).toBeTruthy()
     expect(remaps).toEqual([{ ...one, token: 'token-1' }])
     expect(saves).toEqual([])
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        within(rowOf(table, 'Miscellaneous')).getByRole('button', { name: /Miscellaneous$/ }),
+      )
+    })
+  })
+
+  it('returns focus to the row’s button when its preview is cancelled', async () => {
+    fakeApi()
+    const table = await open()
+    const row = rowOf(table, 'Miscellaneous')
+    await user.selectOptions(
+      within(row).getByLabelText('Federal category for Miscellaneous'),
+      'state_specific',
+    )
+    const button = within(row).getByRole('button', { name: 'Preview change for Miscellaneous' })
+    await user.click(button)
+    const region = await screen.findByRole('region', { name: 'Check the remap before saving' })
+    await user.click(within(region).getByRole('button', { name: 'Cancel' }))
+    expect(document.activeElement).toBe(button)
   })
 
   it('confirms every guess that moves no published entry at once, as many as the summary says', async () => {
