@@ -12,6 +12,7 @@ import mi from './fixtures/pdf-pages-mi.json'
 import mt from './fixtures/pdf-pages-mt.json'
 import mt2612 from './fixtures/pdf-pages-mt-2026-12.json'
 import ne from './fixtures/pdf-pages-ne.json'
+import ne2612 from './fixtures/pdf-pages-ne-2026-12.json'
 import nv from './fixtures/pdf-pages-nv.json'
 import ut from './fixtures/pdf-pages-ut.json'
 import utCentred from './fixtures/pdf-pages-ut-centred.json'
@@ -230,6 +231,92 @@ describe('Nebraska (contents page, chapters, CPT table)', () => {
     )
     expect(rowFor(cpt, '90947')?.['description']).toBe(
       'Dialysis procedure other than hemodialysis requiring repeated evaluations by a physician or other qualified health care professional, with or without substantial revision of dialysis prescription',
+    )
+  })
+})
+
+describe('Nebraska, December 2026 (a column empty on the page, codes at the right of their cell)', () => {
+  const { tables } = read(ne2612)
+  const table = tables[0]
+  const onPage = (page: number) =>
+    table?.rows.filter((r) => r.locator.startsWith(`page ${String(page)},`)) ?? []
+
+  it('reads the ICD-10-CM pages with all four columns', () => {
+    expect(tables.map((t) => [t.name, t.header])).toEqual([
+      ['Pages 2–321', ['Diagnosis code / CPT/HCPC code', 'Description', 'Tier', 'Condition title']],
+    ])
+    expect(rowFor(table, 'X832XXA')).toEqual({
+      'Diagnosis code / CPT/HCPC code': 'X832XXA',
+      Description: 'Intentional self-harm by exposure to extremes of cold, initial encounter',
+      Tier: '2',
+      'Condition title': 'External Causes of Morbidity (V00-Y99', // Clipped in the PDF.
+    })
+  })
+
+  it('keeps the CPT/HCPCS page in its columns, though it leaves Condition title empty', () => {
+    // Page 321 prints no condition titles, and some codes at the right edge of the code cell.
+    expect(onPage(321).map((r) => r.cells)).toEqual(
+      [
+        ['27220-27228', 'femur fx and hip socket', '2'],
+        ['27230-27248', 'Hip and femur fracture procedures', '2'],
+        ['22551-22899', 'Spinal procedures', '2'],
+        ['63001–63048', 'Decompression (laminectomy)', '2'],
+        ['63267–63291', 'Spinal cord procedures', '2'],
+        [
+          '90935',
+          'Hemodialysis procedure with single evaluation by a physician or other qualified health care professional',
+          '2',
+        ],
+        [
+          '90937',
+          'Hemodialysis procedure requiring repeated evaluations with or without substantial revisions of dialysis prescription',
+          '2',
+        ],
+        [
+          '90960',
+          'End-Stage Renal Disease related services monthly, for patients 20 years of age and older; with 4 or more face-to-face visits by a physician or other qualified health care professional',
+          '2',
+        ],
+        [
+          '90961',
+          'With 2-3 face-to face visits by a physician or other qualified health care professional',
+          '2',
+        ],
+        [
+          '90962',
+          'With 1 face-to face visits by a physician or other qualified health care professional',
+          '2',
+        ],
+        [
+          '90945',
+          'Dialysis procedure other than hemodialysis with single evaluation by a physician or other qualified health care professional',
+          '2',
+        ],
+        [
+          '90947',
+          'Dialysis procedure other than hemodialysis requiring repeated evaluations by a physician or other qualified health care professional, with or without substantial revision of dialysis prescription',
+          '2',
+        ],
+        ['E0466–E0471', '(BiPAP / ventilator)', '2'],
+        ['E1390–E1392', '(home oxygen)', '2'],
+        ['33927, 33928, 33929, 33935, 33945', '(heart transplant)', '2'],
+        ['32851–32854', 'Lung Transplant', '2'],
+        ['49082–49083', 'Abdominal Paracentesis', '2'],
+        ['32554-32557', 'thoracentesis', '2'],
+        ['37182–37183', 'TIPS Procedure (Transjugular intrahepatic portosystemic shunt)', '2'],
+        ['47135', 'Liver Transplant', '2'],
+        ['33230 and 33240', 'insertion of the generator', '2'],
+        ['33225', '(Cardiac Resynchronization Therapy-D)', '2'],
+        ['33249', '(Implantable Cardioverter Defibrillator insertion)', '2'],
+        ['33975–33983', '(Ventricular Assist Device/LVAD)', '2'],
+        ['33990-33995', 'PVAD', '2'],
+        [
+          'T2042, X2042, T2043, T2044, T2045.',
+          'Hospice care (home, assisted living, SNF, inpatient, respite, etc.)',
+          '2',
+        ],
+        ['E1037-E1224 and E1229-E1295', 'wheelchairs', '2'],
+      ].map((cells) => [...cells, '']),
     )
   })
 })
