@@ -1,4 +1,4 @@
-import { expansionNote, NO_EXPANSION_STATUS, NO_EXPANSION_TEXT } from './expansion'
+import { expansionNote, NO_EXPANSION_MARKER } from './expansion'
 import {
   coverageBand,
   type CoverageBand,
@@ -177,11 +177,11 @@ export function tileMapTiles(
           name,
           slug,
           text: TILE_MAP_NOT_NEEDED,
-          tableText: NO_EXPANSION_STATUS,
+          tableText: NO_EXPANSION_MARKER,
           shade: 'noexpansion',
           notReviewed: false,
           href: null,
-          label: `${name}, ${category.label}: ${NO_EXPANSION_STATUS}. ${NO_EXPANSION_TEXT}`,
+          label: `${name}, ${category.label}: ${NO_EXPANSION_MARKER}`,
           expansionNote: note,
         }
       }

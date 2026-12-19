@@ -3,14 +3,14 @@ import { describe, expect, it } from 'vitest'
 import {
   expansionNote,
   listedWithoutExpansionText,
-  NO_EXPANSION_LIST_LATER,
+  NO_EXPANSION_MARKER,
   NO_EXPANSION_OWN_PROGRAM_TEXT,
   NO_EXPANSION_TEXT,
-  NO_EXPANSION_STATUS,
   noExpansionNoList,
   stateCountsText,
   stateExpansionSentences,
   stateMetaDescription,
+  stateOptionText,
   stateStatusText,
   statesWithoutExpansionText,
 } from './expansion'
@@ -36,10 +36,6 @@ describe('expansionNote', () => {
       'Has not adopted Medicaid expansion. This list is from the state’s own program.',
     )
   })
-
-  it('tells the state page a list may come later', () => {
-    expect(NO_EXPANSION_LIST_LATER).toMatch(/adopts expansion and publishes one/)
-  })
 })
 
 describe('noExpansionNoList', () => {
@@ -51,20 +47,17 @@ describe('noExpansionNoList', () => {
 })
 
 describe('statesWithoutExpansionText', () => {
-  it('counts the states that need no list, in a sentence', () => {
-    expect(statesWithoutExpansionText(1)).toBe(
-      '1 state has not adopted Medicaid expansion and has no list, so it does not need one.',
-    )
-    expect(statesWithoutExpansionText(9)).toBe(
-      '9 states have not adopted Medicaid expansion and have no list, so they do not need one.',
-    )
+  it('counts the states without expansion, in a sentence', () => {
+    expect(statesWithoutExpansionText(1)).toBe('1 state has not adopted Medicaid expansion.')
+    expect(statesWithoutExpansionText(9)).toBe('9 states have not adopted Medicaid expansion.')
   })
 })
 
 describe('stateStatusText', () => {
-  it('says no list is needed only for a state without expansion and without a list', () => {
+  it('says no Medicaid expansion only for a state without expansion and without a list', () => {
     const base = { status: 'none', medicaidExpansion: false, published: null } as const
-    expect(stateStatusText(base)).toBe(NO_EXPANSION_STATUS)
+    expect(stateStatusText(base)).toBe('No Medicaid expansion')
+    expect(NO_EXPANSION_MARKER).toBe('No Medicaid expansion')
     expect(stateStatusText({ ...base, medicaidExpansion: true })).toBe('No list yet')
     expect(stateStatusText({ ...base, status: 'published', published: {} })).toBe(
       'List on this site',
@@ -73,7 +66,7 @@ describe('stateStatusText', () => {
 })
 
 describe('stateCountsText', () => {
-  it('adds the states that need no list only when there are any', () => {
+  it('adds the states without expansion, list or not, only when there are any', () => {
     const listed = { medicaidExpansion: true, published: {} }
     const none = { medicaidExpansion: true, published: null }
     const notNeeded = { medicaidExpansion: false, published: null }
@@ -82,18 +75,17 @@ describe('stateCountsText', () => {
       '1 of the 50 states and DC have a list on this site.',
     )
     expect(stateCountsText([listed, own, notNeeded, notNeeded])).toBe(
-      '2 of the 50 states and DC have a list on this site. 2 states have not adopted Medicaid ' +
-        'expansion and have no list, so they do not need one.',
+      '2 of the 50 states and DC have a list on this site. 3 states have not adopted Medicaid ' +
+        'expansion.',
     )
   })
 })
 
 describe('stateExpansionSentences', () => {
-  it('names the state, and promises a list only when there is none', () => {
+  it('names the state in the note', () => {
     expect(stateExpansionSentences('Texas', { medicaidExpansion: false, published: null })).toEqual(
       [
         'Texas has not adopted Medicaid expansion, so it does not need to exempt medically frail members.',
-        NO_EXPANSION_LIST_LATER,
       ],
     )
     expect(stateExpansionSentences('Georgia', { medicaidExpansion: false, published: {} })).toEqual(
@@ -118,11 +110,20 @@ describe('stateMetaDescription', () => {
     } as const
     expect(stateMetaDescription(tx)).toBe(
       'Texas has not adopted Medicaid expansion, so it does not need to exempt medically frail ' +
-        `members. ${NO_EXPANSION_LIST_LATER}`,
+        'members.',
     )
     expect(stateMetaDescription({ ...tx, medicaidExpansion: true })).toBe(
       'This site knows of no published medical frailty code list for Texas.',
     )
+  })
+})
+
+describe('stateOptionText', () => {
+  it('adds the expansion fact to a state picker option, list or not', () => {
+    expect(stateOptionText({ name: 'Texas', medicaidExpansion: false })).toBe(
+      'Texas (no Medicaid expansion)',
+    )
+    expect(stateOptionText({ name: 'Ohio', medicaidExpansion: true })).toBe('Ohio')
   })
 })
 

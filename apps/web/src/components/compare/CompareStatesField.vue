@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { COMPARE_STATES, compareStatesSummary, sortStateIds } from '@mfcd/shared'
+import { COMPARE_STATES, compareStatesSummary, sortStateIds, stateOptionText } from '@mfcd/shared'
 import { computed, ref, useId } from 'vue'
 
 // The states to compare (project lead, 2026-11-13), as GOV.UK's "option select" and the search
@@ -8,7 +8,7 @@ import { computed, ref, useId } from 'vue'
 
 const props = defineProps<{
   /** The states that can be chosen (those with a list), by name. */
-  choices: readonly { id: string; name: string }[]
+  choices: readonly { id: string; name: string; medicaidExpansion: boolean }[]
   legend: string
 }>()
 const states = defineModel<string[]>('states', { required: true })
@@ -92,7 +92,7 @@ const valueOf = (e: Event) => (e.target as HTMLInputElement).value
                 class="size-4"
                 :checked="states.includes(s.id)"
                 @change="toggle(s.id, checkedOf($event))"
-              />{{ s.name }}
+              />{{ stateOptionText(s) }}
             </label>
           </li>
         </ul>

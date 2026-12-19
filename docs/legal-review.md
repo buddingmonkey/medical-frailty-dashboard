@@ -260,17 +260,21 @@ drawn with a grey diagonal hatch on the maps, and is not counted among the state
 publish. A state that has not adopted expansion but published a list anyway shows its list like
 any other state. The wording (in `packages/shared/src/expansion.ts`):
 
+The project lead (2026-12-19, second pass): say the fact once per row or view; explanations stay
+in the marker's tooltip.
+
 - Marker beside a state's name (its tooltip holds one of the two sentences below): "No Medicaid
-  expansion".
+  expansion". Not shown in a row whose status cell already says it (a state without a list).
 - No list: "Has not adopted Medicaid expansion, so it does not need to exempt medically frail
-  members." On the state page, with the state's name first, then: "A list will be added here if
-  the state adopts expansion and publishes one."
+  members." On the map's card, and on the state page with the state's name first.
 - A published list: "Has not adopted Medicaid expansion. This list is from the state’s own
   program."
-- Status in tables and on the map's card: "No list needed". Map key: "No Medicaid expansion, no
-  list needed".
+- Status in tables, and the map key: "No Medicaid expansion". The map's name for such a state:
+  "Texas: No Medicaid expansion".
+- State pickers (a native option holds no tooltip): "Texas (no Medicaid expansion)", for every
+  state without expansion, list or not.
 - Home page and All states, after the count of lists: "N states have not adopted Medicaid
-  expansion and have no list, so they do not need one."
+  expansion." It counts every such state, with a list or not.
 - Under a search result: "Georgia has not adopted Medicaid expansion; its list is from the state’s
   own program." (or the plural, "their lists are from the states’ own programs").
 

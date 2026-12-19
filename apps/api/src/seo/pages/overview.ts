@@ -5,7 +5,7 @@ import {
   OVERVIEW_DESCRIPTION,
   OVERVIEW_HEADING,
   OVERVIEW_INTRO,
-  NO_EXPANSION_STATUS,
+  NO_EXPANSION_MARKER,
   OVERVIEW_NO_LIST,
   OVERVIEW_NOT_REVIEWED,
   OVERVIEW_OVERALL_HEADING,
@@ -88,16 +88,16 @@ export function overviewPage(
           </thead>
           <tbody>
             ${rows.map((s) => {
-              const head = html`<th scope="row">${stateLinkHtml(s, s.hasList)}</th>`
-              const noListText = s.medicaidExpansion ? OVERVIEW_NO_LIST : NO_EXPANSION_STATUS
               if (!s.hasList) {
+                // The cell says "No Medicaid expansion" once: no note beside the name as well.
+                const noListText = s.medicaidExpansion ? OVERVIEW_NO_LIST : NO_EXPANSION_MARKER
                 return html`<tr>
-                  ${head}
+                  <th scope="row"><a href="/states/${s.slug}">${s.name}</a></th>
                   <td colspan="${categories.length + 1}">${noListText}</td>
                 </tr>`
               }
               return html`<tr>
-                ${head}
+                <th scope="row">${stateLinkHtml(s, true)}</th>
                 ${categories.map((c, i) => {
                   const cell = s.cells[i]
                   if (!cell) return html`<td></td>`

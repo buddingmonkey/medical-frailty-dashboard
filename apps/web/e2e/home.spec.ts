@@ -58,16 +58,14 @@ test('a state without Medicaid expansion and without a list is hatched grey, wit
   await page.goto('/')
   const map = page.getByRole('group', { name: MAP })
   const wy = map.getByRole('link', {
-    name: 'Wyoming: no list needed, has not adopted Medicaid expansion',
+    name: 'Wyoming: No Medicaid expansion',
   })
   await expect(wy).toHaveCount(1)
   const fill = await wy.locator('path').getAttribute('fill')
   expect(fill).toMatch(/^url\(#.+\)$/)
   const patternId = (fill ?? '').slice(5, -1)
   await expect(page.locator(`pattern[id="${patternId}"]`)).toHaveCount(1)
-  await expect(page.getByRole('list', { name: 'Map key' })).toContainText(
-    'No Medicaid expansion, no list needed',
-  )
+  await expect(page.getByRole('list', { name: 'Map key' })).toContainText('No Medicaid expansion')
   expect(await seriousA11yViolations(page)).toEqual([])
 })
 

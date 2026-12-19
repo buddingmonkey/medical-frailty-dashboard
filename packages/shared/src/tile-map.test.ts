@@ -195,11 +195,11 @@ describe('tileMapTiles and Medicaid expansion', () => {
     const al = tileMapTiles(noExpansion, psychoses).find((t) => t.id === 'AL')
     expect(al).toMatchObject({
       text: 'Not needed',
-      tableText: 'No list needed',
+      tableText: 'No Medicaid expansion',
       shade: 'noexpansion',
       href: null,
       expansionNote: NO_EXPANSION_TEXT,
-      label: `Alabama, Psychoses: No list needed. ${NO_EXPANSION_TEXT}`,
+      label: 'Alabama, Psychoses: No Medicaid expansion',
     })
   })
 

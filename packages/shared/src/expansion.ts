@@ -20,7 +20,11 @@ export interface ExpansionFacts {
   hasList: boolean
 }
 
-/** The marker's visible words beside a state's name. */
+/**
+ * The words for a state without expansion: the marker beside its name, the map key, and the
+ * status of a state without a list in tables and the map's card. Said once per row or view
+ * (project lead, 2026-12-19): a row with this status shows no marker beside the name.
+ */
 export const NO_EXPANSION_MARKER = 'No Medicaid expansion'
 
 /** A state without expansion and without a list: the note and the marker's tooltip. */
@@ -31,23 +35,13 @@ export const NO_EXPANSION_TEXT =
 export const NO_EXPANSION_OWN_PROGRAM_TEXT =
   'Has not adopted Medicaid expansion. This list is from the state’s own program.'
 
-/** On the state page of a state without expansion and without a list, after the note. */
-export const NO_EXPANSION_LIST_LATER =
-  'A list will be added here if the state adopts expansion and publishes one.'
-
-/** The map key entry for the grey diagonal hatch. */
-export const NO_EXPANSION_LEGEND = 'No Medicaid expansion, no list needed'
-
-/** The status of a state without expansion and without a list, in tables and the map's card. */
-export const NO_EXPANSION_STATUS = 'No list needed'
-
 /** A state's status words: `stateStatusLabels`, except for a state that needs no list. */
 export function stateStatusText(s: {
   status: StateStatus
   medicaidExpansion: boolean
   published: object | null
 }): string {
-  return noExpansionNoList(s) ? NO_EXPANSION_STATUS : stateStatusLabels[s.status]
+  return noExpansionNoList(s) ? NO_EXPANSION_MARKER : stateStatusLabels[s.status]
 }
 
 /** The note for a state, or null when it has adopted expansion. */
@@ -64,30 +58,36 @@ export function noExpansionNoList(s: {
   return !s.medicaidExpansion && s.published === null
 }
 
-/** Under the home page's count of lists, when some states need none. */
+/** After the home page's count of lists, when some states have not adopted expansion. */
 export function statesWithoutExpansionText(n: number): string {
   return n === 1
-    ? '1 state has not adopted Medicaid expansion and has no list, so it does not need one.'
-    : `${formatCount(n)} states have not adopted Medicaid expansion and have no list, so they do not need one.`
+    ? '1 state has not adopted Medicaid expansion.'
+    : `${formatCount(n)} states have not adopted Medicaid expansion.`
+}
+
+/** A state's words in a picker (a native option holds no tooltip): the name, and no expansion. */
+export function stateOptionText(s: { name: string; medicaidExpansion: boolean }): string {
+  return s.medicaidExpansion ? s.name : `${s.name} (no Medicaid expansion)`
 }
 
 /**
  * The count line on the home page and `/states`, in the Vue pages and the server-rendered HTML:
- * how many states have a list, then, when any, how many need none. States without expansion
- * and without a list are never counted as still to publish.
+ * how many states have a list, then, when any, how many have not adopted expansion (with a
+ * list or not, so the number is true). States without expansion and without a list are never
+ * counted as still to publish.
  */
 export function stateCountsText(
   items: readonly { medicaidExpansion: boolean; published: object | null }[],
 ): string {
   const withList = items.filter((s) => s.published !== null).length
-  const noneNeeded = items.filter(noExpansionNoList).length
+  const withoutExpansion = items.filter((s) => !s.medicaidExpansion).length
   const counts = statesWithListText(withList)
-  return noneNeeded > 0 ? `${counts} ${statesWithoutExpansionText(noneNeeded)}` : counts
+  return withoutExpansion > 0 ? `${counts} ${statesWithoutExpansionText(withoutExpansion)}` : counts
 }
 
 /**
  * The state page's sentences, in the Vue page and the server-rendered HTML: the note with the
- * state's name, and, without a list, that one will be added. Empty for an expansion state.
+ * state's name. Empty for an expansion state.
  */
 export function stateExpansionSentences(
   name: string,
@@ -98,8 +98,7 @@ export function stateExpansionSentences(
     hasList: s.published !== null,
   })
   if (note === null) return []
-  const sentence = `${name} ${note.charAt(0).toLowerCase()}${note.slice(1)}`
-  return s.published === null ? [sentence, NO_EXPANSION_LIST_LATER] : [sentence]
+  return [`${name} ${note.charAt(0).toLowerCase()}${note.slice(1)}`]
 }
 
 /** A state page's meta description: `stateDescription`, or the expansion sentences without a list. */

@@ -114,7 +114,7 @@ function drillBody(url: URL, universeSize = 6): DrillResponse {
     states: [
       { id: 'GA', slug: 'ga', name: 'Georgia', medicaidExpansion: true },
       { id: 'LA', slug: 'la', name: 'Louisiana', medicaidExpansion: true },
-      { id: 'MT', slug: 'mt', name: 'Montana', medicaidExpansion: true },
+      { id: 'MT', slug: 'mt', name: 'Montana', medicaidExpansion: false },
     ],
     systems: ['icd10cm', 'hcpcs'],
     query: { show, system: null, all, focus },
@@ -323,6 +323,16 @@ describe('category drill-down', () => {
         'This category has no reference list, so only codes some state includes are shown.',
       ),
     ).toBeTruthy()
+  })
+
+  it('says in the focus picker which states have not adopted Medicaid expansion', async () => {
+    await renderRoute('/compare/serious-mental-illness')
+    await table()
+    expect(
+      within(screen.getByLabelText('Focus state'))
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['None', 'Georgia', 'Louisiana', 'Montana (no Medicaid expansion)'])
   })
 
   it('adds the focus state’s column, in the M4 words', async () => {

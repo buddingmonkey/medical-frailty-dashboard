@@ -169,9 +169,9 @@ const tileClass =
             <th scope="row" class="border-b border-border px-3 py-1 text-left font-normal">
               <RouterLink :to="`/states/${t.slug}`">{{ t.name }}</RouterLink>
               <ExpansionMarker
-                v-if="t.expansionNote"
+                v-if="t.expansionNote && t.shade !== 'noexpansion'"
                 :medicaid-expansion="false"
-                :has-list="t.shade !== 'noexpansion'"
+                :has-list="true"
               />
             </th>
             <td class="border-b border-border px-3 py-1">
