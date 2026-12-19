@@ -202,6 +202,24 @@ describe('findNamedStates', () => {
     { id: 'WV', name: 'West Virginia' },
   ]
 
+  it('does not read Alaska in “Alaska Native”, but still finds Alaska on its own', () => {
+    const withAlaska = [...states, { id: 'AK', name: 'Alaska' }]
+    // Minnesota's workbook: H.R.1 exempts American Indian and Alaska Native members.
+    expect(
+      findNamedStates(
+        [
+          ' - An American Indian or Alaska Native,',
+          'AMERICAN INDIAN AND ALASKA NATIVES',
+          'alaska native-owned',
+        ],
+        withAlaska,
+      ),
+    ).toEqual([])
+    expect(findNamedStates(['Alaska Medicaid frailty list'], withAlaska)).toEqual(['AK'])
+    expect(findNamedStates(['Alaska Nativity Hospital'], withAlaska)).toEqual(['AK'])
+    expect(findNamedStates(['Alaska Native members; State of Alaska'], withAlaska)).toEqual(['AK'])
+  })
+
   it('finds whole state names in titles and headers', () => {
     expect(findNamedStates(['DPHHS Montana Medically Frail Condition List'], states)).toEqual([
       'MT',

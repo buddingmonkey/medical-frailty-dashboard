@@ -383,6 +383,28 @@ describe('/admin/ingest', () => {
     ])
   })
 
+  it('checks only the table being sent for state names, not the other sheets', async () => {
+    fakeApi()
+    server.use(
+      http.get('/api/admin/ai-cleanup', () => HttpResponse.json({ enabled: false, model: null })),
+    )
+    await start()
+    // A second table (as from another sheet) names Montana.
+    const panel = screen.getByRole('group', { name: 'Get help from an AI assistant' })
+    await user.click(within(panel).getByText('Get help from an AI assistant'))
+    await user.click(within(panel).getByRole('button', { name: 'Prepare the prompt' }))
+    await user.click(await within(panel).findByLabelText('The assistant’s answer'))
+    await user.paste('{"rows":[{"code":"F20.0","description":"Montana schizophrenia"}]}')
+    await user.click(within(panel).getByRole('button', { name: 'Read the answer' }))
+    expect(await screen.findByText(/The file names these states: MT\./)).toBeTruthy()
+
+    // The pasted table names no state: Montana's sheet is not sent, so it is not checked.
+    await user.selectOptions(screen.getByLabelText('Sheet'), '0')
+    await waitFor(() => {
+      expect(screen.queryByText(/The file names these states/)).toBeNull()
+    })
+  })
+
   it('reads an AI assistant’s answer for a file it cannot read, then maps it', async () => {
     fakeApi()
     server.use(
