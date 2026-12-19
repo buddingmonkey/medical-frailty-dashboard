@@ -1,4 +1,11 @@
-import type { OverviewCell, OverviewState, PublicOverviewResponse } from '@mfcd/shared'
+import {
+  NO_EXPANSION_LEGEND,
+  NO_EXPANSION_OWN_PROGRAM_TEXT,
+  NO_EXPANSION_TEXT,
+  type OverviewCell,
+  type OverviewState,
+  type PublicOverviewResponse,
+} from '@mfcd/shared'
 import { screen, waitFor, within } from '@testing-library/vue'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -27,6 +34,7 @@ const state = (id: string, name: string, cells: OverviewCell[] = []): OverviewSt
   id,
   slug: id.toLowerCase(),
   name,
+  medicaidExpansion: true,
   status: cells.length > 0 ? 'published' : 'none',
   hasList: cells.length > 0,
   cells,
@@ -162,6 +170,45 @@ describe('the tile map', () => {
     expect(text('Alabama')).toBe('No list on this site yet')
     expect(within(table).getByRole('link', { name: '100%' }).getAttribute('href')).toBe(
       '/compare/alcohol-use?focus=MT',
+    )
+  })
+})
+
+describe('the tile map and Medicaid expansion', () => {
+  it('hatches a state without expansion and without a list grey, says why, and keys it', async () => {
+    server.use(
+      http.get('/api/public/overview', () =>
+        HttpResponse.json({
+          ...overview,
+          states: overview.states.map((s) =>
+            s.id === 'MT' ? s : { ...s, medicaidExpansion: false },
+          ),
+        }),
+      ),
+    )
+    await renderRoute('/compare/map')
+
+    const map = await screen.findByRole('group', { name: ALCOHOL_MAP })
+    const al = within(map).getByText(`Alabama, Alcohol use: No list needed. ${NO_EXPANSION_TEXT}`)
+    expect(al.closest('li')?.className).toContain('hatch-no-expansion')
+    // A published list wins: Nebraska keeps its tile, and its name carries the note.
+    const ne = within(map).getByRole('link', {
+      name: `Nebraska, Alcohol use: 0%, none listed. ${NO_EXPANSION_OWN_PROGRAM_TEXT}`,
+    })
+    expect(ne.closest('li')?.className).toContain('hatch-none')
+    expect(screen.getByRole('list', { name: 'Legend' }).textContent).toContain(NO_EXPANSION_LEGEND)
+
+    const table = screen.getByRole('table', { name: ALCOHOL_MAP })
+    const alRow = within(table).getByRole('row', { name: /^Alabama/ })
+    expect(alRow.textContent).toContain('No list needed')
+    expect(within(alRow).getByRole('button', { name: 'No Medicaid expansion' })).toBeTruthy()
+  })
+
+  it('leaves the legend alone when every state has adopted expansion', async () => {
+    await renderRoute('/compare/map')
+    await screen.findByRole('group', { name: ALCOHOL_MAP })
+    expect(screen.getByRole('list', { name: 'Legend' }).textContent).not.toContain(
+      NO_EXPANSION_LEGEND,
     )
   })
 })

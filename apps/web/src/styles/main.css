@@ -225,6 +225,16 @@
   );
 }
 
+/* A state without Medicaid expansion and without a list (packages/shared/src/expansion.ts):
+   grey lines the other way from hatch-none, in existing tokens, on the tile map. */
+@utility hatch-no-expansion {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--color-cover-nolist) 0 5px,
+    var(--color-muted-foreground) 5px 6px
+  );
+}
+
 /* The test-site banner the Worker adds to every HTML page outside production
    (apps/api/src/middleware/environment-banner.ts). Gold with navy text: 9:1 in both themes. */
 .env-banner {

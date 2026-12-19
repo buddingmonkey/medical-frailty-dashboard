@@ -1,3 +1,4 @@
+import { expansionNote, NO_EXPANSION_STATUS, NO_EXPANSION_TEXT } from './expansion'
 import {
   coverageBand,
   type CoverageBand,
@@ -99,11 +100,16 @@ export const usTileLayout: readonly TileMapPlace[] = [
 
 /** A tile's short text for a state without a list (the table says `OVERVIEW_NO_LIST`). */
 export const TILE_MAP_NO_LIST = 'No list'
+/** A tile's short text for a state without Medicaid expansion and without a list. */
+export const TILE_MAP_NOT_NEEDED = 'Not needed'
 /** A tile's text for a state with a list but no entry in the category. */
 export const TILE_MAP_NONE = 'None'
 
-/** The overview's four bands, plus the shade of a state without a list. */
-export type TileMapShade = CoverageBand | 'nolist'
+/**
+ * The overview's four bands, plus the shade of a state without a list, and the grey hatch of a
+ * state without Medicaid expansion and without a list (`expansion.ts`).
+ */
+export type TileMapShade = CoverageBand | 'nolist' | 'noexpansion'
 
 export interface TileMapTile extends TileMapPlace {
   slug: string
@@ -118,6 +124,8 @@ export interface TileMapTile extends TileMapPlace {
   href: string | null
   /** The accessible name: the state, the category and the full text. */
   label: string
+  /** The Medicaid expansion note (`expansionNote`); null for an expansion state. */
+  expansionNote: string | null
 }
 
 /** One value of a URL parameter (the first when repeated), as Vue Router or Hono give them. */
@@ -160,6 +168,23 @@ export function tileMapTiles(
       const name = state?.name ?? p.name
       const slug = state?.slug ?? p.id.toLowerCase()
       const cell = state?.hasList ? state.cells[index] : undefined
+      const note = state
+        ? expansionNote({ medicaidExpansion: state.medicaidExpansion, hasList: state.hasList })
+        : null
+      if (state && !state.hasList && note !== null) {
+        return {
+          ...p,
+          name,
+          slug,
+          text: TILE_MAP_NOT_NEEDED,
+          tableText: NO_EXPANSION_STATUS,
+          shade: 'noexpansion',
+          notReviewed: false,
+          href: null,
+          label: `${name}, ${category.label}: ${NO_EXPANSION_STATUS}. ${NO_EXPANSION_TEXT}`,
+          expansionNote: note,
+        }
+      }
       if (!state || !cell) {
         return {
           ...p,
@@ -171,6 +196,7 @@ export function tileMapTiles(
           notReviewed: false,
           href: null,
           label: `${name}, ${category.label}: ${OVERVIEW_NO_LIST}`,
+          expansionNote: note,
         }
       }
       const none = cell.entries === 0
@@ -183,7 +209,11 @@ export function tileMapTiles(
         shade: coverageBand(cell.share),
         notReviewed: overviewCellNotReviewed(cell),
         href: overviewDrillDownPath(category.slug, p.id),
-        label: overviewCellLabel(name, category, cell),
+        label:
+          note === null
+            ? overviewCellLabel(name, category, cell)
+            : `${overviewCellLabel(name, category, cell)}. ${note}`,
+        expansionNote: note,
       }
     })
     .sort((a, b) => a.name.localeCompare(b.name, 'en'))

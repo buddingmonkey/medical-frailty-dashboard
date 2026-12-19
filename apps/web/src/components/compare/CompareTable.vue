@@ -13,6 +13,7 @@ import {
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 
+import ExpansionMarker from '../states/ExpansionMarker.vue'
 import QualificationBadge from './QualificationBadge.vue'
 
 // The aligned table: a row per code, a column per state (roadmap M4 step 2).
@@ -44,6 +45,7 @@ const tone: Record<CompareCell['status'], string> = {
           <th scope="col" class="min-w-56 px-3 py-2">Description</th>
           <th v-for="s in data.states" :key="s.id" scope="col" class="min-w-44 px-3 py-2">
             <RouterLink :to="`/states/${s.slug}`" class="text-link">{{ s.name }}</RouterLink>
+            <ExpansionMarker :medicaid-expansion="s.medicaidExpansion" :has-list="s.published" />
           </th>
         </tr>
       </thead>

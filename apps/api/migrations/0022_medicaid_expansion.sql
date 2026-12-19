@@ -1,0 +1,1 @@
+ALTER TABLE `states` ADD `medicaid_expansion` integer DEFAULT true NOT NULL;

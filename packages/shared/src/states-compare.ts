@@ -122,6 +122,8 @@ export const statesCompareStateSchema = z.object({
   slug: z.string().regex(/^[a-z]{2}$/),
   name: z.string(),
   hasList: z.boolean(),
+  /** Has adopted Medicaid expansion (`expansion.ts`). */
+  medicaidExpansion: z.boolean(),
 })
 export type StatesCompareState = z.infer<typeof statesCompareStateSchema>
 

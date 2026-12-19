@@ -53,7 +53,10 @@ const pin = async (path: string) => {
 
 beforeAll(async () => {
   await seedStatesCompare()
-  await db.insert(states).values({ id: 'TX', slug: 'tx', name: 'Texas', fips: '48' })
+  // TX has not adopted Medicaid expansion, so every response pins the flag both ways.
+  await db
+    .insert(states)
+    .values({ id: 'TX', slug: 'tx', name: 'Texas', fips: '48', medicaidExpansion: false })
   await db.insert(refCodes).values(
     ['E0600', 'E0605', 'E0610', 'E0611'].map((codeNorm) => ({
       codeSystem: 'hcpcs' as const,

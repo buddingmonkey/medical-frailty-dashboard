@@ -5,6 +5,7 @@ import {
   OVERVIEW_DESCRIPTION,
   OVERVIEW_HEADING,
   OVERVIEW_INTRO,
+  NO_EXPANSION_STATUS,
   OVERVIEW_NO_LIST,
   OVERVIEW_NOT_REVIEWED,
   OVERVIEW_OVERALL_HEADING,
@@ -22,7 +23,7 @@ import {
 } from '@mfcd/shared'
 
 import { Html, html } from '../html'
-import { compareTabsHtml, learnMoreHtml, pageJsonLd, type PageParts } from './shared'
+import { compareTabsHtml, stateLinkHtml, learnMoreHtml, pageJsonLd, type PageParts } from './shared'
 
 // The coverage overview. Moved from seo/pages.ts (2026-11-04).
 
@@ -87,11 +88,12 @@ export function overviewPage(
           </thead>
           <tbody>
             ${rows.map((s) => {
-              const head = html`<th scope="row"><a href="/states/${s.slug}">${s.name}</a></th>`
+              const head = html`<th scope="row">${stateLinkHtml(s, s.hasList)}</th>`
+              const noListText = s.medicaidExpansion ? OVERVIEW_NO_LIST : NO_EXPANSION_STATUS
               if (!s.hasList) {
                 return html`<tr>
                   ${head}
-                  <td colspan="${categories.length + 1}">${OVERVIEW_NO_LIST}</td>
+                  <td colspan="${categories.length + 1}">${noListText}</td>
                 </tr>`
               }
               return html`<tr>

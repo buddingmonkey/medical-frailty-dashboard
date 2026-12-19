@@ -10,6 +10,7 @@ import {
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 
+import ExpansionMarker from '../states/ExpansionMarker.vue'
 import DrillCellView from './DrillCellView.vue'
 
 // The comparison table (roadmap M5 step 7): a body per unified category, whose header row
@@ -43,6 +44,7 @@ const names = computed(() => new Map(props.data.states.map((s) => [s.id, s.name]
           <th scope="col" class="min-w-40 px-3 py-2">Description</th>
           <th v-for="s in data.states" :key="s.id" scope="col" class="min-w-36 px-3 py-2">
             {{ s.name }}
+            <ExpansionMarker :medicaid-expansion="s.medicaidExpansion" :has-list="s.hasList" />
           </th>
         </tr>
       </thead>

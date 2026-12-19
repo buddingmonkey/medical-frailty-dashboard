@@ -64,7 +64,12 @@ export async function publicOverlaps(
           stateIds: r.state_ids.split(','),
         }
       }),
-      withList.map(({ id, slug: s, name }) => ({ id, slug: s, name })),
+      withList.map(({ id, slug: s, name, medicaidExpansion }) => ({
+        id,
+        slug: s,
+        name,
+        medicaidExpansion,
+      })),
     ),
   })
 }

@@ -1,7 +1,13 @@
 <script setup lang="ts">
-import { DRILL_NOT_LISTED_NOTE, type DrillDetailResponse, drillDetailCountText } from '@mfcd/shared'
+import {
+  DRILL_NOT_LISTED_NOTE,
+  type DrillDetailResponse,
+  drillDetailCountText,
+  NO_EXPANSION_LEGEND,
+} from '@mfcd/shared'
 import { computed, nextTick, useTemplateRef, watch } from 'vue'
 
+import ExpansionMarker from '../states/ExpansionMarker.vue'
 import DrillCellView from './DrillCellView.vue'
 
 // Details on demand (roadmap M5 step 6): every state's cell for one row. States that list,
@@ -20,7 +26,11 @@ const shown = computed(() =>
 const notListed = computed(() =>
   props.detail.states.filter((s) => s.hasList && s.cell.status === 'not_listed'),
 )
-const noList = computed(() => props.detail.states.filter((s) => !s.hasList))
+const noList = computed(() => props.detail.states.filter((s) => !s.hasList && s.medicaidExpansion))
+/** Without Medicaid expansion and without a list: not "no list yet" (`expansion.ts`). */
+const notNeeded = computed(() =>
+  props.detail.states.filter((s) => !s.hasList && !s.medicaidExpansion),
+)
 
 const heading = useTemplateRef<HTMLHeadingElement>('heading')
 watch(
@@ -61,6 +71,7 @@ watch(
     <ul v-if="shown.length > 0" class="space-y-2 text-sm">
       <li v-for="s in shown" :key="s.id">
         <span class="font-semibold">{{ s.name }}</span>
+        <ExpansionMarker :medicaid-expansion="s.medicaidExpansion" :has-list="true" />
         <DrillCellView :cell="s.cell" />
       </li>
     </ul>
@@ -80,6 +91,15 @@ watch(
       <p class="font-semibold">No list on this site ({{ noList.length }})</p>
       <p class="font-mono text-xs leading-relaxed">
         <template v-for="(s, i) in noList" :key="s.id"
+          >{{ i > 0 ? ' ' : '' }}<abbr aria-hidden="true" :title="s.name">{{ s.id }}</abbr
+          ><span class="sr-only">{{ s.name }}</span></template
+        >
+      </p>
+    </div>
+    <div v-if="notNeeded.length > 0" class="text-sm">
+      <p class="font-semibold">{{ NO_EXPANSION_LEGEND }} ({{ notNeeded.length }})</p>
+      <p class="font-mono text-xs leading-relaxed">
+        <template v-for="(s, i) in notNeeded" :key="s.id"
           >{{ i > 0 ? ' ' : '' }}<abbr aria-hidden="true" :title="s.name">{{ s.id }}</abbr
           ><span class="sr-only">{{ s.name }}</span></template
         >

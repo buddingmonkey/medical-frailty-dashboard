@@ -177,6 +177,15 @@ After that state's list changes, press **Re-run automatic suggestions** for each
 shows how many codes gain, change or lose a suggestion before you save. It never changes
 confirmed suggestions or anything you set by hand.
 
+## Medicaid expansion (Admin → Versions)
+
+Choose the state on **Versions**. The box **… has adopted Medicaid expansion** is ticked for
+every state at first. Clear it, then press **Save**, for a state that has not adopted
+expansion. Public pages then say the state does not need a list, and the maps draw it hatched
+grey. If such a state publishes a list anyway, add it as usual: the list shows like any other,
+with a note that it is from the state's own program.
+
+
 ## If a file will not read
 
 Use **Get help from an AI assistant** on the Read and map page (it opens by itself when a file

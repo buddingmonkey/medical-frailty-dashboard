@@ -44,6 +44,7 @@ import {
   codeLink,
   compareTabsHtml,
   describedText,
+  expansionNoteHtml,
   learnMoreHtml,
   legendHtml,
   type PageParts,
@@ -102,7 +103,7 @@ function drillDetailHtml(detail: DrillDetailResponse): Html {
               ${shown.map(
                 (s) =>
                   html`<tr>
-                    <th scope="row">${s.name}</th>
+                    <th scope="row">${s.name}${expansionNoteHtml(s)}</th>
                     <td>${drillCellWords(s.cell)}</td>
                   </tr>`,
               )}
@@ -129,6 +130,8 @@ export function drillPage(
   const { category } = data
   const path = `/compare/${category.slug}`
   const focusState = data.states.find((s) => s.id === data.query.focus) ?? null
+  const focusNote = focusState ? expansionNoteHtml({ ...focusState, hasList: true }) : null
+  const focusHead = focusState ? html`<th scope="col">${focusState.name}${focusNote}</th>` : null
   const applied: DrillQuery = { ...query, ...data.query, page: data.page }
   const caption = drillCaption(category.label)
   const total = data.states.length
@@ -248,7 +251,7 @@ export function drillPage(
                 <th scope="col">Description</th>
                 <th scope="col">${DRILL_COUNT_HEADING}</th>
                 <th scope="col">${DRILL_RULES_HEADING}</th>
-                ${focusState ? html`<th scope="col">${focusState.name}</th>` : null}
+                ${focusHead}
                 <th scope="col">Details</th>
               </tr>
             </thead>

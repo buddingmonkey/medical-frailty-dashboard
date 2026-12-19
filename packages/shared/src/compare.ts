@@ -191,6 +191,8 @@ export const compareStateSchema = z.object({
   name: z.string(),
   /** Has a list on this site. */
   published: z.boolean(),
+  /** Has adopted Medicaid expansion (`expansion.ts`). */
+  medicaidExpansion: z.boolean(),
 })
 export type CompareState = z.infer<typeof compareStateSchema>
 

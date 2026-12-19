@@ -1,5 +1,7 @@
 import {
   CODE_DETAIL_CONFIRMED,
+  NO_EXPANSION_OWN_PROGRAM_TEXT,
+  NO_EXPANSION_TEXT,
   CODE_DETAIL_NOT_FOUND,
   type CodeDetailResponse,
   type CodeDetailState,
@@ -10,6 +12,7 @@ import { screen, waitFor, within } from '@testing-library/vue'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 
+import '../../../test/ui-sdk-stubs'
 import { server } from '../../../test/msw-server'
 import { renderRoute } from '../../../test/render-route'
 
@@ -25,6 +28,7 @@ const listed = (
   id,
   slug: id.toLowerCase(),
   name,
+  medicaidExpansion: true,
   status,
   narrowerCount: 0,
   entries: [
@@ -53,6 +57,7 @@ const other = (id: string, name: string, status: CodeDetailState['status'], n = 
   id,
   slug: id.toLowerCase(),
   name,
+  medicaidExpansion: true,
   status,
   narrowerCount: n,
   entries: [],
@@ -166,6 +171,29 @@ describe('/codes/:system/:code', () => {
     )
     expect(others.textContent).toContain('Texas’s list does not include F20.0.')
     expect(summary.textContent).not.toContain('Alabama')
+  })
+
+  it('marks the states that have not adopted Medicaid expansion, saying why', async () => {
+    serve('icd-10-cm/F20.0', {
+      ...f200,
+      states: f200.states.map((s) =>
+        s.id === 'AL' || s.id === 'GA' ? { ...s, medicaidExpansion: false } : s,
+      ),
+    })
+    await renderRoute('/codes/icd-10-cm/F20.0')
+
+    expect(
+      await screen.findByRole('button', {
+        name: 'No Medicaid expansion',
+        description: NO_EXPANSION_TEXT,
+      }),
+    ).toBeTruthy()
+    expect(
+      screen.getByRole('button', {
+        name: 'No Medicaid expansion',
+        description: NO_EXPANSION_OWN_PROGRAM_TEXT,
+      }),
+    ).toBeTruthy()
   })
 
   it('replaces another spelling of the code with its canonical address', async () => {

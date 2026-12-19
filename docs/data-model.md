@@ -385,7 +385,8 @@ same loader, and the page is cached on `data_version`).
 
 ```
 states              id (2-letter), slug (URL: lowercase postal code, `ga`), name, fips, status ('none'|'announced'|'published'),
-                    published_version_id → dataset_versions, notes_md, updated_at
+                    published_version_id → dataset_versions, notes_md,
+                    medicaid_expansion (0/1, default 1; migration 0022), updated_at
 
 source_documents    id, state_id, title, url, publisher_date, retrieved_at,
                     file_type, sha256, r2_key, byte_size, uploaded_by
@@ -701,6 +702,19 @@ changes nothing.
 
 No API route deletes or updates rows across more than one state. A test enforces that every
 admin write query filters by `state_id` or `version_id`.
+
+## Medicaid expansion (added 2026-12-19)
+
+H.R.1's work requirements, and so the medically frail exemption, apply to the Medicaid expansion
+group. `states.medicaid_expansion` says whether a state has adopted expansion. It is an admin
+setting (Admin → Versions, `PUT /api/admin/states/:stateId/medicaid-expansion`, audit action
+`state.medicaid_expansion`, bumps the data version); the code holds no list of states. Every
+public response that lists states carries `medicaidExpansion`. A state without expansion and
+without a published list is "no list needed": a grey hatch on the maps, and left out of the
+states still to publish. A published list wins: such a state with a list shows it as usual, with
+a note. Wording and helpers: `packages/shared/src/expansion.ts` (provisional,
+`docs/legal-review.md`, item 17). The local and preview seed sets it false for ten test states.
+
 
 ## Licensing of code text
 

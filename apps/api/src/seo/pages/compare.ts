@@ -23,7 +23,14 @@ import {
 } from '@mfcd/shared'
 
 import { Html, html } from '../html'
-import { codeLink, compareTabsHtml, describedText, legendHtml, type PageParts } from './shared'
+import {
+  codeLink,
+  compareTabsHtml,
+  describedText,
+  stateLinkHtml,
+  legendHtml,
+  type PageParts,
+} from './shared'
 
 // Compare by category. Moved from seo/pages.ts (2026-11-04).
 
@@ -150,7 +157,9 @@ export function comparePage(
               <tr>
                 <th scope="col">Code</th>
                 <th scope="col">Description</th>
-                ${result.states.map((s) => html`<th scope="col"><a href="/states/${s.slug}">${s.name}</a></th>`)}
+                ${result.states.map(
+                  (s) => html`<th scope="col">${stateLinkHtml(s, s.published)}</th>`,
+                )}
               </tr>
             </thead>
             <tbody>

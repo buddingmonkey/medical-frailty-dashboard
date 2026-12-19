@@ -3,6 +3,7 @@ import {
   FEDERAL_OVERLAP_NOTE,
   federalCategories,
   learnMore,
+  NO_EXPANSION_LIST_LATER,
   type PublicStateDetail,
   qualifications,
   REPORT_PROBLEM_URL,
@@ -25,6 +26,7 @@ const georgia: PublicStateDetail = {
     slug: 'ga',
     name: 'Georgia',
     fips: '13',
+    medicaidExpansion: true,
     status: 'published',
     published: {
       versionNo: 2,
@@ -93,6 +95,7 @@ const georgia: PublicStateDetail = {
       id: 'NE',
       slug: 'ne',
       name: 'Nebraska',
+      medicaidExpansion: true,
       jaccard: 0.6054,
       shared: 5874,
       onlyThis: 1558,
@@ -102,6 +105,7 @@ const georgia: PublicStateDetail = {
       id: 'LA',
       slug: 'la',
       name: 'Louisiana',
+      medicaidExpansion: true,
       jaccard: 0.2194,
       shared: 3032,
       onlyThis: 4400,
@@ -111,6 +115,7 @@ const georgia: PublicStateDetail = {
       id: 'MT',
       slug: 'mt',
       name: 'Montana',
+      medicaidExpansion: true,
       jaccard: 0.091,
       shared: 705,
       onlyThis: 6727,
@@ -120,6 +125,7 @@ const georgia: PublicStateDetail = {
       id: 'TX',
       slug: 'tx',
       name: 'Texas',
+      medicaidExpansion: true,
       jaccard: 0.05,
       shared: 5,
       onlyThis: 6000,
@@ -248,6 +254,7 @@ describe('/states/:slug', () => {
         slug: 'mt',
         name: 'Montana',
         fips: '30',
+        medicaidExpansion: true,
         status: 'announced',
         published: null,
       },
@@ -269,6 +276,51 @@ describe('/states/:slug', () => {
     expect(screen.getByRole('link', { name: 'Tell us on GitHub' }).getAttribute('href')).toBe(
       REPORT_PROBLEM_URL,
     )
+  })
+
+  it('says a state without Medicaid expansion needs no list, and one may come later', async () => {
+    serve('tx', {
+      dataVersion: 4,
+      state: {
+        id: 'TX',
+        slug: 'tx',
+        name: 'Texas',
+        fips: '48',
+        medicaidExpansion: false,
+        status: 'none',
+        published: null,
+      },
+      notesMd: null,
+      sources: [],
+      versions: [],
+      categories: [],
+      similar: [],
+    })
+
+    await renderRoute('/states/tx')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Texas' })).toBeTruthy()
+    expect(
+      screen.getByText(
+        'Texas has not adopted Medicaid expansion, so it does not need to exempt medically frail members.',
+      ),
+    ).toBeTruthy()
+    expect(screen.getByText(NO_EXPANSION_LIST_LATER)).toBeTruthy()
+    expect(screen.queryByText(/knows of no published medical frailty code list/)).toBeNull()
+  })
+
+  it('shows the list of a state without expansion, with one line about its own program', async () => {
+    serve('ga', { ...georgia, state: { ...georgia.state, medicaidExpansion: false } })
+
+    await renderRoute('/states/ga')
+
+    expect(
+      await screen.findByText(
+        'Georgia has not adopted Medicaid expansion. This list is from the state’s own program.',
+      ),
+    ).toBeTruthy()
+    expect(screen.queryByText(NO_EXPANSION_LIST_LATER)).toBeNull()
+    expect(screen.getByRole('table', { name: 'Entries by federal category' })).toBeTruthy()
   })
 
   it('shows a not-found message for an unknown state', async () => {

@@ -1,4 +1,4 @@
-import type { DrillDetailResponse } from '@mfcd/shared'
+import { type DrillDetailResponse, NO_EXPANSION_LEGEND } from '@mfcd/shared'
 import { render, screen } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
@@ -24,11 +24,19 @@ const detail: DrillDetailResponse = {
   },
   statesWithList: 2,
   states: [
-    { id: 'AL', slug: 'al', name: 'Alabama', hasList: false, cell: { status: 'no_list', ...none } },
+    {
+      id: 'AL',
+      slug: 'al',
+      name: 'Alabama',
+      medicaidExpansion: true,
+      hasList: false,
+      cell: { status: 'no_list', ...none },
+    },
     {
       id: 'KY',
       slug: 'ky',
       name: 'Kentucky',
+      medicaidExpansion: true,
       hasList: true,
       cell: { status: 'not_listed', ...none },
     },
@@ -36,6 +44,7 @@ const detail: DrillDetailResponse = {
       id: 'LA',
       slug: 'la',
       name: 'Louisiana',
+      medicaidExpansion: true,
       hasList: true,
       cell: { status: 'not_listed', ...none },
     },
@@ -65,5 +74,30 @@ describe('DrillDetails', () => {
 
     const stops = panel.querySelectorAll('a, button, input, [tabindex]:not([tabindex="-1"])')
     expect([...stops].map((el) => el.textContent.trim())).toEqual(['Close details'])
+  })
+
+  it('groups states without Medicaid expansion and without a list apart from “no list”', () => {
+    const [al, ...rest] = detail.states
+    if (!al) throw new Error('fixture')
+    render(DrillDetails, {
+      props: {
+        detail: {
+          ...detail,
+          states: [
+            { ...al, medicaidExpansion: false },
+            { ...al, id: 'OH', slug: 'oh', name: 'Ohio' },
+            ...rest,
+          ],
+        },
+        takeFocus: false,
+      },
+    })
+
+    expect(screen.getByText(`${NO_EXPANSION_LEGEND} (1)`).parentElement?.textContent).toContain(
+      'Alabama',
+    )
+    expect(screen.getByText('No list on this site (1)').parentElement?.textContent).toContain(
+      'Ohio',
+    )
   })
 })

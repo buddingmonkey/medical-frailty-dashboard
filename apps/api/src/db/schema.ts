@@ -75,6 +75,12 @@ export const states = sqliteTable(
       (): AnySQLiteColumn => datasetVersions.id,
     ),
     notesMd: text('notes_md'),
+    /**
+     * Has the state adopted Medicaid expansion? H.R.1's work requirements, and so the medically
+     * frail exemption, apply to the expansion group only. An admin setting, never a list in code.
+     * No CHECK: adding one would rebuild this table; the admin route's zod schema guards writes.
+     */
+    medicaidExpansion: integer('medicaid_expansion', { mode: 'boolean' }).notNull().default(true),
     updatedAt: timestamp('updated_at'),
   },
   (t) => [

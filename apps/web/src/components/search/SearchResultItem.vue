@@ -2,6 +2,7 @@
 import {
   type CodeSearchResult,
   codeSystemLabels,
+  listedWithoutExpansionText,
   SEARCH_PAGE,
   searchListedByText,
   searchTextBy,
@@ -15,7 +16,7 @@ import { RouterLink } from 'vue-router'
 const props = defineProps<{
   result: CodeSearchResult
   /** States with a list on this site; null while they load. */
-  listingStates: readonly { slug: string; name: string }[] | null
+  listingStates: readonly { slug: string; name: string; medicaidExpansion: boolean }[] | null
 }>()
 
 const listedBy = computed(() => {
@@ -28,6 +29,15 @@ const listedBy = computed(() => {
     props.listingStates ? names : [],
   )
 })
+/** Listing states without Medicaid expansion: their lists are their own programs'. */
+const withoutExpansion = computed(() =>
+  listedWithoutExpansionText(
+    props.result.listedBy.states.flatMap((slug) => {
+      const s = props.listingStates?.find((l) => l.slug === slug)
+      return s && !s.medicaidExpansion ? [s.name] : []
+    }),
+  ),
+)
 </script>
 
 <template>
@@ -49,5 +59,6 @@ const listedBy = computed(() => {
       <span class="font-semibold">{{ searchTextBy(result.descriptionState.name) }}</span>
     </p>
     <p class="text-sm text-muted-foreground">{{ listedBy }}</p>
+    <p v-if="withoutExpansion" class="text-sm text-muted-foreground">{{ withoutExpansion }}</p>
   </li>
 </template>

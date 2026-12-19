@@ -347,6 +347,7 @@ export async function categoryContext(db: Db, slug: string): Promise<CategoryCon
         id: states.id,
         slug: states.slug,
         name: states.name,
+        medicaidExpansion: states.medicaidExpansion,
         vid: states.publishedVersionId,
       })
       .from(states)
@@ -470,7 +471,12 @@ export async function publicDrill(
   return drillResponseSchema.parse({
     dataVersion,
     category,
-    states: withList.map(({ id, slug: s, name }) => ({ id, slug: s, name })),
+    states: withList.map(({ id, slug: s, name, medicaidExpansion }) => ({
+      id,
+      slug: s,
+      name,
+      medicaidExpansion,
+    })),
     systems: context.systems,
     query: { show: query.show, system, all, focus: focus?.id ?? null },
     totalRows: head?.total_rows ?? 0,
@@ -519,12 +525,13 @@ export async function publicDrillDetail(
     dataVersion,
     row: toRow(row),
     statesWithList: withList.length,
-    states: context.states.map(({ id, slug: s, name, vid }) => {
+    states: context.states.map(({ id, slug: s, name, medicaidExpansion, vid }) => {
       const cell = byState.get(id)
       return {
         id,
         slug: s,
         name,
+        medicaidExpansion,
         hasList: vid !== null,
         cell:
           vid === null || !cell
@@ -605,7 +612,12 @@ export async function publicDrillCsv(
   }
   return {
     category,
-    states: withList.map(({ id, slug: s, name }) => ({ id, slug: s, name })),
+    states: withList.map(({ id, slug: s, name, medicaidExpansion }) => ({
+      id,
+      slug: s,
+      name,
+      medicaidExpansion,
+    })),
     rows: ordered.map((r) => ({
       ...toRow(r),
       cells: withList.map((s) => {

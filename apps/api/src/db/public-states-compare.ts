@@ -153,6 +153,7 @@ async function chosenStates(db: Db, ids: readonly string[]): Promise<StatesCompa
       id: states.id,
       slug: states.slug,
       name: states.name,
+      medicaidExpansion: states.medicaidExpansion,
       vid: states.publishedVersionId,
     })
     .from(states)
@@ -160,7 +161,17 @@ async function chosenStates(db: Db, ids: readonly string[]): Promise<StatesCompa
   const byId = new Map(rows.map((r) => [r.id, r]))
   const found = ids.flatMap((id) => {
     const s = byId.get(id)
-    return s ? [{ id: s.id, slug: s.slug, name: s.name, hasList: s.vid !== null }] : []
+    return s
+      ? [
+          {
+            id: s.id,
+            slug: s.slug,
+            name: s.name,
+            hasList: s.vid !== null,
+            medicaidExpansion: s.medicaidExpansion,
+          },
+        ]
+      : []
   })
   return found.length === ids.length ? found : null
 }
@@ -168,7 +179,12 @@ async function chosenStates(db: Db, ids: readonly string[]): Promise<StatesCompa
 /** Every state with a list, by name: the pickers. */
 function choices(db: Db) {
   return db
-    .select({ id: states.id, slug: states.slug, name: states.name })
+    .select({
+      id: states.id,
+      slug: states.slug,
+      name: states.name,
+      medicaidExpansion: states.medicaidExpansion,
+    })
     .from(states)
     .where(isNotNull(states.publishedVersionId))
     .orderBy(asc(states.name))

@@ -24,6 +24,7 @@ const published = (id: string, name: string): PublicStateSummary => ({
   slug: id.toLowerCase(),
   name,
   fips: '00',
+  medicaidExpansion: true,
   status: 'published',
   published: {
     versionNo: 1,
@@ -38,7 +39,15 @@ const published = (id: string, name: string): PublicStateSummary => ({
 })
 
 const states: PublicStateSummary[] = [
-  { id: 'AL', slug: 'al', name: 'Alabama', fips: '01', status: 'none', published: null },
+  {
+    id: 'AL',
+    slug: 'al',
+    name: 'Alabama',
+    fips: '01',
+    status: 'none',
+    medicaidExpansion: true,
+    published: null,
+  },
   published('GA', 'Georgia'),
   published('MT', 'Montana'),
 ]
@@ -102,6 +111,26 @@ describe('search page', () => {
     expect(requests.map((p) => p.get('q'))).toEqual(['paranoid'])
     expect(router.currentRoute.value.query).toEqual({ q: 'paranoid' })
     expect(screen.getByRole('status').textContent).toContain('1 code found.')
+  })
+
+  it('says which listing states have not adopted Medicaid expansion', async () => {
+    server.use(
+      http.get('/api/public/states', () =>
+        HttpResponse.json({
+          dataVersion: 1,
+          items: states.map((s) => (s.id === 'GA' ? { ...s, medicaidExpansion: false } : s)),
+        }),
+      ),
+    )
+    searchReturns(() => [result()])
+    await renderRoute('/search?q=paranoid')
+
+    const list = await screen.findByRole('list', { name: SEARCH_PAGE.resultsLabel })
+    expect(
+      await within(list).findByText(
+        'Georgia has not adopted Medicaid expansion; its list is from the state’s own program.',
+      ),
+    ).toBeTruthy()
   })
 
   it('waits for 2 characters', async () => {

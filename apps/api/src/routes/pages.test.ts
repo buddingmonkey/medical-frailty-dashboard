@@ -2,6 +2,9 @@ import {
   FEDERAL_OVERLAP_NOTE,
   FOOTER_TEXT,
   HOME_INTRO,
+  NO_EXPANSION_LIST_LATER,
+  NO_EXPANSION_OWN_PROGRAM_TEXT,
+  NO_EXPANSION_TEXT,
   OVERVIEW_DESCRIPTION,
   STATUTE_URL,
   pageTitles,
@@ -189,6 +192,23 @@ describe('GET /states/:slug (server-rendered)', () => {
     expect(app).toContain('Montana has announced a medical frailty code list')
   })
 
+  it('says when a state without Medicaid expansion needs no list, or has its own', async () => {
+    await db.update(states).set({ medicaidExpansion: false })
+
+    const ne = appHtml(await (await get('/states/ne')).text())
+    expect(ne).toContain(
+      'Nebraska has not adopted Medicaid expansion, so it does not need to exempt medically frail members.',
+    )
+    expect(ne).toContain(NO_EXPANSION_LIST_LATER)
+    expect(ne).not.toContain('knows of no published')
+
+    const ga = appHtml(await (await get('/states/ga')).text())
+    expect(ga).toContain(
+      'Georgia has not adopted Medicaid expansion. This list is from the state’s own program.',
+    )
+    expect(ga).not.toContain(NO_EXPANSION_LIST_LATER)
+  })
+
   it('redirects upper case to the lowercase address', async () => {
     const res = await get('/states/GA')
 
@@ -245,6 +265,18 @@ describe('GET / (server-rendered)', () => {
       '@type': 'WebSite',
       url: 'http://frailty.example.org/',
     })
+  })
+
+  it('says which states need no list, and does not count them as still to publish', async () => {
+    await db.update(states).set({ medicaidExpansion: false }).where(eq(states.id, 'NE'))
+
+    const app = appHtml(await (await get('/')).text())
+    expect(app).toContain(
+      '1 of the 50 states and DC have a list on this site. 1 state has not adopted Medicaid ' +
+        'expansion and has no list, so it does not need one.',
+    )
+    expect(app).toMatch(/<a href="\/states\/ne">Nebraska<\/a>[\s\S]*?No list needed/)
+    expect(app).toContain(NO_EXPANSION_TEXT)
   })
 
   // The tile map moved to the Map tab (project lead, 2026-11-03); Home links to it.
@@ -564,6 +596,17 @@ describe('GET /compare (server-rendered overview, indexed)', () => {
     expect(html).toContain('<link rel="canonical" href="http://frailty.example.org/compare" />')
     expect(html).not.toContain('noindex')
     expect(res.headers.get('cache-control')).toBe('public, max-age=0, must-revalidate')
+  })
+
+  it('says in words which states have not adopted Medicaid expansion, on the matrix and map', async () => {
+    await db.update(states).set({ medicaidExpansion: false })
+
+    const matrix = appHtml(await (await get('/compare')).text())
+    expect(matrix).toContain(`<small>${NO_EXPANSION_TEXT}</small>`)
+    expect(matrix).toContain('No list needed')
+    expect(matrix).toContain(`<small>${NO_EXPANSION_OWN_PROGRAM_TEXT}</small>`)
+    const map = appHtml(await (await get('/compare/map')).text())
+    expect(map).toContain(`<small>${NO_EXPANSION_TEXT}</small>`)
   })
 
   it('renders the whole matrix as a real table: federal groups, categories, numbers in words', async () => {

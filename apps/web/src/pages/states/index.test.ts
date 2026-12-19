@@ -14,13 +14,22 @@ describe('all states page', () => {
         HttpResponse.json({
           dataVersion: 1,
           items: [
-            { id: 'AL', slug: 'al', name: 'Alabama', fips: '01', status: 'none', published: null },
+            {
+              id: 'AL',
+              slug: 'al',
+              name: 'Alabama',
+              fips: '01',
+              status: 'none',
+              medicaidExpansion: false,
+              published: null,
+            },
             {
               id: 'MT',
               slug: 'mt',
               name: 'Montana',
               fips: '30',
               status: 'announced',
+              medicaidExpansion: true,
               published: null,
             },
           ],
@@ -30,11 +39,16 @@ describe('all states page', () => {
     await renderRoute('/states')
 
     expect(await screen.findByRole('heading', { level: 1, name: 'All states' })).toBeTruthy()
-    expect(await screen.findByText(/0 of the 50 states and DC have a list/)).toBeTruthy()
+    expect(
+      (await screen.findByText(/0 of the 50 states and DC have a list/)).textContent,
+    ).toContain(
+      '1 state has not adopted Medicaid expansion and has no list, so it does not need one.',
+    )
     const table = screen.getByRole('table', { name: 'State medical frailty code lists' })
     expect(within(table).getByRole('link', { name: 'Montana' }).getAttribute('href')).toBe(
       '/states/mt',
     )
+    expect(within(table).getByRole('button', { name: 'No Medicaid expansion' })).toBeTruthy()
     expect(document.title).toBe('All states | Medical Frailty Coding Dashboard')
   })
 })

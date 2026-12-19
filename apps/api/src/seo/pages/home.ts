@@ -7,7 +7,7 @@ import {
   pageTitles,
   type PublicStateSummary,
   SITE_NAME,
-  statesWithListText,
+  stateCountsText,
   TILE_MAP_HOME_LINK,
 } from '@mfcd/shared'
 
@@ -20,7 +20,6 @@ import { stateListTable } from './states'
 const HOME_DESCRIPTION = pageDescriptions.home
 
 export function homePage(items: readonly PublicStateSummary[], origin: string): PageParts {
-  const withList = items.filter((s) => s.published !== null).length
   const url = `${origin}/`
   return {
     status: 200,
@@ -44,7 +43,7 @@ export function homePage(items: readonly PublicStateSummary[], origin: string): 
       <p>${HOME_INTRO} ${learnMoreHtml(learnMore.home)}</p>
       <p>${statuteLink()}</p>
       <h2>States</h2>
-      <p>${statesWithListText(withList)}</p>
+      <p>${stateCountsText(items)}</p>
       <p>${ENTRY_DEFINITION}</p>
       ${stateListTable(items)}
       <p><a href="/compare/map">${TILE_MAP_HOME_LINK}</a></p>`,

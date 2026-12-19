@@ -100,8 +100,8 @@ export async function publicStateDetail(
  * still have a list (a pair row outlives nothing, but this keeps the page honest if it did).
  */
 async function similarStates(db: Db, stateId: string): Promise<SimilarState[]> {
-  return db.all<SimilarState>(sql`
-    SELECT o.id, o.slug, o.name, p.jaccard, p.shared,
+  const rows = await db.all<Omit<SimilarState, 'medicaidExpansion'> & { expansion: number }>(sql`
+    SELECT o.id, o.slug, o.name, o.medicaid_expansion AS expansion, p.jaccard, p.shared,
       CASE WHEN p.state_a = ${stateId} THEN p.only_a ELSE p.only_b END AS onlyThis,
       CASE WHEN p.state_a = ${stateId} THEN p.only_b ELSE p.only_a END AS onlyOther
     FROM state_similarity p
@@ -109,6 +109,7 @@ async function similarStates(db: Db, stateId: string): Promise<SimilarState[]> {
     WHERE (p.state_a = ${stateId} OR p.state_b = ${stateId}) AND o.published_version_id IS NOT NULL
     ORDER BY p.jaccard DESC, o.name
     LIMIT ${SIMILAR_STATES_SHOWN}`)
+  return rows.map(({ expansion, ...r }) => ({ ...r, medicaidExpansion: expansion === 1 }))
 }
 
 /** Every entry of a state's published list, with its federal categories and source, by code. */

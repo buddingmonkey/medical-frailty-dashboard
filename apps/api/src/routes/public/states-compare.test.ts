@@ -64,8 +64,8 @@ describe('GET /api/public/states-compare', () => {
   it('two states: only-in and shared counts, and their stored similarity', async () => {
     const body = await compare('states=GA,MT')
     expect(body.states).toEqual([
-      { id: 'GA', slug: 'ga', name: 'Georgia', hasList: true },
-      { id: 'MT', slug: 'mt', name: 'Montana', hasList: true },
+      { id: 'GA', slug: 'ga', name: 'Georgia', medicaidExpansion: true, hasList: true },
+      { id: 'MT', slug: 'mt', name: 'Montana', medicaidExpansion: true, hasList: true },
     ])
     expect(body.choices.map((s) => s.id)).toEqual(['GA', 'MT', 'NE'])
     // GA set: F200 F3110 F3120 E0601 E0602; MT: F200 F201 F209 F3110 F3120 F320 F321 E0601.
@@ -221,6 +221,7 @@ describe('states like mine (GET /api/public/states/:slug)', () => {
         slug: 'mt',
         name: 'Montana',
         jaccard: 4 / 9,
+        medicaidExpansion: true,
         shared: 4,
         onlyThis: 1,
         onlyOther: 4,
@@ -230,6 +231,7 @@ describe('states like mine (GET /api/public/states/:slug)', () => {
         slug: 'ne',
         name: 'Nebraska',
         jaccard: 1 / 7,
+        medicaidExpansion: true,
         shared: 1,
         onlyThis: 4,
         onlyOther: 2,

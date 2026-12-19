@@ -11,6 +11,7 @@ import {
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import AboutLinkView from '../about/AboutLinkView.vue'
+import ExpansionMarker from './ExpansionMarker.vue'
 
 // "States with the most similar lists" on a state page (roadmap M5 step 7): the most similar
 // states by pair similarity, a link to compare with each one, and checkboxes to compare with up
@@ -68,15 +69,18 @@ const percent = (jaccard: number) => Math.round(jaccard * 100)
           :key="s.id"
           class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-2 sm:grid-cols-[12rem_minmax(0,1fr)_auto]"
         >
-          <label class="flex items-center gap-2 font-semibold">
-            <input
-              type="checkbox"
-              :checked="picked.has(s.id)"
-              :disabled="!picked.has(s.id) && full"
-              @change="toggle(s.id, ($event.target as HTMLInputElement).checked)"
-            />
-            <span>{{ s.name }}</span>
-          </label>
+          <span class="flex flex-wrap items-center">
+            <label class="flex items-center gap-2 font-semibold">
+              <input
+                type="checkbox"
+                :checked="picked.has(s.id)"
+                :disabled="!picked.has(s.id) && full"
+                @change="toggle(s.id, ($event.target as HTMLInputElement).checked)"
+              />
+              <span>{{ s.name }}</span>
+            </label>
+            <ExpansionMarker :medicaid-expansion="s.medicaidExpansion" :has-list="true" />
+          </span>
           <span class="col-start-1 flex items-center gap-2 sm:col-start-2 sm:row-start-1">
             <span class="font-mono text-sm tabular-nums"
               ><span class="sr-only">Similarity </span>{{ similarityText(s.jaccard) }}</span

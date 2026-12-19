@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   draftSummarySchema,
+  medicaidExpansionResponseSchema,
   rollbackResponseSchema,
   stateListResponseSchema,
   type VersionListItem,
@@ -36,6 +37,50 @@ const versionsQuery = useQuery({
     (await getJson(`/api/admin/states/${stateId.value}/versions`, versionListResponseSchema)).items,
   enabled: computed(() => stateId.value !== ''),
 })
+
+// Medicaid expansion (project lead, 2026-12-19): H.R.1's work requirements, and so the medically
+// frail exemption, apply to the expansion group. One setting per state; public pages read it.
+const expansionQuery = useQuery({
+  queryKey: computed(() => ['admin', 'medicaid-expansion', stateId.value]),
+  queryFn: async () =>
+    getJson(
+      `/api/admin/states/${stateId.value}/medicaid-expansion`,
+      medicaidExpansionResponseSchema,
+    ),
+  enabled: computed(() => stateId.value !== ''),
+})
+/** The box as the admin left it; null until they change it. */
+const expansionChoice = ref<boolean | null>(null)
+const expansionChecked = computed(
+  () => expansionChoice.value ?? expansionQuery.data.value?.medicaidExpansion ?? true,
+)
+const expansionSaved = ref<string | null>(null)
+watch(stateId, () => {
+  expansionChoice.value = null
+  expansionSaved.value = null
+})
+function chooseExpansion(checked: boolean) {
+  expansionChoice.value = checked
+  expansionSaved.value = null
+}
+const saveExpansion = useMutation({
+  mutationFn: (value: boolean) =>
+    sendJson(
+      'PUT',
+      `/api/admin/states/${stateId.value}/medicaid-expansion`,
+      { medicaidExpansion: value },
+      medicaidExpansionResponseSchema,
+    ),
+  onSuccess: async (saved) => {
+    expansionChoice.value = null
+    expansionSaved.value = saved.medicaidExpansion
+      ? `Saved: ${stateName.value} has adopted Medicaid expansion.`
+      : `Saved: ${stateName.value} has not adopted Medicaid expansion.`
+    await queryClient.invalidateQueries({ queryKey: ['admin', 'medicaid-expansion'] })
+  },
+})
+const expansionHelp =
+  'H.R.1’s work requirements, and so the medically frail exemption, apply to the Medicaid expansion group. Clear the box for a state that has not adopted expansion: public pages then say it does not need a list, and the map shows it hatched grey. A list the state publishes anyway still shows as usual.'
 
 const statusLabels: Record<VersionListItem['status'], string> = {
   draft: 'Draft',
@@ -98,7 +143,8 @@ const copyHelp =
       <h2 class="font-display text-2xl font-medium text-heading">Versions</h2>
       <p class="max-w-prose text-muted-foreground">
         This page lists every version of a state’s list. One version is public at a time, and an
-        earlier one can be made public again.
+        earlier one can be made public again. It also says whether the state has adopted Medicaid
+        expansion.
       </p>
     </div>
     <div class="max-w-xs">
@@ -113,6 +159,41 @@ const copyHelp =
           {{ s.name }}
         </option>
       </select>
+    </div>
+
+    <div v-if="stateId && expansionQuery.data.value" class="space-y-2">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="flex items-center">
+          <input
+            :id="`${id}-expansion`"
+            type="checkbox"
+            class="size-4"
+            :checked="expansionChecked"
+            @change="chooseExpansion(($event.target as HTMLInputElement).checked)"
+          />
+          <label :for="`${id}-expansion`" class="ml-2"
+            >{{ stateName }} has adopted Medicaid expansion</label
+          >
+          <InfoTip label="Medicaid expansion" :text="expansionHelp" />
+        </span>
+        <button
+          type="button"
+          :class="smallButton"
+          :disabled="
+            expansionChoice === null ||
+            expansionChoice === expansionQuery.data.value.medicaidExpansion ||
+            saveExpansion.isPending.value
+          "
+          aria-label="Save Medicaid expansion"
+          @click="saveExpansion.mutate(expansionChecked)"
+        >
+          Save
+        </button>
+      </div>
+      <p v-if="expansionSaved" role="status">{{ expansionSaved }}</p>
+      <p v-if="saveExpansion.error.value" role="alert" class="text-danger">
+        The setting was not saved: {{ saveExpansion.error.value.message }}
+      </p>
     </div>
 
     <p v-if="restored !== null" role="status" class="font-medium">

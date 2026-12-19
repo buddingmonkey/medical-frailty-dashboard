@@ -19,7 +19,7 @@ import {
 } from '@mfcd/shared'
 
 import { Html, html } from '../html'
-import { codeLink, compareTabsHtml, pageJsonLd, type PageParts } from './shared'
+import { codeLink, compareTabsHtml, stateLinkHtml, pageJsonLd, type PageParts } from './shared'
 
 // The Overlaps tab (`/compare/overlaps`, project lead, 2026-11-12) for crawlers and readers
 // without scripts: the picker as a GET form, the states' set sizes, and every exclusive
@@ -96,7 +96,7 @@ function overlapsTables(data: OverlapsResponse): Html {
         ${data.states.map(
           (s) =>
             html`<tr>
-              <th scope="row"><a href="/states/${s.slug}">${s.name}</a></th>
+              <th scope="row">${stateLinkHtml(s, true)}</th>
               <td>${formatCount(s.codeCount)}</td>
             </tr>`,
         )}

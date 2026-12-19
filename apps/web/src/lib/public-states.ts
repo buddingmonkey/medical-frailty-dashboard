@@ -3,7 +3,7 @@ import {
   publicStateDetailResponseSchema,
   type PublicStateSummary,
   publicStatesResponseSchema,
-  stateStatusLabels,
+  stateStatusText,
 } from '@mfcd/shared'
 import { useQuery } from '@tanstack/vue-query'
 import { computed, type MaybeRefOrGetter, toValue } from 'vue'
@@ -33,10 +33,17 @@ export function usePublicState(slug: MaybeRefOrGetter<string>) {
   })
 }
 
-/** The accessible name of a state on the map: name, status and entry count. */
-export function stateLinkLabel(state: Pick<PublicStateSummary, 'name' | 'status' | 'published'>) {
-  const status = stateStatusLabels[state.status].toLowerCase()
-  return state.published
-    ? `${state.name}: ${status}, ${formatCount(state.published.totalEntries)} entries`
-    : `${state.name}: ${status}`
+/**
+ * The accessible name of a state on the map: name, status and entry count, and whether it has
+ * not adopted Medicaid expansion (in words, not only the hatch: WCAG 1.4.1).
+ */
+export function stateLinkLabel(
+  state: Pick<PublicStateSummary, 'name' | 'status' | 'published' | 'medicaidExpansion'>,
+) {
+  const status = stateStatusText(state).toLowerCase()
+  const parts = [
+    state.published ? `${status}, ${formatCount(state.published.totalEntries)} entries` : status,
+  ]
+  if (!state.medicaidExpansion) parts.push('has not adopted Medicaid expansion')
+  return `${state.name}: ${parts.join(', ')}`
 }

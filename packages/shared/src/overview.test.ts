@@ -58,6 +58,7 @@ function state(id: string, name: string, shares: (number | null)[] | null): Over
     name,
     status: shares ? 'published' : 'none',
     hasList: shares !== null,
+    medicaidExpansion: true,
     cells: shares ? shares.map((s, i) => cell(i + 1, s)) : [],
   }
 }
