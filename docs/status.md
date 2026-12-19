@@ -91,7 +91,7 @@ summary; the copy-state-data workflow does the same for its copy. Look there for
 | `v0.14.0` | 2026-12-03 | Copy a published version to a new draft; filter, bulk-change and edit its rows; "Qualification changed" in the diff |
 | `v0.15.0` | 2026-12-16 | Migration 0020: SNOMED CT, LOINC, ICD-10-PCS, place of service, type of bill, FDB MedID; PDF reader fixes; a standalone row wins over its twin on publish |
 | `v0.15.1` | 2026-12-19 | Migration 0021: 3-digit revenue codes read as families (`065X`); NDC padding, dotted codes never HCPCS, " / " federal split, bulk tier |
-| `v0.15.2` | 2026-12-19 | Reader gaps: Nebraska page 321, bulk drop in the review, paste part name, "Alaska Native" no longer names Alaska (tagged; deploy waits for approval) |
+| `v0.15.2` | 2026-12-19 | Reader gaps: Nebraska page 321, bulk drop in the review, paste part name, "Alaska Native" no longer names Alaska (live) |
 
 ## For the project lead
 
@@ -124,6 +124,9 @@ Open items, with the date each was raised. Close them here when done.
 - **Run getting-started.md on a fresh machine:** steps 5, 8 and 14 (GitHub, Claude Code
   sign-in) were never run; the Windows CI job covers only the scripts (2026-11-03).
 - **Try "Run maintenance now"** on preview (Backup and restore page; 2026-11-03).
+- **Approve the mapping proposals** (2026-12-19): 247 comparison-mapping proposals for 16 states
+  are saved, unapproved, on production. Read [`docs/mapping-review-2026-12.md`](mapping-review-2026-12.md),
+  then approve on `/admin/mappings` and confirm federal categories on `/admin/categories`.
 - **The 12 lists loaded on 2026-12-19** (2026-12-19): map their categories on
   `/admin/categories` and `/admin/mappings` (steps 7 and 8). Utah has 48 categories named by tier;
   Minnesota's "Tier 2 utilization codes" needs a choice; Nevada's "Serious or Complex Medical
@@ -143,6 +146,10 @@ Open items, with the date each was raised. Close them here when done.
   rows.
 - A remap of a large state costs about 8k D1 writes. A new CCSR or ICD-10-CM release needs
   **Rebuild coverage** pressed by hand.
+- D1 answers "overloaded" when one 10-second window uses too much (publishing GA, UT and NE did,
+  2026-12-19). Since the fix on `main` after `v0.15.2`, the admin page then waits and runs the
+  paced rebuild for that state itself, and busy reads are retried; unified-mapping saves still
+  give only the warning.
 - `entries_fts` (the states' own text) has no stemming, unlike `ref_codes_fts`. The project lead
   chose to leave it (2026-11-03); it is on the legal list.
 - The weekly dump uses 65–160 ms CPU, so it needs Workers Paid (`docs/deployment.md`, "Weekly
