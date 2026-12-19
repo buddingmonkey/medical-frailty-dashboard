@@ -78,6 +78,24 @@ describe('server errors', () => {
     })
   })
 
+  it('finds a busy database in the cause of an error drizzle wrapped', async () => {
+    // drizzle's `db.run` throws "Failed to run the query '…'" with D1's error as its cause.
+    const wrapped = new Error("Failed to run the query 'DELETE FROM state_similarity'", {
+      cause: new Error(overloaded),
+    })
+    const fail = () => {
+      throw wrapped
+    }
+    const res = await call('/api/admin/coverage/rebuild', {
+      token: await accessToken(),
+      method: 'POST',
+      body: {},
+      vars: { DB: { prepare: fail, batch: fail } as unknown as D1Database },
+    })
+    expect(res.status).toBe(500)
+    expect(await res.json()).toMatchObject({ retryable: true })
+  })
+
   it('does not mark other failures as retryable', async () => {
     const res = await call('/api/admin/coverage/rebuild', {
       token: await accessToken(),

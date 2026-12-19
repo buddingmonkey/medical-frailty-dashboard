@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   type Confirmations,
+  type CoveragePending,
   type DraftChecksResponse,
   publishResponseSchema,
   verifyConfirmations,
@@ -20,8 +21,13 @@ const props = defineProps<{
   stateName: string
   checks: DraftChecksResponse
 }>()
-/** `warning`: the publish stands, but its coverage recompute failed (Rebuild coverage repairs it). */
-const emit = defineEmits<{ published: [warning: string | null] }>()
+/**
+ * `warning`: the publish stands, but its coverage recompute failed (Rebuild coverage repairs
+ * it). `pending`: it failed because the database was busy, and the page can finish it.
+ */
+const emit = defineEmits<{
+  published: [warning: string | null, pending: CoveragePending | null]
+}>()
 
 const id = useId()
 const queryClient = useQueryClient()
@@ -64,7 +70,7 @@ const publish = useMutation({
       publishResponseSchema,
     ),
   onSuccess: async (result) => {
-    emit('published', result.warning ?? null)
+    emit('published', result.warning ?? null, result.coveragePending ?? null)
     await queryClient.invalidateQueries({ queryKey: ['admin'] })
   },
 })

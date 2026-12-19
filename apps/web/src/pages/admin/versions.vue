@@ -12,6 +12,7 @@ import { RouterLink, useRouter } from 'vue-router'
 import { z } from 'zod'
 
 import { formatTimestampDate } from '../../lib/admin-watch'
+import CoverageUpdate from '../../components/admin/CoverageUpdate.vue'
 import InfoTip from '../../components/ui/InfoTip.vue'
 import { getJson, sendJson } from '../../lib/api'
 
@@ -117,9 +118,12 @@ const copyHelp =
     <p v-if="restored !== null" role="status" class="font-medium">
       v{{ restored }} is public again for {{ stateName }}.
     </p>
-    <p v-if="restored !== null && rollback.data.value?.warning" role="alert" class="text-danger">
-      {{ rollback.data.value.warning }}
-    </p>
+    <CoverageUpdate
+      v-if="restored !== null && rollback.data.value?.warning"
+      :key="restored"
+      :warning="rollback.data.value.warning"
+      :pending="rollback.data.value.coveragePending"
+    />
     <p v-if="copy.error.value" role="alert" class="text-danger">
       The version was not copied: {{ copy.error.value.message }}
     </p>

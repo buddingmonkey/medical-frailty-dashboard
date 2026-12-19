@@ -7,6 +7,7 @@ import {
   type UnifiedStatus,
   unifiedStatusSchema,
 } from './enums'
+import { stateIdSchema } from './admin'
 import { saveWarningSchema } from './errors'
 import {
   ccsrCategorySchema,
@@ -95,8 +96,15 @@ export const unifiedSaveResponseSchema = z.object({
 /**
  * The rebuild's steps, in order: each category's full code list, then each state's
  * placements, then each state's pair similarity (it reads the placements' codes).
+ * `suggestions` (a state's automatic federal suggestions) runs only in a scoped rebuild that
+ * asks for it: the one the admin page runs after a publish whose own recompute found D1 busy.
  */
-export const coverageRebuildStepSchema = z.enum(['universe', 'placements', 'similarity'])
+export const coverageRebuildStepSchema = z.enum([
+  'universe',
+  'placements',
+  'suggestions',
+  'similarity',
+])
 
 export type CoverageRebuildStep = z.infer<typeof coverageRebuildStepSchema>
 
@@ -108,6 +116,22 @@ export const coverageRebuildCursorSchema = z
 export type CoverageRebuildCursor = z.infer<typeof coverageRebuildCursorSchema>
 
 /**
+ * Coverage of one state still to bring up to date: a publish or rollback committed, but the
+ * recompute right after it found the database busy. It is the `coveragePending` field of that
+ * answer, and the `scope` of the rebuild the admin page then runs: that state's placements,
+ * its automatic federal suggestions when `suggest` is set (a publish whose suggestions did not
+ * finish; `carryFrom` is the version it replaced, null on a first publish), then its pairs.
+ */
+export const coveragePendingSchema = z
+  .object({
+    stateId: stateIdSchema,
+    suggest: z.object({ carryFrom: z.number().int().positive().nullable() }).strict().optional(),
+  })
+  .strict()
+
+export type CoveragePending = z.infer<typeof coveragePendingSchema>
+
+/**
  * Body of `POST /api/admin/coverage/rebuild`. The first call sends `{}`; each later call sends
  * the `next` cursor of the last answer. `budgetMs` (tests) caps the work per call: 0 does one
  * unit.
@@ -115,6 +139,8 @@ export type CoverageRebuildCursor = z.infer<typeof coverageRebuildCursorSchema>
 export const coverageRebuildRequestSchema = z
   .object({
     cursor: coverageRebuildCursorSchema.optional(),
+    /** Only this state's units (after a busy publish or rollback); every unit when absent. */
+    scope: coveragePendingSchema.optional(),
     budgetMs: z.number().int().min(0).max(60_000).optional(),
   })
   .strict()
@@ -149,12 +175,14 @@ export type CoverageRebuildResponse = z.infer<typeof coverageRebuildResponseSche
 export const coverageRebuildStepLabels: Record<CoverageRebuildStep, string> = {
   universe: 'full code lists',
   placements: 'placements',
+  suggestions: 'federal category suggestions',
   similarity: 'state similarity',
 }
 
 const coverageRebuildUnits: Record<CoverageRebuildStep, string> = {
   universe: 'categories',
   placements: 'states',
+  suggestions: 'states',
   similarity: 'states',
 }
 

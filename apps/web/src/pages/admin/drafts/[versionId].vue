@@ -4,6 +4,7 @@ import {
   type CheckReport,
   codeSystemLabels,
   codeSystems,
+  type CoveragePending,
   draftChecksResponseSchema,
   draftDetailSchema,
   stateListResponseSchema,
@@ -13,6 +14,7 @@ import { type Component, computed, ref, shallowRef, useId, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { z } from 'zod'
 
+import CoverageUpdate from '../../../components/admin/CoverageUpdate.vue'
 import PublishPanel from '../../../components/admin/PublishPanel.vue'
 import InfoTip from '../../../components/ui/InfoTip.vue'
 import { formatTimestampDate } from '../../../lib/admin-watch'
@@ -57,8 +59,8 @@ const checksQuery = useQuery({
   enabled: computed(() => draft.value !== undefined),
 })
 const report = computed(() => checksQuery.data.value?.report)
-/** Set when the publish stood but its coverage recompute failed. */
-const publishWarning = ref<string | null>(null)
+/** Set when the publish stood but its coverage recompute failed (`pending`: D1 was busy). */
+const publishWarning = ref<{ warning: string; pending: CoveragePending | null } | null>(null)
 
 // --- Checks -----------------------------------------------------------------------------------
 const levels: { level: CheckLevel; label: string }[] = [
@@ -182,7 +184,11 @@ const badge = 'rounded bg-surface px-2 py-0.5 text-sm font-medium'
           {{ n(draft.rowCount) }} entries · started {{ formatTimestampDate(draft.createdAt) }} by
           {{ draft.createdBy }}
         </p>
-        <p v-if="publishWarning" role="alert" class="text-danger">{{ publishWarning }}</p>
+        <CoverageUpdate
+          v-if="publishWarning"
+          :warning="publishWarning.warning"
+          :pending="publishWarning.pending ?? undefined"
+        />
       </div>
 
       <div class="overflow-x-auto">
@@ -390,7 +396,9 @@ const badge = 'rounded bg-surface px-2 py-0.5 text-sm font-medium'
         :state-id="draft.stateId"
         :state-name="stateName || draft.stateId"
         :checks="checksQuery.data.value"
-        @published="(warning) => (publishWarning = warning)"
+        @published="
+          (warning, pending) => (publishWarning = warning === null ? null : { warning, pending })
+        "
       />
 
       <div v-if="draft.status === 'draft'" class="flex flex-wrap items-center gap-3">

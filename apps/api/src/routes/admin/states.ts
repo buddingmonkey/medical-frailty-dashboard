@@ -105,9 +105,13 @@ export const adminStates = new Hono<AppEnv>()
     ])
     // Then how alike its list is to every other state's (roadmap M5 step 7). The rollback
     // stands if this fails: the answer carries a warning instead.
-    const recomputed = await recomputeAfterSave(c, async () => {
-      await recomputePlacements(db, { stateIds: [stateId] })
-      await recomputeSimilarity(db, { stateIds: [stateId] })
-    })
+    const recomputed = await recomputeAfterSave(
+      c,
+      async () => {
+        await recomputePlacements(db, { stateIds: [stateId] })
+        await recomputeSimilarity(db, { stateIds: [stateId] })
+      },
+      () => ({ stateId }),
+    )
     return c.json(rollbackResponseSchema.parse({ ok: true, ...recomputed }))
   })

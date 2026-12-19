@@ -93,6 +93,21 @@ describe('PublishPanel', () => {
     expect(emitted()['published']).toHaveLength(1)
   })
 
+  it('passes on the warning and the coverage still pending when the database was busy', async () => {
+    const { user, emitted } = setup({ ...checks(), report: { ...checks().report, checks: [] } })
+    const warning =
+      'Saved. Coverage could not be updated; press Rebuild coverage on Admin → Unified categories. If that fails too, report it with reference ab12cd34.'
+    const coveragePending = { stateId: 'MT', suggest: { carryFrom: 3 } }
+    server.use(
+      http.post('/api/admin/drafts/7/publish', () =>
+        HttpResponse.json({ ok: true, backupKey: null, warning, coveragePending }),
+      ),
+    )
+    await user.click(publishButton())
+    await screen.findByText(/Published\. Draft v4/)
+    expect(emitted()['published']).toEqual([[warning, coveragePending]])
+  })
+
   it('cannot publish while a check blocks', () => {
     setup(checks(false))
     expect(screen.getByText(/A check blocks publishing/)).toBeTruthy()
