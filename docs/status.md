@@ -90,7 +90,8 @@ summary; the copy-state-data workflow does the same for its copy. Look there for
 | `v0.13.1` | 2026-12-03 | Dependabot updates (wrangler 4.168, ui-sdk beta.18); overrides for minimatch, glob, cross-spawn, ws |
 | `v0.14.0` | 2026-12-03 | Copy a published version to a new draft; filter, bulk-change and edit its rows; "Qualification changed" in the diff |
 | `v0.15.0` | 2026-12-16 | Migration 0020: SNOMED CT, LOINC, ICD-10-PCS, place of service, type of bill, FDB MedID; PDF reader fixes; a standalone row wins over its twin on publish |
-| `v0.15.1` | 2026-12-19 | Migration 0021: 3-digit revenue codes read as families (`065X`); NDC padding, dotted codes never HCPCS, " / " federal split, bulk tier (live) |
+| `v0.15.1` | 2026-12-19 | Migration 0021: 3-digit revenue codes read as families (`065X`); NDC padding, dotted codes never HCPCS, " / " federal split, bulk tier |
+| `v0.15.2` | 2026-12-19 | Reader gaps: Nebraska page 321, bulk drop in the review, paste part name, "Alaska Native" no longer names Alaska (tagged; deploy waits for approval) |
 
 ## For the project lead
 
@@ -129,9 +130,9 @@ Open items, with the date each was raised. Close them here when done.
   Condition\*" (pregnancy) maps to serious or complex medical condition; Nebraska's 690 new codes
   get suggestions from Indiana's list.
 - **Reader gaps found while loading** (2026-12-19) are fixed on `main` (Nebraska page 321, bulk
-  drop, a part name for pasted tables, the false "AK" match) and wait for the next release tag.
-  Still open: a workbook's title text joins every sheet's title lines, so a title on a sheet that
-  is not sent can still name a state; the AI cleanup prompt still calls a paste "Pasted table".
+  drop, a part name for pasted tables, the false "AK" match) and shipped in `v0.15.2`. The two
+  leftovers (a workbook's title text is now per sheet; the AI cleanup prompt uses the part name)
+  are on `main` for the next release.
 - **Legal review:** every provisional wording item and rule is in
   [`docs/legal-review.md`](legal-review.md). Add new items there.
 
