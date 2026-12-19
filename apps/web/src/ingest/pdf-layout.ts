@@ -317,12 +317,35 @@ const CENTRED_SHARE = 0.2
  * seen on the most lines win; a run counts for one cluster only. Ties go to the cluster
  * nearest a reference column (the header, or the page before). Headers can be centered (LA),
  * so they only break ties, or place columns when the page has too few clusters.
+ *
+ * Runs that start inside a header cell's text and end before the next header cell starts are
+ * in that cell's column, not a column of their own: NE page 321 prints some codes at the right
+ * edge of the code cell, under "Diagnosis code / CPT/HCPC code", and leaves "Condition title"
+ * empty, so that cluster would otherwise take the empty column's place.
  */
-function columnLayout(body: Line[], count: number, reference: number[]): Columns {
+function columnLayout(
+  body: Line[],
+  count: number,
+  reference: number[],
+  header: HeaderCell[],
+): Columns {
   // A run that touches the one before it continues that one's cell, so it is not a column.
   const runs = body.flatMap((line) => line.runs.filter((r, i) => !touches(r, line.runs[i - 1])))
+  const leftClusters = clusterRuns(runs, (r) => r.x, 3)
+  // Only where the column's other text starts with the header: a centred header (LA) starts
+  // right of its data, so its text can sit over the start of the next column's data.
+  const insideHeaderCell = (members: Run[]) =>
+    header.some((cell, i) => {
+      const next = header[i + 1]?.x ?? Infinity
+      return (
+        leftClusters.some((c) => c !== members && Math.abs((c[0]?.x ?? Infinity) - cell.x) <= 3) &&
+        members.every(
+          (r) => r.x > cell.x + r.height && r.x < cell.end && r.end <= next + 0.5 * r.height,
+        )
+      )
+    })
   const candidates = [
-    ...clusterRuns(runs, (r) => r.x, 3).map((members) => ({
+    ...leftClusters.map((members) => ({
       members,
       start: members[0]?.x ?? 0,
       centre: null as number | null,
@@ -352,6 +375,7 @@ function columnLayout(body: Line[], count: number, reference: number[]): Columns
   const chosen: typeof candidates = []
   for (const candidate of candidates) {
     if (chosen.length === count) break
+    if (insideHeaderCell(candidate.members)) continue
     const taken = candidate.members.filter((r) => claimed.has(r)).length
     if (taken > candidate.members.length / 2) continue
     chosen.push(candidate)
@@ -1052,6 +1076,8 @@ export function rebuildPdfTables(pages: PdfPageText[], options: PdfLayoutOptions
   let current = null as TableDraft | null
   let section = null as Section | null
   let reference: number[] = []
+  /** The header cells of the current table, as last printed. */
+  let headerSpans: HeaderCell[] = []
   let titleText = ''
   const addTitle = (lines: Line[]) => {
     for (const line of lines) {
@@ -1110,13 +1136,14 @@ export function rebuildPdfTables(pages: PdfPageText[], options: PdfLayoutOptions
         reference = cells.map((c) => c.x)
       }
       section = toSection(heading, header.height) ?? section
+      headerSpans = cells
     }
     const draft = current
     if (!draft) return // A title or contents page before the first table.
     const repeated = new Set(sectioned ? body.filter((l) => isRepeatedHeader(l, draft.key)) : [])
     const tableLines = body.filter((l) => !repeated.has(l))
     if (tableLines.length === 0) return
-    const columns = columnLayout(tableLines, draft.header.length, reference)
+    const columns = columnLayout(tableLines, draft.header.length, reference, headerSpans)
     if (columns.starts.every(Number.isFinite)) reference = columns.starts
     draft.lastPage = page.page
     let number = 0

@@ -128,10 +128,10 @@ Open items, with the date each was raised. Close them here when done.
   Minnesota's "Tier 2 utilization codes" needs a choice; Nevada's "Serious or Complex Medical
   Condition\*" (pregnancy) maps to serious or complex medical condition; Nebraska's 690 new codes
   get suggestions from Indiana's list.
-- **Reader gaps found while loading** (2026-12-19): a PDF page whose header has one cell fewer
-  (Nebraska page 321) shifts every cell; the review has no bulk drop (North Carolina's 28 modifier
-  codes, Nebraska's 17 rows); a pasted table cannot be given a part name; the state-name check
-  matched "AK" in Minnesota's file.
+- **Reader gaps found while loading** (2026-12-19) are fixed on `main` (Nebraska page 321, bulk
+  drop, a part name for pasted tables, the false "AK" match) and wait for the next release tag.
+  Still open: a workbook's title text joins every sheet's title lines, so a title on a sheet that
+  is not sent can still name a state; the AI cleanup prompt still calls a paste "Pasted table".
 - **Legal review:** every provisional wording item and rule is in
   [`docs/legal-review.md`](legal-review.md). Add new items there.
 

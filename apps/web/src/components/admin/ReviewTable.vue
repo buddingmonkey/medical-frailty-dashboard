@@ -190,6 +190,11 @@ function bulkFederalFromCategory() {
   )
 }
 
+/** Drops every row the filters and search list, on all pages, as each row's Drop button does. */
+function bulkDrop() {
+  patch(Object.fromEntries(live.value.map((r) => [r.key, { dropped: true }])))
+}
+
 type SystemChoice = CodeSystem | 'infer' | ''
 const bulkSystem = ref<SystemChoice>('')
 function applyBulkSystem() {
@@ -304,6 +309,7 @@ const fieldHelp = {
     'Use this only when a spreadsheet dropped the leading zeros, so 54017713 becomes 00054017713. Check a few padded codes against the source.',
   federalFromCategory:
     'Use this when the state’s category names the federal categories in the law, such as “Serious or Complex Medical Condition / Physical/IDD”. Each row then keeps the federal categories the state named.',
+  drop: 'This drops every row the Show filter, category and search list, on all pages, not only this one. To undo it, choose “Dropped” under Show and restore each row with its Restore button.',
   review:
     'A row that cannot be read must be edited or dropped; above 2% of rows, such rows block publishing. Answer or accept a row that needs a decision; open questions go to the draft checks.',
 }
@@ -402,6 +408,10 @@ const fieldHelp = {
           :text="fieldHelp.federalFromCategory"
         />
       </template>
+      <button type="button" :class="smallButton" :disabled="live.length === 0" @click="bulkDrop">
+        Drop the {{ plural(live.length, 'row', 'rows') }} shown
+      </button>
+      <InfoTip label="Drop the rows shown" :text="fieldHelp.drop" />
     </div>
 
     <p v-if="shown.length === 0" class="text-muted-foreground">

@@ -368,6 +368,24 @@ describe('/admin/ingest', () => {
     ])
   })
 
+  it('sends a pasted table under the part name given (NE page 321)', async () => {
+    const api = fakeApi()
+    await renderRoute('/admin/ingest')
+    await screen.findByRole('option', { name: 'Louisiana' })
+    await user.selectOptions(screen.getByLabelText('State'), 'Louisiana')
+    await user.type(screen.getByLabelText('Part name'), '  Page 321 (CPT/HCPCS) ')
+    await user.click(screen.getByLabelText('Paste a table'))
+    await user.paste(`Code\tDescription\nF20.0\tx\nF31.0\ty\n`)
+    await user.click(screen.getByRole('button', { name: 'Read pasted table' }))
+    await screen.findByRole('table', { name: 'Columns' })
+    const panel = screen.getByRole('region', { name: 'Send to a draft' })
+    await within(panel).findByRole('option', { name: 'Louisiana HR1 codes' })
+    await user.selectOptions(within(panel).getByLabelText('Source document'), '11')
+    await user.click(within(panel).getByRole('button', { name: 'Send to draft' }))
+    await within(panel).findByRole('link', { name: 'Open draft v1' })
+    expect(api.draftSources).toEqual([expect.objectContaining({ part: 'Page 321 (CPT/HCPCS)' })])
+  })
+
   it('reads the lines above the header as the title, and checks it for state names', async () => {
     const api = fakeApi()
     await start(`Montana Medical Frailty Code List\n\nCode\tDescription\nF20.0\tx\nF31.0\ty\n`)
@@ -381,6 +399,28 @@ describe('/admin/ingest', () => {
     expect(api.draftSources).toEqual([
       { part: 'Pasted table', expectedEntries: 2, invalidRowCount: 0, namedStateIds: ['MT'] },
     ])
+  })
+
+  it('checks only the table being sent for state names, not the other sheets', async () => {
+    fakeApi()
+    server.use(
+      http.get('/api/admin/ai-cleanup', () => HttpResponse.json({ enabled: false, model: null })),
+    )
+    await start()
+    // A second table (as from another sheet) names Montana.
+    const panel = screen.getByRole('group', { name: 'Get help from an AI assistant' })
+    await user.click(within(panel).getByText('Get help from an AI assistant'))
+    await user.click(within(panel).getByRole('button', { name: 'Prepare the prompt' }))
+    await user.click(await within(panel).findByLabelText('The assistant’s answer'))
+    await user.paste('{"rows":[{"code":"F20.0","description":"Montana schizophrenia"}]}')
+    await user.click(within(panel).getByRole('button', { name: 'Read the answer' }))
+    expect(await screen.findByText(/The file names these states: MT\./)).toBeTruthy()
+
+    // The pasted table names no state: Montana's sheet is not sent, so it is not checked.
+    await user.selectOptions(screen.getByLabelText('Sheet'), '0')
+    await waitFor(() => {
+      expect(screen.queryByText(/The file names these states/)).toBeNull()
+    })
   })
 
   it('reads an AI assistant’s answer for a file it cannot read, then maps it', async () => {

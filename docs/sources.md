@@ -168,9 +168,12 @@ Profiled 2026-12-16 and compared with the July files row by row.
   its 3-digit MS-DRGs were stored as revenue codes (`054` shown as `0054`). Version 2 (copied
   from version 1 and edited) sets these 30 to MS-DRG, judged by their DRG titles: `054`, `055`,
   `064`–`066`, `163`–`168`, `582`–`585`, `652`–`654`, `682`–`686`, `820`–`822`, `837`–`840`.
-  About 10 rows with drug names are still stored as revenue codes (`1628` prochlorperazine,
-  `1660`–`1662` haloperidol, `1875` naltrexone, `4080`–`4086` TB drugs). They look like drug
-  identifiers of some other kind; left as they are until LDH says what they are.
+- **Drug numbers read as revenue codes** (fixed 2026-12-19, version 3): 10 Pharmacy rows with
+  4-digit numbers and drug names (`1628` prochlorperazine, `1660`–`1662` haloperidol, `1875`
+  naltrexone, `4080`–`4086` TB drugs) were stored as revenue codes. Nevada's list, built on
+  Louisiana's template, labels `1628`, `1660`–`1662` and `1875` "FDB MedID" with the same drug
+  names, so all 10 are now FDB MedID. For `4080`–`4086` that is our inference from the same
+  section and shape; LDH has not said.
 
 ## Indiana (IN)
 
@@ -312,6 +315,8 @@ category and the truncated ranges are gone in the December list (see "December 2
     lines pasted as a table (part "Pasted table", 37 entries). `SS064X0` (a typo; `S064X0` is on
     its own row) was dropped.
   - Neither PDF mentions "significant impairment" or the court ruling.
+  - The reader reads page 321 correctly since the 2026-12-19 fix (codes at the right edge of the
+    code cell no longer take the empty "Condition title" column's place).
 
 ## Connecticut (CT)
 

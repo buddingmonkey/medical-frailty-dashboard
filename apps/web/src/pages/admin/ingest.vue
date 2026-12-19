@@ -11,6 +11,7 @@ import {
   guessColumnRoles,
   guessUndottedIcd,
   headerKey,
+  MAX_PART_NAME,
   type Qualification,
   type QualificationBasis,
   qualificationBasisLabels,
@@ -61,6 +62,8 @@ const table = computed<RawTable | undefined>(() => tables.value[tableIndex.value
 const parseError = ref<string | null>(null)
 const parsing = ref(false)
 const pasteText = ref('')
+/** The pasted table's part name in the draft; empty → "Pasted table". */
+const pasteName = ref('')
 /** PDF only: how wrapped lines were read (null for other files). */
 const pdfWrap = ref<WrapDirection | null>(null)
 /** PDF only: its title text, for the state-name check. */
@@ -118,7 +121,7 @@ async function onFile(event: Event) {
 
 function onPaste() {
   fileInfo.value = null
-  return parse({ kind: 'paste', text: pasteText.value })
+  return parse({ kind: 'paste', text: pasteText.value, name: pasteName.value })
 }
 
 // An AI assistant's answer becomes one more table, mapped and reviewed like the others.
@@ -303,11 +306,13 @@ watch(lookupCodes, async (codes) => {
   }
 })
 
-// States the file names (file name, table names, headers, first rows), for the checks.
+// States the file names (file name, title, and the name, header and first rows of the table
+// being sent), for the checks. Other sheets are not sent, so their prose is not read.
 const namedStateIds = computed(() => {
   const states = statesQuery.data.value ?? []
   const texts = [fileInfo.value?.name ?? '', titleText.value]
-  for (const t of tables.value) {
+  const t = table.value
+  if (t) {
     texts.push(t.name, t.header.join(' '))
     for (const r of t.rows.slice(0, 10)) texts.push(r.cells.join(' '))
   }
@@ -412,6 +417,19 @@ const fieldHelp = {
           rows="3"
           :class="inputClass"
           placeholder="Paste the cells from a spreadsheet, header row first"
+        />
+        <label :for="`${id}-paste-name`" class="mt-2 block text-sm font-medium">Part name</label
+        ><InfoTip
+          label="Part name"
+          :text="`Optional. The draft lists these rows under this name, such as “Page 321 (CPT/HCPCS)”. When it is empty, the name is “Pasted table”. Up to ${String(MAX_PART_NAME)} characters.`"
+        />
+        <input
+          :id="`${id}-paste-name`"
+          v-model="pasteName"
+          type="text"
+          :maxlength="MAX_PART_NAME"
+          :class="inputClass"
+          placeholder="Pasted table"
         />
         <button
           type="button"
