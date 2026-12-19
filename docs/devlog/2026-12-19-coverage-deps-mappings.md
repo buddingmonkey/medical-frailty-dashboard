@@ -31,7 +31,8 @@ ingest leftovers, and the open Dependabot PRs.
    approved, old states included. The project lead chose "I propose, you approve": 247
    proposals saved unapproved from each category's own CCSR suggestion, with Utah's two tiers of a
    topic mapped alike and Minnesota's utilization codes left as the state's own (project lead).
-   `docs/mapping-review-2026-12.md` lists the rules and what to look at.
+   The review notes are kept with the deployment's data, outside the repo (project lead: the repo
+   holds code only; the data is proprietary to the deployment).
 
 ## Decisions
 

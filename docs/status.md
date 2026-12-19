@@ -124,9 +124,9 @@ Open items, with the date each was raised. Close them here when done.
 - **Run getting-started.md on a fresh machine:** steps 5, 8 and 14 (GitHub, Claude Code
   sign-in) were never run; the Windows CI job covers only the scripts (2026-11-03).
 - **Try "Run maintenance now"** on preview (Backup and restore page; 2026-11-03).
-- **Approve the mapping proposals** (2026-12-19): 247 comparison-mapping proposals for 16 states
-  are saved, unapproved, on production. Read [`docs/mapping-review-2026-12.md`](mapping-review-2026-12.md),
-  then approve on `/admin/mappings` and confirm federal categories on `/admin/categories`.
+- **Approve the mapping proposals** (2026-12-19): proposals are saved, unapproved, on the
+  deployment. The review notes are kept with the deployment's data, not in this repo. Approve on
+  `/admin/mappings` and confirm federal categories on `/admin/categories`.
 - **The 12 lists loaded on 2026-12-19** (2026-12-19): map their categories on
   `/admin/categories` and `/admin/mappings` (steps 7 and 8). Utah has 48 categories named by tier;
   Minnesota's "Tier 2 utilization codes" needs a choice; Nevada's "Serious or Complex Medical
