@@ -66,8 +66,10 @@ const pasteText = ref('')
 const pasteName = ref('')
 /** PDF only: how wrapped lines were read (null for other files). */
 const pdfWrap = ref<WrapDirection | null>(null)
-/** PDF only: its title text, for the state-name check. */
+/** The title text above the table, for the state-name check: one for a PDF, text or paste. */
 const titleText = ref('')
+/** Spreadsheet only: each sheet's own title text, by table index. */
+const tableTitles = ref<string[] | null>(null)
 const wrapChoice = ref<WrapDirection | 'auto'>('auto')
 const wrapLabels: Record<WrapDirection, string> = {
   above: 'above the code',
@@ -92,12 +94,14 @@ async function parse(input: ParseInput, again = false) {
     tables.value = []
     pdfWrap.value = null
     titleText.value = ''
+    tableTitles.value = null
   }
   try {
     const result = await runParser(input)
     tables.value = result.tables
     pdfWrap.value = result.pdfWrap ?? null
     titleText.value = result.titleText ?? ''
+    tableTitles.value = result.tableTitles ?? null
     tableIndex.value = 0
   } catch (error) {
     parseError.value = error instanceof Error ? error.message : 'This file could not be read.'
@@ -306,11 +310,13 @@ watch(lookupCodes, async (codes) => {
   }
 })
 
-// States the file names (file name, title, and the name, header and first rows of the table
-// being sent), for the checks. Other sheets are not sent, so their prose is not read.
+// States the file names (file name, and the title, name, header and first rows of the table
+// being sent), for the checks. Other sheets are not sent, so their titles and prose are not
+// read. A table added by the AI panel to a workbook has no title of its own.
 const namedStateIds = computed(() => {
   const states = statesQuery.data.value ?? []
-  const texts = [fileInfo.value?.name ?? '', titleText.value]
+  const title = tableTitles.value ? (tableTitles.value[tableIndex.value] ?? '') : titleText.value
+  const texts = [fileInfo.value?.name ?? '', title]
   const t = table.value
   if (t) {
     texts.push(t.name, t.header.join(' '))

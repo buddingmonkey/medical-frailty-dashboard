@@ -11,7 +11,7 @@ import {
 import { useMutation, useQuery } from '@tanstack/vue-query'
 import { computed, ref, useId, watch } from 'vue'
 
-import type { ParseInput } from '../../ingest/parse'
+import { type ParseInput, pastedTableName } from '../../ingest/parse'
 import { runParser } from '../../ingest/run-parser'
 import { getJson, sendJson } from '../../lib/api'
 import InfoTip from '../ui/InfoTip.vue'
@@ -39,7 +39,10 @@ const status = useQuery({
   staleTime: Infinity,
 })
 
-const fileName = computed(() => (props.source.kind === 'file' ? props.source.name : 'Pasted table'))
+// A paste is named by the part name the admin typed, as in the draft.
+const fileName = computed(() =>
+  props.source.kind === 'file' ? props.source.name : pastedTableName(props.source.name),
+)
 const parts = ref<TextPart[]>([])
 const partNo = ref(1)
 const preparing = ref(false)

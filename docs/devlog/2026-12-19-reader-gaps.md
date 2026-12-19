@@ -55,7 +55,8 @@ the batch the same morning (`2026-12-19-batch-loaded.md`).
 
 ## Open threads
 
-- A workbook's title text still joins every sheet's titles, so a title on an unsent sheet can
-  still name a state.
-- The AI cleanup prompt still calls a paste "Pasted table".
-- Release tag (`v0.15.2`) waits for the project lead.
+- `v0.15.2` was tagged at the project lead's word ("Deploy!"); the production job waits for the
+  environment approval.
+- A fourth builder then fixed the two leftovers (a workbook's title text per sheet; the AI
+  cleanup prompt uses the part name), for the next release.
+- Coverage did not update on two large publishes (GA, UT); not yet investigated.
