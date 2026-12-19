@@ -40,8 +40,11 @@ export interface ParseResult {
   tables: RawTable[]
   /** PDF only: the wrap direction used (chosen, or detected under 'auto'). */
   pdfWrap?: WrapDirection
-  /** Text above the table (titles), for the state-name check: PDF, spreadsheet, text, paste. */
+  /** Text above the table (titles), for the state-name check: PDF, text, paste. */
   titleText?: string
+  /** Spreadsheet only: each table's own title text, in table order ('' for none). Only the
+   * table being sent is checked for state names, so a title on another sheet is not read. */
+  tableTitles?: string[]
   /** With `textOnly`: the text, one string per page (text files: per 100 lines). */
   pageTexts?: string[]
 }
@@ -115,12 +118,8 @@ function findHeader(rows: readonly { cells: string[] }[]): {
   return { index, title }
 }
 
-/** The title lines of several tables as one text, capped as for PDFs. */
-const joinTitles = (titles: readonly string[]) =>
-  titles
-    .filter((t) => t !== '')
-    .join(' ')
-    .slice(0, MAX_TITLE_TEXT) || undefined
+/** Title lines as one text, capped as for PDFs. */
+const capTitle = (title: string) => title.slice(0, MAX_TITLE_TEXT)
 
 const QUOTE = '"'
 
@@ -207,8 +206,8 @@ function readDelimited(
 /** A delimited file or paste as a parse result, with the lines above the header as title. */
 function delimitedResult(text: string, delimiter: string, name: string): ParseResult {
   const { table, title } = readDelimited(text, delimiter, name)
-  const titleText = joinTitles([title])
-  return { tables: [table], ...(titleText !== undefined && { titleText }) }
+  const titleText = capTitle(title)
+  return { tables: [table], ...(titleText !== '' && { titleText }) }
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
@@ -312,7 +311,7 @@ export async function parseXlsx(
 }
 
 /** A pasted table's part name: the name given, trimmed and cut to the draft's limit. */
-function pastedTableName(name = ''): string {
+export function pastedTableName(name = ''): string {
   const trimmed = name.trim().slice(0, MAX_PART_NAME).trim()
   return trimmed === '' ? 'Pasted table' : trimmed
 }
@@ -344,8 +343,7 @@ export function parseSource(input: ParseInput): Promise<ParseResult> {
       }
       case 'xlsx': {
         const { tables, titles } = await parseXlsx(input.bytes, input.name)
-        const titleText = joinTitles(titles)
-        return { tables, ...(titleText !== undefined && { titleText }) }
+        return { tables, tableTitles: titles.map(capTitle) }
       }
       case null:
         throw new ParseError('Use a CSV, JSON, text, Excel or PDF file.')
