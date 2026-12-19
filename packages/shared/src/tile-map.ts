@@ -101,7 +101,7 @@ export const usTileLayout: readonly TileMapPlace[] = [
 /** A tile's short text for a state without a list (the table says `OVERVIEW_NO_LIST`). */
 export const TILE_MAP_NO_LIST = 'No list'
 /** A tile's short text for a state without Medicaid expansion and without a list. */
-export const TILE_MAP_NOT_NEEDED = 'Not needed'
+export const TILE_MAP_NOT_NEEDED = 'No expansion'
 /** A tile's text for a state with a list but no entry in the category. */
 export const TILE_MAP_NONE = 'None'
 
