@@ -2,7 +2,7 @@
 import {
   HOME_INTRO,
   MAP_CARD_PLACEHOLDER,
-  NO_EXPANSION_LEGEND,
+  NO_EXPANSION_MARKER,
   noExpansionNoList,
   pageTitles,
   STATUTE_CITATION,
@@ -62,7 +62,7 @@ const legend = computed(() => [
   { key: 'announced', label: 'List announced, not on this site yet', fill: 'url(#legend-hatch)' },
   { key: 'none', label: 'No list yet', fillClass: 'fill-map-none' },
   ...(noListNeeded.value > 0
-    ? [{ key: 'no-expansion', label: NO_EXPANSION_LEGEND, fill: 'url(#legend-no-expansion)' }]
+    ? [{ key: 'no-expansion', label: NO_EXPANSION_MARKER, fill: 'url(#legend-no-expansion)' }]
     : []),
 ])
 </script>

@@ -1,7 +1,6 @@
 import {
-  NO_EXPANSION_LEGEND,
+  NO_EXPANSION_MARKER,
   NO_EXPANSION_OWN_PROGRAM_TEXT,
-  NO_EXPANSION_TEXT,
   type OverviewCell,
   type OverviewState,
   type PublicOverviewResponse,
@@ -189,26 +188,27 @@ describe('the tile map and Medicaid expansion', () => {
     await renderRoute('/compare/map')
 
     const map = await screen.findByRole('group', { name: ALCOHOL_MAP })
-    const al = within(map).getByText(`Alabama, Alcohol use: No list needed. ${NO_EXPANSION_TEXT}`)
+    const al = within(map).getByText('Alabama, Alcohol use: No Medicaid expansion')
     expect(al.closest('li')?.className).toContain('hatch-no-expansion')
     // A published list wins: Nebraska keeps its tile, and its name carries the note.
     const ne = within(map).getByRole('link', {
       name: `Nebraska, Alcohol use: 0%, none listed. ${NO_EXPANSION_OWN_PROGRAM_TEXT}`,
     })
     expect(ne.closest('li')?.className).toContain('hatch-none')
-    expect(screen.getByRole('list', { name: 'Legend' }).textContent).toContain(NO_EXPANSION_LEGEND)
+    expect(screen.getByRole('list', { name: 'Legend' }).textContent).toContain(NO_EXPANSION_MARKER)
 
     const table = screen.getByRole('table', { name: ALCOHOL_MAP })
     const alRow = within(table).getByRole('row', { name: /^Alabama/ })
-    expect(alRow.textContent).toContain('No list needed')
-    expect(within(alRow).getByRole('button', { name: 'No Medicaid expansion' })).toBeTruthy()
+    // The status cell says it once; no marker beside the name as well.
+    expect(alRow.textContent.split(NO_EXPANSION_MARKER).length).toBe(2)
+    expect(within(alRow).queryByRole('button', { name: NO_EXPANSION_MARKER })).toBeNull()
   })
 
   it('leaves the legend alone when every state has adopted expansion', async () => {
     await renderRoute('/compare/map')
     await screen.findByRole('group', { name: ALCOHOL_MAP })
     expect(screen.getByRole('list', { name: 'Legend' }).textContent).not.toContain(
-      NO_EXPANSION_LEGEND,
+      NO_EXPANSION_MARKER,
     )
   })
 })

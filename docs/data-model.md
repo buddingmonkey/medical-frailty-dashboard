@@ -710,8 +710,9 @@ group. `states.medicaid_expansion` says whether a state has adopted expansion. I
 setting (Admin → Versions, `PUT /api/admin/states/:stateId/medicaid-expansion`, audit action
 `state.medicaid_expansion`, bumps the data version); the code holds no list of states. Every
 public response that lists states carries `medicaidExpansion`. A state without expansion and
-without a published list is "no list needed": a grey hatch on the maps, and left out of the
-states still to publish. A published list wins: such a state with a list shows it as usual, with
+without a published list shows "No Medicaid expansion" as its status: a grey hatch on the maps,
+and left out of the states still to publish. The fact is said once per row: such a row shows no
+marker beside the name. A published list wins: such a state with a list shows it as usual, with
 a note. Wording and helpers: `packages/shared/src/expansion.ts` (provisional,
 `docs/legal-review.md`, item 17). The local and preview seed sets it false for ten test states.
 

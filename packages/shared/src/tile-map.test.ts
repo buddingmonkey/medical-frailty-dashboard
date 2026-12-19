@@ -194,12 +194,12 @@ describe('tileMapTiles and Medicaid expansion', () => {
   it('a state without expansion and without a list: hatched grey, and the words say why', () => {
     const al = tileMapTiles(noExpansion, psychoses).find((t) => t.id === 'AL')
     expect(al).toMatchObject({
-      text: 'Not needed',
-      tableText: 'No list needed',
+      text: 'No expansion',
+      tableText: 'No Medicaid expansion',
       shade: 'noexpansion',
       href: null,
       expansionNote: NO_EXPANSION_TEXT,
-      label: `Alabama, Psychoses: No list needed. ${NO_EXPANSION_TEXT}`,
+      label: 'Alabama, Psychoses: No Medicaid expansion',
     })
   })
 

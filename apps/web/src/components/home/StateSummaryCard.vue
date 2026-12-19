@@ -13,6 +13,7 @@ import {
   MAPPINGS_NOT_REVIEWED_NOTE,
   SOURCE_DATE_HEADING,
   expansionNote,
+  noExpansionNoList,
   stateStatusText,
 } from '@mfcd/shared'
 import { computed, useId } from 'vue'
@@ -60,7 +61,9 @@ const byCategory = computed(() => {
     <h2 :id="headingId" class="font-display text-2xl font-medium text-heading">
       {{ state.name }}
     </h2>
-    <p class="text-sm text-muted-foreground">{{ stateStatusText(state) }}</p>
+    <p v-if="!noExpansionNoList(state)" class="text-sm text-muted-foreground">
+      {{ stateStatusText(state) }}
+    </p>
     <p v-if="note" class="text-sm">{{ note }}</p>
 
     <template v-if="state.published">

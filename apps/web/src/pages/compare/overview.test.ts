@@ -1,6 +1,5 @@
 import {
   NO_EXPANSION_OWN_PROGRAM_TEXT,
-  NO_EXPANSION_TEXT,
   type OverviewCell,
   type OverviewState,
   type PublicOverviewResponse,
@@ -113,7 +112,7 @@ const rowOrder = (table: HTMLElement) =>
     .map((h) => h.textContent.trim())
 
 describe('overview matrix', () => {
-  it('marks states without Medicaid expansion; one without a list needs none', async () => {
+  it('marks states without Medicaid expansion once per row', async () => {
     server.use(
       http.get('/api/public/overview', () =>
         HttpResponse.json({
@@ -128,13 +127,9 @@ describe('overview matrix', () => {
     const table = await matrix()
 
     const al = within(table).getByRole('row', { name: /^Alabama/ })
-    expect(al.textContent).toContain('No list needed')
-    expect(
-      within(al).getByRole('button', {
-        name: 'No Medicaid expansion',
-        description: NO_EXPANSION_TEXT,
-      }),
-    ).toBeTruthy()
+    // Without a list, the row's cell says it; no marker beside the name as well.
+    expect(al.textContent.split('No Medicaid expansion').length).toBe(2)
+    expect(within(al).queryByRole('button', { name: 'No Medicaid expansion' })).toBeNull()
     const ga = within(table).getByRole('row', { name: /^Georgia/ })
     expect(
       within(ga).getByRole('button', {

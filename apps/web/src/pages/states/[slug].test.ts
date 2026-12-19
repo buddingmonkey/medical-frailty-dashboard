@@ -3,7 +3,6 @@ import {
   FEDERAL_OVERLAP_NOTE,
   federalCategories,
   learnMore,
-  NO_EXPANSION_LIST_LATER,
   type PublicStateDetail,
   qualifications,
   REPORT_PROBLEM_URL,
@@ -305,7 +304,7 @@ describe('/states/:slug', () => {
         'Texas has not adopted Medicaid expansion, so it does not need to exempt medically frail members.',
       ),
     ).toBeTruthy()
-    expect(screen.getByText(NO_EXPANSION_LIST_LATER)).toBeTruthy()
+    expect(screen.queryByText(/A list will be added/)).toBeNull()
     expect(screen.queryByText(/knows of no published medical frailty code list/)).toBeNull()
   })
 
@@ -319,7 +318,6 @@ describe('/states/:slug', () => {
         'Georgia has not adopted Medicaid expansion. This list is from the state’s own program.',
       ),
     ).toBeTruthy()
-    expect(screen.queryByText(NO_EXPANSION_LIST_LATER)).toBeNull()
     expect(screen.getByRole('table', { name: 'Entries by federal category' })).toBeTruthy()
   })
 

@@ -38,8 +38,9 @@ defineProps<{ states: readonly PublicStateSummary[] }>()
           <th scope="row" class="py-2 pr-4 font-normal">
             <RouterLink :to="`/states/${s.slug}`" class="text-link">{{ s.name }}</RouterLink>
             <ExpansionMarker
+              v-if="s.published !== null"
               :medicaid-expansion="s.medicaidExpansion"
-              :has-list="s.published !== null"
+              :has-list="true"
             />
           </th>
           <td class="py-2 pr-4">{{ stateStatusText(s) }}</td>

@@ -13,7 +13,7 @@ import {
   overviewOverall,
   orderOverviewStates,
   OVERVIEW_HEADING,
-  NO_EXPANSION_STATUS,
+  NO_EXPANSION_MARKER,
   OVERVIEW_NO_LIST,
   OVERVIEW_OVERALL_HEADING,
   OVERVIEW_UNION_MARK,
@@ -159,14 +159,18 @@ const shade: Record<CoverageBand, string> = {
             class="sticky left-0 z-10 border-b border-border bg-background px-3 py-1 text-left font-normal sm:whitespace-nowrap"
           >
             <RouterLink :to="`/states/${s.slug}`">{{ s.name }}</RouterLink>
-            <ExpansionMarker :medicaid-expansion="s.medicaidExpansion" :has-list="s.hasList" />
+            <ExpansionMarker
+              v-if="s.hasList"
+              :medicaid-expansion="s.medicaidExpansion"
+              :has-list="true"
+            />
           </th>
           <td
             v-if="!s.hasList"
             :colspan="data.categories.length + 1"
             class="border-b border-border bg-cover-nolist px-3 py-1 text-muted-foreground"
           >
-            {{ s.medicaidExpansion ? OVERVIEW_NO_LIST : NO_EXPANSION_STATUS }}
+            {{ s.medicaidExpansion ? OVERVIEW_NO_LIST : NO_EXPANSION_MARKER }}
           </td>
           <template v-else>
             <td

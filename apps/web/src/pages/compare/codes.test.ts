@@ -219,6 +219,33 @@ describe('compare page', () => {
     expect(within(states).queryByRole('checkbox', { name: 'Alabama' })).toBeNull()
   })
 
+  it('says in the state pickers which states have not adopted Medicaid expansion', async () => {
+    server.use(
+      http.get('/api/public/states', () =>
+        HttpResponse.json({
+          ...statesList,
+          items: statesList.items.map((s) =>
+            s.id === 'GA' ? { ...s, medicaidExpansion: false } : s,
+          ),
+        }),
+      ),
+    )
+    const user = userEvent.setup()
+    await renderRoute('/compare/codes')
+
+    const states = await screen.findByRole('group', { name: 'States to compare' })
+    expect(
+      await within(states).findByRole('checkbox', { name: 'Georgia (no Medicaid expansion)' }),
+    ).toBeTruthy()
+    expect(within(states).getByRole('checkbox', { name: 'Montana' })).toBeTruthy()
+    await user.click(screen.getByRole('radio', { name: /a state’s own category/i }))
+    expect(
+      within(screen.getByLabelText('State'))
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['Choose a state', 'Georgia (no Medicaid expansion)', 'Montana'])
+  })
+
   it('puts every choice in the URL, so the link can be shared', async () => {
     const user = userEvent.setup()
     const { router } = await renderRoute('/compare/codes')

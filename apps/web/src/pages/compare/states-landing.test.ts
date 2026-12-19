@@ -17,13 +17,18 @@ import { renderRoute } from '../../test/render-route'
 // The "States side by side" tab (project lead, 2026-11-02): start from your state and pick from
 // its most similar states, or choose 2 to 4 states yourself.
 
-function summary(id: string, name: string, hasList: boolean): PublicStateSummary {
+function summary(
+  id: string,
+  name: string,
+  hasList: boolean,
+  medicaidExpansion = true,
+): PublicStateSummary {
   return {
     id,
     slug: id.toLowerCase(),
     name,
     fips: '01',
-    medicaidExpansion: true,
+    medicaidExpansion,
     status: hasList ? 'published' : 'none',
     published: hasList
       ? {
@@ -44,7 +49,8 @@ const items = [
   summary('AL', 'Alabama', false),
   summary('GA', 'Georgia', true),
   summary('MT', 'Montana', true),
-  summary('NE', 'Nebraska', true),
+  // Without Medicaid expansion, with its own list: the pickers say so in the option.
+  summary('NE', 'Nebraska', true, false),
 ]
 
 const georgia: PublicStateDetail = {
@@ -100,8 +106,13 @@ describe('states side by side', () => {
         within(own)
           .getAllByRole('option')
           .map((o) => o.textContent.trim()),
-      ).toEqual(['Choose a state', 'Georgia', 'Montana', 'Nebraska'])
+      ).toEqual(['Choose a state', 'Georgia', 'Montana', 'Nebraska (no Medicaid expansion)'])
     })
+    expect(
+      within(screen.getByRole('combobox', { name: 'First state' }))
+        .getAllByRole('option')
+        .map((o) => o.textContent.trim()),
+    ).toEqual(['Choose a state', 'Georgia', 'Montana', 'Nebraska (no Medicaid expansion)'])
     expect(document.title).toMatch(/^States side by side \| /)
   })
 

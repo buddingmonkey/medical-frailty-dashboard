@@ -2,7 +2,7 @@
 import {
   type CoverageBand,
   coverageBandLabels,
-  NO_EXPANSION_LEGEND,
+  NO_EXPANSION_MARKER,
   OVERVIEW_NO_LIST,
 } from '@mfcd/shared'
 
@@ -43,7 +43,7 @@ const swatch: Record<CoverageBand, string> = {
         aria-hidden="true"
         class="inline-block h-4 w-6 rounded-sm border border-border hatch-no-expansion"
       ></span
-      >{{ NO_EXPANSION_LEGEND }}
+      >{{ NO_EXPANSION_MARKER }}
     </li>
   </ul>
 </template>

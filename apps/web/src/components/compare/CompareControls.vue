@@ -8,6 +8,7 @@ import {
   federalCategoryInfo,
   type PublicStateSummary,
   stateCategoryName,
+  stateOptionText,
 } from '@mfcd/shared'
 import { computed } from 'vue'
 
@@ -79,7 +80,7 @@ const chosenStates = computed({
 const otherStates = computed(() =>
   withList.value
     .filter((s) => selection.value.mode === 'federal' || s.id !== selection.value.ownState)
-    .map((s) => ({ id: s.id, name: s.name })),
+    .map((s) => ({ id: s.id, name: s.name, medicaidExpansion: s.medicaidExpansion })),
 )
 
 const valueOf = (e: Event) => (e.target as HTMLInputElement | HTMLSelectElement).value
@@ -147,7 +148,9 @@ const checkedOf = (e: Event) => (e.target as HTMLInputElement).checked
             @change="update({ ownState: valueOf($event), ownCategory: null, ownSubcategory: '' })"
           >
             <option value="">Choose a state</option>
-            <option v-for="s in withList" :key="s.id" :value="s.id">{{ s.name }}</option>
+            <option v-for="s in withList" :key="s.id" :value="s.id">
+              {{ stateOptionText(s) }}
+            </option>
           </select>
         </div>
         <div class="flex max-w-full flex-col gap-1">

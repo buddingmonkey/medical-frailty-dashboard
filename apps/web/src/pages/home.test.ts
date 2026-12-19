@@ -3,10 +3,8 @@ import {
   FEDERAL_OVERLAP_NOTE,
   MAPPINGS_NOT_REVIEWED_NOTE,
   MAP_CARD_PLACEHOLDER,
-  NO_EXPANSION_LEGEND,
   NO_EXPANSION_MARKER,
   NO_EXPANSION_OWN_PROGRAM_TEXT,
-  NO_EXPANSION_STATUS,
   NO_EXPANSION_TEXT,
   federalCategories,
   type PublicStateSummary,
@@ -65,7 +63,7 @@ const alabama: PublicStateSummary = {
   published: null,
 }
 
-// Has not adopted Medicaid expansion (an admin setting): no list needed, hatched grey on the map.
+// Has not adopted Medicaid expansion (an admin setting): no list, hatched grey on the map.
 const texas: PublicStateSummary = {
   id: 'TX',
   slug: 'tx',
@@ -252,7 +250,7 @@ describe('home page', () => {
       name: 'Map of state medical frailty code lists',
     })
     const tx = within(map).getByRole('link', {
-      name: 'Texas: no list needed, has not adopted Medicaid expansion',
+      name: 'Texas: No Medicaid expansion',
     })
     const fill = tx.querySelector('path')?.getAttribute('fill') ?? ''
     expect(fill).toMatch(/^url\(#.+\)$/)
@@ -264,10 +262,17 @@ describe('home page', () => {
     expect(ga.querySelector('path')?.getAttribute('fill')).toBeNull()
     expect(within(map).getByRole('link', { name: 'Alabama: no list yet' })).toBeTruthy()
 
+    // The card says it once: the note, not a status line repeating it.
+    await userEvent.setup().hover(tx)
+    const card = screen.getByRole('region', { name: 'Texas' })
+    expect(card.textContent).toContain(NO_EXPANSION_TEXT)
+    expect(card.textContent).not.toContain(NO_EXPANSION_MARKER)
+
     const key = screen.getByRole('list', { name: 'Map key' })
-    expect(key.textContent).toContain(NO_EXPANSION_LEGEND)
+    expect(key.textContent).toContain(NO_EXPANSION_MARKER)
+    // Georgia counts too: the number is every state without expansion, list or not.
     expect(screen.getByText(/of the 50 states and DC have a list/).textContent).toContain(
-      '1 state has not adopted Medicaid expansion and has no list, so it does not need one.',
+      '2 states have not adopted Medicaid expansion.',
     )
   })
 
@@ -276,11 +281,11 @@ describe('home page', () => {
     await renderRoute('/')
 
     const key = await screen.findByRole('list', { name: 'Map key' })
-    expect(key.textContent).not.toContain(NO_EXPANSION_LEGEND)
+    expect(key.textContent).not.toContain(NO_EXPANSION_MARKER)
     expect(screen.queryByText(/have not adopted|has not adopted/)).toBeNull()
   })
 
-  it('marks states without expansion in the table, with the reason in a tooltip', async () => {
+  it('marks states without expansion in the table once per row, with the reason in a tooltip', async () => {
     serve([alabama, georgiaOwn, texas])
     const user = userEvent.setup()
     await renderRoute('/')
@@ -298,10 +303,9 @@ describe('home page', () => {
       }),
     ).toBeTruthy()
     expect(ga.textContent).toContain('List on this site')
-    expect(
-      within(tx).getByRole('button', { name: NO_EXPANSION_MARKER, description: NO_EXPANSION_TEXT }),
-    ).toBeTruthy()
-    expect(tx.textContent).toContain(NO_EXPANSION_STATUS)
+    // Without a list, the status cell says it; no marker beside the name as well.
+    expect(within(tx).queryByRole('button', { name: NO_EXPANSION_MARKER })).toBeNull()
+    expect(tx.textContent.split(NO_EXPANSION_MARKER).length).toBe(2)
   })
 
   it('says so when the states cannot be loaded', async () => {

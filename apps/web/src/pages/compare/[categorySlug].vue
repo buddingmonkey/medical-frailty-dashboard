@@ -25,6 +25,7 @@ import {
   learnMore,
   pageDescriptions,
   drillDescription,
+  stateOptionText,
 } from '@mfcd/shared'
 import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
@@ -188,7 +189,9 @@ const codeTablePath = computed(() => {
             class="rounded border border-input-border bg-background px-2 py-1.5"
           >
             <option value="">None</option>
-            <option v-for="s in data.states" :key="s.id" :value="s.id">{{ s.name }}</option>
+            <option v-for="s in data.states" :key="s.id" :value="s.id">
+              {{ stateOptionText(s) }}
+            </option>
           </select>
         </div>
         <div class="flex flex-col gap-1">

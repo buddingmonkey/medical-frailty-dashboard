@@ -1,4 +1,4 @@
-import { expansionNote, NO_EXPANSION_STATUS, NO_EXPANSION_TEXT } from './expansion'
+import { expansionNote, NO_EXPANSION_MARKER } from './expansion'
 import {
   coverageBand,
   type CoverageBand,
@@ -101,7 +101,7 @@ export const usTileLayout: readonly TileMapPlace[] = [
 /** A tile's short text for a state without a list (the table says `OVERVIEW_NO_LIST`). */
 export const TILE_MAP_NO_LIST = 'No list'
 /** A tile's short text for a state without Medicaid expansion and without a list. */
-export const TILE_MAP_NOT_NEEDED = 'Not needed'
+export const TILE_MAP_NOT_NEEDED = 'No expansion'
 /** A tile's text for a state with a list but no entry in the category. */
 export const TILE_MAP_NONE = 'None'
 
@@ -177,11 +177,11 @@ export function tileMapTiles(
           name,
           slug,
           text: TILE_MAP_NOT_NEEDED,
-          tableText: NO_EXPANSION_STATUS,
+          tableText: NO_EXPANSION_MARKER,
           shade: 'noexpansion',
           notReviewed: false,
           href: null,
-          label: `${name}, ${category.label}: ${NO_EXPANSION_STATUS}. ${NO_EXPANSION_TEXT}`,
+          label: `${name}, ${category.label}: ${NO_EXPANSION_MARKER}`,
           expansionNote: note,
         }
       }

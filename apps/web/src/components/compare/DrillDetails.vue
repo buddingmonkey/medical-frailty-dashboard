@@ -3,7 +3,7 @@ import {
   DRILL_NOT_LISTED_NOTE,
   type DrillDetailResponse,
   drillDetailCountText,
-  NO_EXPANSION_LEGEND,
+  NO_EXPANSION_MARKER,
 } from '@mfcd/shared'
 import { computed, nextTick, useTemplateRef, watch } from 'vue'
 
@@ -97,7 +97,7 @@ watch(
       </p>
     </div>
     <div v-if="notNeeded.length > 0" class="text-sm">
-      <p class="font-semibold">{{ NO_EXPANSION_LEGEND }} ({{ notNeeded.length }})</p>
+      <p class="font-semibold">{{ NO_EXPANSION_MARKER }} ({{ notNeeded.length }})</p>
       <p class="font-mono text-xs leading-relaxed">
         <template v-for="(s, i) in notNeeded" :key="s.id"
           >{{ i > 0 ? ' ' : '' }}<abbr aria-hidden="true" :title="s.name">{{ s.id }}</abbr

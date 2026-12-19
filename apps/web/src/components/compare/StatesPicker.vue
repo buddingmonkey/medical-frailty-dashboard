@@ -1,12 +1,17 @@
 <script setup lang="ts">
-import { STATES_COMPARE_MAX, STATES_COMPARE_MIN, STATES_PICKER_LABELS } from '@mfcd/shared'
+import {
+  STATES_COMPARE_MAX,
+  STATES_COMPARE_MIN,
+  STATES_PICKER_LABELS,
+  stateOptionText,
+} from '@mfcd/shared'
 import { computed, ref, watch } from 'vue'
 
 // The comparison's state pickers (roadmap M5 step 7): two required and two optional selects of
 // the states with a list. "Compare" emits the chosen states in order, each once.
 
 const props = defineProps<{
-  choices: readonly { id: string; name: string }[]
+  choices: readonly { id: string; name: string; medicaidExpansion: boolean }[]
   /** The states compared now, in column order. */
   current: readonly string[]
 }>()
@@ -48,7 +53,9 @@ const ready = computed(() => chosen.value.length >= STATES_COMPARE_MIN)
         class="rounded border border-input-border bg-background px-2 py-1.5"
       >
         <option value="">{{ i < STATES_COMPARE_MIN ? 'Choose a state' : 'None' }}</option>
-        <option v-for="s in choices" :key="s.id" :value="s.id">{{ s.name }}</option>
+        <option v-for="s in choices" :key="s.id" :value="s.id">
+          {{ stateOptionText(s) }}
+        </option>
       </select>
     </div>
     <button

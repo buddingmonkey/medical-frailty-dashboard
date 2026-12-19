@@ -9,11 +9,11 @@ import CompareStatesField from './CompareStatesField.vue'
 // presets, a name filter and a grid of checkboxes, as GOV.UK's "option select".
 
 const choices = [
-  { id: 'GA', name: 'Georgia' },
-  { id: 'MS', name: 'Mississippi' },
-  { id: 'MO', name: 'Missouri' },
-  { id: 'MT', name: 'Montana' },
-  { id: 'NE', name: 'Nebraska' },
+  { id: 'GA', name: 'Georgia', medicaidExpansion: true },
+  { id: 'MS', name: 'Mississippi', medicaidExpansion: true },
+  { id: 'MO', name: 'Missouri', medicaidExpansion: true },
+  { id: 'MT', name: 'Montana', medicaidExpansion: true },
+  { id: 'NE', name: 'Nebraska', medicaidExpansion: true },
 ]
 
 function renderField(initial: string[] = []) {

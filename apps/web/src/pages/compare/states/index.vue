@@ -8,6 +8,7 @@ import {
   STATES_LANDING_PICK_HEADING,
   statesComparePath,
   STATES_LANDING_DESCRIPTION,
+  stateOptionText,
 } from '@mfcd/shared'
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -77,7 +78,9 @@ function open(ids: string[]) {
             class="w-fit rounded border border-input-border bg-background px-2 py-1.5"
           >
             <option value="">Choose a state</option>
-            <option v-for="s in choices" :key="s.id" :value="s.slug">{{ s.name }}</option>
+            <option v-for="s in choices" :key="s.id" :value="s.slug">
+              {{ stateOptionText(s) }}
+            </option>
           </select>
         </div>
         <p v-if="ownSlug !== '' && own.error.value" role="alert" class="text-danger">

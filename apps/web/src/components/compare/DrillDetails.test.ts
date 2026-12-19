@@ -1,4 +1,4 @@
-import { type DrillDetailResponse, NO_EXPANSION_LEGEND } from '@mfcd/shared'
+import { type DrillDetailResponse, NO_EXPANSION_MARKER } from '@mfcd/shared'
 import { render, screen } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
@@ -93,7 +93,7 @@ describe('DrillDetails', () => {
       },
     })
 
-    expect(screen.getByText(`${NO_EXPANSION_LEGEND} (1)`).parentElement?.textContent).toContain(
+    expect(screen.getByText(`${NO_EXPANSION_MARKER} (1)`).parentElement?.textContent).toContain(
       'Alabama',
     )
     expect(screen.getByText('No list on this site (1)').parentElement?.textContent).toContain(

@@ -182,8 +182,8 @@ confirmed suggestions or anything you set by hand.
 
 Choose the state on **Versions**. The box **… has adopted Medicaid expansion** is ticked for
 every state at first. Clear it, then press **Save**, for a state that has not adopted
-expansion. Public pages then say the state does not need a list, and the maps draw it hatched
-grey. If such a state publishes a list anyway, add it as usual: the list shows like any other,
+expansion. Public pages then show "No Medicaid expansion" for the state (the tooltip says why it
+needs no list), and the maps draw it hatched grey. If such a state publishes a list anyway, add it as usual: the list shows like any other,
 with a note that it is from the state's own program.
 
 

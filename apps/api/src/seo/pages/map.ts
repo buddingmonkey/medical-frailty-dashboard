@@ -64,7 +64,11 @@ function tileMapTable(
         ${tiles.map((t) => {
           const value = t.href ? html`<a href="${t.href}">${t.tableText}</a>` : t.tableText
           const note = t.notReviewed ? ` (${OVERVIEW_NOT_REVIEWED})` : ''
-          const expansionNote = t.expansionNote ? html` <small>${t.expansionNote}</small>` : null
+          // A hatched tile's cell says "No Medicaid expansion" once: no note beside the name.
+          const expansionNote =
+            t.expansionNote && t.shade !== 'noexpansion'
+              ? html` <small>${t.expansionNote}</small>`
+              : null
           return html`<tr>
             <th scope="row"><a href="/states/${t.slug}">${t.name}</a>${expansionNote}</th>
             <td>${value}${note}</td>
