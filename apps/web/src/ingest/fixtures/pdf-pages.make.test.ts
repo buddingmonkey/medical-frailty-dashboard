@@ -6,7 +6,7 @@ import { describe, it } from 'vitest'
 import { extractPdfPages } from '../pdf'
 
 // Writes the real-page snapshots used by pdf-layout.fixtures.test.ts. Skipped unless
-// PDF_SOURCE_DIR holds the state PDFs (docs/sources.md) under these names:
+// PDF_SOURCE_DIR holds the state PDFs under these names:
 //   PDF_SOURCE_DIR=~/pdfs pnpm test pdf-pages.make
 // A file missing from the folder is skipped, so one batch can be written at a time (the
 // 2026-12-16 batch uses the upper-case names). Each snapshot keeps only the text runs of the
