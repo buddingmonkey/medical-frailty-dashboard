@@ -83,7 +83,8 @@ summary; the copy-state-data workflow does the same for its copy. Look there for
 | `v0.15.1` | 2026-12-19 | Migration 0021: 3-digit revenue codes read as families (`065X`); NDC padding, dotted codes never HCPCS, " / " federal split, bulk tier |
 | `v0.15.2` | 2026-12-19 | Reader gaps: a PDF page the reader missed, bulk drop in the review, paste part name, "Alaska Native" no longer names Alaska (live) |
 | `v0.15.3` | 2026-12-19 | Coverage finishes itself after a busy publish; busy reads retry; per-sheet titles for the state check; dependency updates (live) |
-| `v0.15.4` | 2026-12-19 | Medicaid expansion per state (grey hatch on maps, notes wherever a state appears); admin pages return to the edited row (tagged; deploy waits for approval) |
+| `v0.15.4` | 2026-12-19 | Medicaid expansion per state (grey hatch on maps, notes wherever a state appears); admin pages return to the edited row (live) |
+| `v0.15.5` | 2026-12-19 | Expansion wording said once ("No Medicaid expansion"); markers in state pickers (tagged; deploy waits for approval) |
 
 ## For the project lead
 
