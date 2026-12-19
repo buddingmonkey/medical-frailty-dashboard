@@ -368,6 +368,24 @@ describe('/admin/ingest', () => {
     ])
   })
 
+  it('sends a pasted table under the part name given (NE page 321)', async () => {
+    const api = fakeApi()
+    await renderRoute('/admin/ingest')
+    await screen.findByRole('option', { name: 'Louisiana' })
+    await user.selectOptions(screen.getByLabelText('State'), 'Louisiana')
+    await user.type(screen.getByLabelText('Part name'), '  Page 321 (CPT/HCPCS) ')
+    await user.click(screen.getByLabelText('Paste a table'))
+    await user.paste(`Code\tDescription\nF20.0\tx\nF31.0\ty\n`)
+    await user.click(screen.getByRole('button', { name: 'Read pasted table' }))
+    await screen.findByRole('table', { name: 'Columns' })
+    const panel = screen.getByRole('region', { name: 'Send to a draft' })
+    await within(panel).findByRole('option', { name: 'Louisiana HR1 codes' })
+    await user.selectOptions(within(panel).getByLabelText('Source document'), '11')
+    await user.click(within(panel).getByRole('button', { name: 'Send to draft' }))
+    await within(panel).findByRole('link', { name: 'Open draft v1' })
+    expect(api.draftSources).toEqual([expect.objectContaining({ part: 'Page 321 (CPT/HCPCS)' })])
+  })
+
   it('reads the lines above the header as the title, and checks it for state names', async () => {
     const api = fakeApi()
     await start(`Montana Medical Frailty Code List\n\nCode\tDescription\nF20.0\tx\nF31.0\ty\n`)

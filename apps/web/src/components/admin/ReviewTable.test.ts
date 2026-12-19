@@ -170,6 +170,46 @@ describe('ReviewTable', () => {
     expect(edits.value).toEqual({ r1: { dropped: false } })
   })
 
+  it('drops every row the filters list, on all pages, and restores them one by one (NE)', async () => {
+    const rows = [
+      ...Array.from({ length: 60 }, (_, i) =>
+        row(`page 321, line ${String(i + 1)}`, `F${String(10 + i)}.0`),
+      ),
+      row('page 322, line 1', 'F80.0'),
+      row('page 322, line 2', 'SMI'),
+    ]
+    const { user, edits } = setup(rows)
+    await user.selectOptions(screen.getByLabelText('Show'), 'All rows')
+    await user.type(screen.getByLabelText('Search'), 'page 321')
+    expect(screen.getByText('Rows 1–50 of 60')).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'Drop the 60 rows shown' }))
+    expect(Object.keys(edits.value)).toHaveLength(60)
+    expect(edits.value['page 321, line 60']).toEqual({ dropped: true })
+    expect(edits.value['page 322, line 1']).toBeUndefined()
+    expect(
+      screen.getByText(/62 rows: 1 ready, 0 need a decision, 1 cannot be read, 60 dropped/),
+    ).toBeTruthy()
+    // Nothing left to drop among the rows shown.
+    expect(screen.queryByRole('button', { name: /^Drop the/ })).toBeNull()
+
+    await user.clear(screen.getByLabelText('Search'))
+    await user.selectOptions(screen.getByLabelText('Show'), 'Dropped')
+    expect(screen.getByText('Rows 1–50 of 60')).toBeTruthy()
+    await user.click(within(rowFor('F10.0')).getByRole('button', { name: /Restore/ }))
+    expect(edits.value['page 321, line 1']).toEqual({ dropped: false })
+    expect(screen.getByText(/59 dropped/)).toBeTruthy()
+  })
+
+  it('counts only the rows not yet dropped in the bulk drop', async () => {
+    const { user } = setup([row('r1', 'SMI'), row('r2', 'F20.0'), row('r3', 'F31.0')], {
+      r1: { dropped: true },
+    })
+    await user.selectOptions(screen.getByLabelText('Show'), 'All rows')
+    expect(screen.getByRole('button', { name: 'Drop the 2 rows shown' })).toBeTruthy()
+    await user.type(screen.getByLabelText('Search'), 'F31')
+    expect(screen.getByRole('button', { name: 'Drop the 1 row shown' })).toBeTruthy()
+  })
+
   it('sets the code system for every row shown (LA Pharmacy drug classes)', async () => {
     const { user, edits } = setup([
       row('r1', 'H2G', { subcategory: 'Pharmacy' }),
@@ -289,6 +329,7 @@ describe('ReviewTable field help', () => {
     expect(help('Code system for the rows shown', /ignores the file/)).toBeTruthy()
     expect(help('Whole category or this code only', /every code under F20/)).toBeTruthy()
     expect(help('Review', /2%/)).toBeTruthy()
+    expect(help('Drop the rows shown', /all pages.*Restore/)).toBeTruthy()
     // The box keeps its own name.
     expect(screen.getByRole('checkbox', { name: /have no dots/ })).toBeTruthy()
   })

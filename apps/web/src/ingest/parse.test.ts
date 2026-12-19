@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
+import { MAX_PART_NAME } from '@mfcd/shared'
 import { describe, expect, it } from 'vitest'
 
 import { makePdf } from './fixtures/make-pdf'
@@ -120,6 +121,14 @@ describe('parseSource', () => {
     // Text files have no pages: 100 lines make one.
     expect(pageTexts).toHaveLength(3)
     expect(pageTexts?.[0]?.split('\n')[0]).toBe('Code,Description')
+  })
+
+  it('names a pasted table after the part name given, trimmed', async () => {
+    const paste = (name: string) =>
+      parseSource({ kind: 'paste', text: 'Code\nF20.0', name }).then((r) => r.tables[0]?.name)
+    expect(await paste('  Page 321 (CPT/HCPCS) ')).toBe('Page 321 (CPT/HCPCS)')
+    expect(await paste('   ')).toBe('Pasted table')
+    expect(await paste('x'.repeat(MAX_PART_NAME + 10))).toHaveLength(MAX_PART_NAME)
   })
 
   it('parses pasted spreadsheet cells as tab-separated', async () => {
