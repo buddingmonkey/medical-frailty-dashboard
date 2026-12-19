@@ -303,11 +303,13 @@ watch(lookupCodes, async (codes) => {
   }
 })
 
-// States the file names (file name, table names, headers, first rows), for the checks.
+// States the file names (file name, title, and the name, header and first rows of the table
+// being sent), for the checks. Other sheets are not sent, so their prose is not read.
 const namedStateIds = computed(() => {
   const states = statesQuery.data.value ?? []
   const texts = [fileInfo.value?.name ?? '', titleText.value]
-  for (const t of tables.value) {
+  const t = table.value
+  if (t) {
     texts.push(t.name, t.header.join(' '))
     for (const r of t.rows.slice(0, 10)) texts.push(r.cells.join(' '))
   }

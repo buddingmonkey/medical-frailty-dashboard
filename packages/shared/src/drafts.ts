@@ -328,7 +328,8 @@ export function validateDraftEntry(entry: DraftEntry): string | null {
 /**
  * States whose full name appears in the texts (file name, table names, headers, first rows),
  * for the "file names another state" check. Longer names win, so "West Virginia" is not also
- * Virginia and "Arkansas" is not Kansas.
+ * Virginia and "Arkansas" is not Kansas. "Alaska Native(s)" names people, not the state: every
+ * state's Medicaid papers say "American Indian and Alaska Native" (H.R.1 exempts them).
  */
 export function findNamedStates(
   texts: readonly string[],
@@ -344,7 +345,7 @@ export function findNamedStates(
       while (at >= 0) {
         const before = rest[at - 1] ?? ' '
         const after = rest[at + name.length] ?? ' '
-        if (!isLetter(before) && !isLetter(after)) {
+        if (!isLetter(before) && !isLetter(after) && !namesPeople(name, rest, at + name.length)) {
           found.add(state.id)
           // Blank it out so a shorter name inside it ("Virginia") is not found again.
           rest = rest.slice(0, at) + ' '.repeat(name.length) + rest.slice(at + name.length)
@@ -357,3 +358,15 @@ export function findNamedStates(
 }
 
 const isLetter = (ch: string) => ch.toLowerCase() !== ch.toUpperCase()
+
+/** True when the lower-case `text` at `end`, right after the state name, goes on as in
+ * "Alaska Native" or "Alaska Natives": the phrase names people, not the state. */
+function namesPeople(name: string, text: string, end: number): boolean {
+  if (name !== 'alaska') return false
+  let at = end
+  while (at < text.length && /\s/.test(text.charAt(at))) at++
+  if (at === end || !text.startsWith('native', at)) return false
+  at += 'native'.length
+  if (text.charAt(at) === 's') at++
+  return !isLetter(text.charAt(at) || ' ')
+}
