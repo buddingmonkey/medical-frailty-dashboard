@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/vue'
+import { screen, waitFor, within } from '@testing-library/vue'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
@@ -257,6 +257,37 @@ describe('/admin/mappings', () => {
     ])
   })
 
+  it('returns focus to the row’s Edit button when the form is cancelled', async () => {
+    fakeApi()
+    const table = await open()
+    const edit = within(rowOf(table, 'Pharmacy')).getByRole('button', { name: 'Edit Pharmacy' })
+    await user.click(edit)
+    const form = screen.getByRole('form', { name: 'Map Pharmacy' })
+    await user.click(within(form).getByRole('button', { name: 'Cancel' }))
+    expect(screen.queryByRole('form', { name: 'Map Pharmacy' })).toBeNull()
+    expect(document.activeElement).toBe(edit)
+  })
+
+  it('returns focus to the row’s Edit button after a save and the refetch', async () => {
+    fakeApi()
+    const table = await open()
+    await user.click(
+      within(rowOf(table, 'Behavioral Health')).getByRole('button', {
+        name: 'Edit Behavioral Health',
+      }),
+    )
+    const form = screen.getByRole('form', { name: 'Map Behavioral Health' })
+    await user.click(within(form).getByRole('button', { name: 'Save and approve' }))
+    await screen.findByRole('status')
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        within(rowOf(table, 'Behavioral Health')).getByRole('button', {
+          name: 'Edit Behavioral Health',
+        }),
+      )
+    })
+  })
+
   it('approves an existing proposal as is', async () => {
     const { approvals } = fakeApi()
     const table = await open()
@@ -270,5 +301,10 @@ describe('/admin/mappings', () => {
     expect((await screen.findByRole('status')).textContent).toContain(
       '(no category): Reviewed by one admin',
     )
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        within(rowOf(table, '(no category)')).getByRole('button', { name: 'Edit (no category)' }),
+      )
+    })
   })
 })

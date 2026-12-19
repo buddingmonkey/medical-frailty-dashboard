@@ -118,8 +118,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the workflow and rules, and
 | [Adding a state's list](docs/add-state-source.md) | The admin steps, for admins |
 | [Status](docs/status.md) | Where things stand, decisions, open questions |
 | [Roadmap](docs/roadmap.md) | Milestones and the launch gate |
-| [Design wiki](docs/MedicalFrailtyCode-design-wiki.md) | Product goals and features |
-| [Sources](docs/sources.md) | Each state's documents, and the court rulings and federal guidance |
+| [Design wiki](docs/MedicalFrailtyCode-design-wiki.md) | Product goals and features, the federal law and court rulings |
 | [Legal review](docs/legal-review.md) | Provisional wording for the legal team |
 | [Architecture](docs/architecture.md) | Stack, layout, API |
 | [Data model](docs/data-model.md) | Tables, code formats, categories, qualification |

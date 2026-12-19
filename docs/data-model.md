@@ -23,7 +23,7 @@ The design wiki says "type of code" for two different things. In code and docs w
 Social Security Act §1902(xx)(9)(A)(ii)(V), added by Public Law 119-21 (H.R.1, 2025) §71119:
 an individual "who is medically frail or otherwise has special medical needs (as defined by the
 Secretary), including an individual" (verified against the enrolled law on govinfo, 2026-11-01;
-link in `docs/sources.md`):
+link in `docs/MedicalFrailtyCode-design-wiki.md`):
 
 1. `blind_or_disabled`: (aa) "who is blind or disabled (as defined in section 1614)"
 2. `sud`: (bb) "with a substance use disorder"

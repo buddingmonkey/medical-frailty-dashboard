@@ -20,6 +20,7 @@ import SuggestionRun from '../../components/admin/SuggestionRun.vue'
 import InfoTip from '../../components/ui/InfoTip.vue'
 import { formatTimestampDate } from '../../lib/admin-watch'
 import { getJson, sendJson } from '../../lib/api'
+import { useRowReturn } from '../../lib/row-return'
 
 // Category mapping (roadmap M2 step 9; docs/ingestion.md, "Category auto-mapping"): each state
 // category gets a federal category, used for its entries placed in no unified category (M5
@@ -165,9 +166,11 @@ const bulkChapter = ref<ChosenFederalCategory | 'clear' | ''>('')
 type RemapFrom = 'categories' | 'chapters' | 'systems'
 const remap = ref<{ changes: RemapChangesInput; from: RemapFrom; n: number } | null>(null)
 let remapCount = 0
-let opener: HTMLElement | null = null
-function openRemap(from: RemapFrom, changes: RemapChangesInput) {
-  opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+// After a preview or a save, the row's button comes back to where it was, with focus. Rows are
+// found again by key: 'c:' category, 'ch:' chapter, 's:' code system; '' is a bulk button.
+const rows = useRowReturn()
+function openRemap(from: RemapFrom, changes: RemapChangesInput, rowKey = '') {
+  rows.remember(rowKey)
   remapCount += 1
   remap.value = { from, n: remapCount, changes }
 }
@@ -221,15 +224,16 @@ function previewChapters() {
 }
 async function closeRemap() {
   remap.value = null
-  await nextTick()
-  opener?.focus()
+  await rows.restore()
 }
 async function remapSaved(message: string) {
   if (remap.value?.from === 'chapters') selectedChapters.value = new Set()
   else if (remap.value?.from === 'categories') selected.value = new Set()
   remap.value = null
   saved.value = message
+  await rows.restore()
   await queryClient.invalidateQueries({ queryKey: ['admin', 'categories', stateId.value] })
+  await rows.restore()
 }
 
 const saved = ref<string | null>(null)
@@ -281,6 +285,13 @@ const confirmSuggestions = useMutation({
     await queryClient.invalidateQueries({ queryKey: ['admin', 'categories', stateId.value] })
   },
 })
+// The row's buttons are disabled while a save runs, so focus returns once it has settled (the
+// per-call callback runs after isPending is false). The suggestions button goes once nothing is
+// pending: come back to the row's Confirm button.
+function confirmSuggestionsOf(c: Category) {
+  rows.remember(`c:${keyOf(c)}`)
+  confirmSuggestions.mutate(c, { onSettled: () => void rows.restore() })
+}
 const suggestedText = (c: Category) =>
   `${n(c.codeSuggested.entries)} suggested from ${
     c.codeSuggested.referenceNames.length > 0
@@ -312,8 +323,10 @@ function confirmOne(c: Category) {
     stateSubcategory: c.stateSubcategory,
     federalCategory: choice,
   }
-  if (isConfirmOnly(c, choice)) save.mutate([item])
-  else openRemap('categories', { categories: [item], chapters: [] })
+  if (isConfirmOnly(c, choice)) {
+    rows.remember(`c:${keyOf(c)}`)
+    save.mutate([item], { onSettled: () => void rows.restore() })
+  } else openRemap('categories', { categories: [item], chapters: [] }, `c:${keyOf(c)}`)
 }
 
 const guessItems = () =>
@@ -353,10 +366,14 @@ const chapterChanged = (ch: Chapter) =>
 function previewChapter(ch: Chapter) {
   const choice = chapterPicked[ch.chapter] ?? ''
   if (choice === 'unmapped') return
-  openRemap('chapters', {
-    categories: [],
-    chapters: [{ chapter: ch.chapter, federalCategory: choice === '' ? null : choice }],
-  })
+  openRemap(
+    'chapters',
+    {
+      categories: [],
+      chapters: [{ chapter: ch.chapter, federalCategory: choice === '' ? null : choice }],
+    },
+    `ch:${String(ch.chapter)}`,
+  )
 }
 
 const systems = computed(() => query.data.value?.systems ?? [])
@@ -365,11 +382,15 @@ const systemChanged = (sys: SystemRow) =>
 function previewSystem(sys: SystemRow) {
   const choice = systemPicked[sys.codeSystem] ?? ''
   if (choice === 'unmapped') return
-  openRemap('systems', {
-    categories: [],
-    chapters: [],
-    systems: [{ codeSystem: sys.codeSystem, federalCategory: choice === '' ? null : choice }],
-  })
+  openRemap(
+    'systems',
+    {
+      categories: [],
+      chapters: [],
+      systems: [{ codeSystem: sys.codeSystem, federalCategory: choice === '' ? null : choice }],
+    },
+    `s:${sys.codeSystem}`,
+  )
 }
 
 const n = (value: number) => value.toLocaleString('en-US')
@@ -587,7 +608,7 @@ const help = {
                     class="mt-1 rounded border border-border px-2 py-0.5 text-xs hover:bg-surface"
                     :disabled="busy"
                     :aria-label="`Confirm suggestions for ${nameOf(c)}`"
-                    @click="confirmSuggestions.mutate(c)"
+                    @click="confirmSuggestionsOf(c)"
                   >
                     Confirm suggestions
                   </button>
@@ -611,6 +632,7 @@ const help = {
                       <option v-for="f in choices" :key="f" :value="f">{{ label(f) }}</option>
                     </select>
                     <button
+                      :ref="rows.register(`c:${keyOf(c)}`)"
                       type="button"
                       :class="smallButton"
                       :disabled="!picked[keyOf(c)] || busy"
@@ -717,6 +739,7 @@ const help = {
                       <option v-for="f in choices" :key="f" :value="f">{{ label(f) }}</option>
                     </select>
                     <button
+                      :ref="rows.register(`ch:${String(ch.chapter)}`)"
                       type="button"
                       :class="smallButton"
                       :disabled="!chapterChanged(ch)"
@@ -789,6 +812,7 @@ const help = {
                       <option v-for="f in choices" :key="f" :value="f">{{ label(f) }}</option>
                     </select>
                     <button
+                      :ref="rows.register(`s:${sys.codeSystem}`)"
                       type="button"
                       :class="smallButton"
                       :disabled="!systemChanged(sys)"

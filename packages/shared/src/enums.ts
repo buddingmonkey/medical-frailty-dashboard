@@ -7,7 +7,7 @@ import { z } from 'zod'
 /**
  * The coding standard a code belongs to (glossary: "code system"). `drug_class`: the 3-character
  * therapeutic class codes on LA's pharmacy rows (`H2G`); they share a shape with ICD-10-CM
- * categories, so only the source's column or section can set it (docs/sources.md, Louisiana).
+ * categories, so only the source's column or section can set it.
  * `drg`: CMS MS-DRGs (NH's "DRG Codes" sheet), 3 digits that share a shape with revenue codes,
  * so it too is set only from the source or a bulk action, never inferred.
  * Added in migration 0020 (2026-12-16), also never inferred, because each shares a shape with

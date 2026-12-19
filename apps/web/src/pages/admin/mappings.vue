@@ -16,6 +16,7 @@ import InfoTip from '../../components/ui/InfoTip.vue'
 import { percent, relationLabels, stateCategoryName } from '../../lib/admin-unified'
 import { formatTimestampDate } from '../../lib/admin-watch'
 import { getJson, sendJson } from '../../lib/api'
+import { useRowReturn } from '../../lib/row-return'
 
 // Mapping each state category to unified categories (roadmap M5 step 3; docs/data-model.md,
 // "Unified categories (M5)"). Rows are never deleted: a save supersedes the current ones.
@@ -59,6 +60,8 @@ const keyOf = (c: { stateCategory: string; stateSubcategory: string }) =>
 const editingKey = ref<string | null>(null)
 const editing = computed(() => categories.value.find((c) => keyOf(c) === editingKey.value))
 const formRegion = useTemplateRef<HTMLElement>('formRegion')
+// After the form closes, the row's Edit button comes back to where it was, with focus.
+const rows = useRowReturn()
 const saved = ref<string | null>(null)
 /** Set when the save stood but its coverage recompute failed. */
 const savedWarning = ref<string | null>(null)
@@ -70,12 +73,17 @@ watch(stateId, () => {
 })
 
 async function edit(c: StateUnifiedCategory) {
+  rows.remember(keyOf(c))
   editingKey.value = keyOf(c)
   saved.value = null
   savedWarning.value = null
   save.reset()
   await nextTick()
   formRegion.value?.querySelector('input')?.focus()
+}
+function closeForm() {
+  editingKey.value = null
+  void rows.restore()
 }
 
 function targetText(m: UnifiedMapping): string {
@@ -106,8 +114,9 @@ const save = useMutation({
   onSuccess: async (result, body) => {
     saved.value = `${stateCategoryName(body)}: ${result.review}.`
     savedWarning.value = result.warning ?? null
-    editingKey.value = null
+    closeForm()
     await refresh()
+    await rows.restore()
   },
 })
 const approve = useMutation({
@@ -124,6 +133,11 @@ const approve = useMutation({
     await refresh()
   },
 })
+// The Approve button goes once approved: come back to the row's Edit button.
+function approveOf(c: StateUnifiedCategory) {
+  rows.remember(keyOf(c))
+  approve.mutate(c, { onSettled: () => void rows.restore() })
+}
 async function refresh() {
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: queryKey.value }),
@@ -225,6 +239,7 @@ const suggestionHelp =
               <td class="py-2">
                 <div class="flex flex-wrap gap-2">
                   <button
+                    :ref="rows.register(keyOf(c))"
                     type="button"
                     :class="smallButton"
                     :aria-label="`Edit ${stateCategoryName(c)}`"
@@ -239,7 +254,7 @@ const suggestionHelp =
                     :disabled="approve.isPending.value"
                     :aria-label="`Approve the proposal for ${stateCategoryName(c)}`"
                     :aria-describedby="`${id}-approve-warn`"
-                    @click="approve.mutate(c)"
+                    @click="approveOf(c)"
                   >
                     Approve
                   </button>
@@ -265,7 +280,7 @@ const suggestionHelp =
           :saving="save.isPending.value"
           :server-error="save.error.value?.message ?? null"
           @save="save.mutate($event)"
-          @cancel="editingKey = null"
+          @cancel="closeForm"
         />
       </div>
     </template>

@@ -1,4 +1,4 @@
-// One row per state category in docs/sources.md, as published.
+// One row per state category in the state lists, as published.
 import { describe, expect, it } from 'vitest'
 
 import {

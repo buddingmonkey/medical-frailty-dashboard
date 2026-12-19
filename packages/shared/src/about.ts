@@ -63,7 +63,7 @@ export const REPORT_PROBLEM_URL = `${SOURCE_CODE_URL}/issues/new?template=data-e
 /** A blank issue, for a problem that is not a data error (an accessibility barrier, a bug). */
 export const NEW_ISSUE_URL = `${SOURCE_CODE_URL}/issues/new`
 
-/** The court ruling note's date. Re-check the facts in docs/sources.md before changing it. */
+/** The court ruling note's date. Re-check the facts in docs/MedicalFrailtyCode-design-wiki.md ("Federal law and court rulings") before changing it. */
 export const COURT_NOTE_AS_OF = '2026-11-03'
 
 const MASS_V_OZ_OPINION_URL =
