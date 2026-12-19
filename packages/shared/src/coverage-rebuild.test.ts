@@ -18,6 +18,17 @@ describe('coverageRebuildRequestSchema', () => {
     ).toEqual({ cursor: { step: 'placements', after: 'GA' }, budgetMs: 0 })
   })
 
+  it('takes a scope of one state, with the suggestions to run again after a publish', () => {
+    const scoped = {
+      scope: { stateId: 'MT', suggest: { carryFrom: null } },
+      cursor: { step: 'suggestions', after: 'MT' },
+    }
+    expect(coverageRebuildRequestSchema.parse(scoped)).toEqual(scoped)
+    expect(coverageRebuildRequestSchema.parse({ scope: { stateId: 'MT' } })).toEqual({
+      scope: { stateId: 'MT' },
+    })
+  })
+
   it('refuses unknown steps, budgets out of range and extra fields', () => {
     for (const body of [
       { cursor: { step: 'everything', after: '1' } },
@@ -25,6 +36,9 @@ describe('coverageRebuildRequestSchema', () => {
       { budgetMs: -1 },
       { budgetMs: 60_001 },
       { other: true },
+      { scope: { stateId: 'mt' } },
+      { scope: { stateId: 'MT', suggest: { carryFrom: 0 } } },
+      { scope: { stateId: 'MT', other: 1 } },
       null,
     ]) {
       expect(coverageRebuildRequestSchema.safeParse(body).success, JSON.stringify(body)).toBe(false)
@@ -69,5 +83,8 @@ describe('coverageRebuildProgressText', () => {
       'Rebuilding… placements: 3 of 51 states',
     )
     expect(coverageRebuildStepLabels.similarity).toBe('state similarity')
+    expect(coverageRebuildProgressText({ step: 'suggestions', completed: 1, total: 1 })).toBe(
+      'Rebuilding… federal category suggestions: 1 of 1 states',
+    )
   })
 })

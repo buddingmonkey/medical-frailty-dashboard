@@ -828,11 +828,18 @@ export const draftsRoute = new Hono<AppEnv>()
     // reference state does not re-run other states), then how alike its list is to every other
     // state's (roadmap M5 step 7). The publish stands if this fails: the answer carries a
     // warning instead.
-    const recomputed = await recomputeAfterSave(c, async () => {
-      await recomputePlacements(db, { stateIds: [stateId] })
-      await suggestAfterPublish(db, stateId, previous)
-      await recomputeSimilarity(db, { stateIds: [stateId] })
-    })
+    // When D1 is busy, the answer says what is left, and the admin page finishes it.
+    let suggested = false
+    const recomputed = await recomputeAfterSave(
+      c,
+      async () => {
+        await recomputePlacements(db, { stateIds: [stateId] })
+        await suggestAfterPublish(db, stateId, previous)
+        suggested = true
+        await recomputeSimilarity(db, { stateIds: [stateId] })
+      },
+      () => (suggested ? { stateId } : { stateId, suggest: { carryFrom: previous } }),
+    )
     return c.json(publishResponseSchema.parse({ ok: true, backupKey, ...recomputed }))
   })
 

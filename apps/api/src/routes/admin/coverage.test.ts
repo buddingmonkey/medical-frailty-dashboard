@@ -6,11 +6,19 @@ import {
 } from '@mfcd/shared'
 import { env } from 'cloudflare:workers'
 import { asc, eq } from 'drizzle-orm'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createDb } from '../../db/client'
 import { recomputeSimilarity } from '../../db/similarity'
-import { appMeta, entryUnified, stateSimilarity, unifiedUniverse } from '../../db/schema'
+import {
+  appMeta,
+  datasetVersions,
+  entries,
+  entryUnified,
+  stateSimilarity,
+  states,
+  unifiedUniverse,
+} from '../../db/schema'
 import { accessToken, call } from '../../test/access-fixtures'
 import { seedOverview } from '../../test/overview-fixtures'
 
@@ -45,11 +53,15 @@ const rebuildCall = async (body: CoverageRebuildRequest = {}) =>
   call('/api/admin/coverage/rebuild', { token: await accessToken(), method: 'POST', body })
 
 /** Calls until done, as the admin page does; every answer in order. */
-async function rebuildAll(budgetMs?: number): Promise<CoverageRebuildResponse[]> {
+async function rebuildAll(
+  budgetMs?: number,
+  scope?: CoverageRebuildRequest['scope'],
+): Promise<CoverageRebuildResponse[]> {
   const answers: CoverageRebuildResponse[] = []
   let cursor: CoverageRebuildRequest['cursor']
   for (let i = 0; i < 100; i++) {
     const res = await rebuildCall({
+      ...(scope ? { scope } : {}),
       ...(cursor ? { cursor } : {}),
       ...(budgetMs === undefined ? {} : { budgetMs }),
     })
@@ -174,5 +186,76 @@ describe('POST /api/admin/coverage/rebuild', () => {
     expect(await derived()).toEqual(once)
     // Placements and similarity bump data_version only when something changed.
     expect(await dataVersion()).toBe(version + 4)
+  })
+
+  it('rebuilds one state when scoped: its placements, suggestions if asked, then its pairs', async () => {
+    const [ga] = await db.select().from(states).where(eq(states.id, 'GA'))
+    const gaVersion = ga?.publishedVersionId ?? null
+    expect(gaVersion).not.toBeNull()
+    const before = await derived()
+    // GA's derived rows are gone, as after a publish whose recompute found D1 busy.
+    await db.delete(entryUnified)
+    await db.delete(stateSimilarity)
+
+    // The fixture has no CCSR reference, so the suggestions step writes nothing; its log line
+    // (counts only) shows it ran for GA.
+    const logs: string[] = []
+    const log = vi.spyOn(console, 'log').mockImplementation((line: unknown) => {
+      logs.push(String(line))
+    })
+    const answers = await rebuildAll(0, { stateId: 'GA', suggest: { carryFrom: null } })
+    log.mockRestore()
+    expect(logs.filter((l) => l.includes('"event":"suggestions.publish"'))).toEqual([
+      expect.stringContaining('"stateId":"GA"'),
+    ])
+    expect(answers.map((a) => [a.progress.step, a.progress.completed, a.progress.total])).toEqual([
+      ['placements', 1, 1],
+      ['suggestions', 1, 1],
+      ['similarity', 1, 1],
+    ])
+    const after = await derived()
+    const gaEntries = new Set(
+      (
+        await db
+          .select({ id: entries.id })
+          .from(entries)
+          .where(eq(entries.versionId, gaVersion ?? 0))
+      ).map((e) => e.id),
+    )
+    expect(gaEntries.size).toBeGreaterThan(0)
+    expect(after.placements).toEqual(before.placements.filter((p) => gaEntries.has(p.entryId)))
+    // Every pair has GA or MT in it here; GA's pairs come back.
+    expect(numbers(after.similarity)).toEqual(
+      numbers(before.similarity.filter((p) => p.stateA === 'GA' || p.stateB === 'GA')),
+    )
+    expect(after.universe).toEqual(before.universe)
+
+    // Without `suggest`, no suggestion step; one unit per call even with time to spare; the
+    // audit names the state.
+    const plain = await rebuildAll(60_000, { stateId: 'GA' })
+    expect(plain.map((a) => a.progress.step)).toEqual(['placements', 'similarity'])
+    const audits = auditListResponseSchema.parse(
+      await (await call('/api/admin/audit', { token: await accessToken() })).json(),
+    ).items
+    expect(audits[0]).toMatchObject({ action: 'coverage.rebuild', target: 'state:GA' })
+  })
+
+  it('refuses a scope of an unknown state, or a version of another state to carry from', async () => {
+    const [mt] = await db.select().from(states).where(eq(states.id, 'MT'))
+    const mtVersion = mt?.publishedVersionId
+    expect(mtVersion).toBeTypeOf('number')
+    expect((await rebuildCall({ scope: { stateId: 'ZZ' } })).status).toBe(404)
+    const res = await rebuildCall({
+      scope: { stateId: 'GA', suggest: { carryFrom: mtVersion ?? 0 } },
+    })
+    expect(res.status).toBe(400)
+    const [gaOld] = await db
+      .select({ id: datasetVersions.id })
+      .from(datasetVersions)
+      .where(eq(datasetVersions.stateId, 'GA'))
+    expect(
+      (await rebuildCall({ scope: { stateId: 'GA', suggest: { carryFrom: gaOld?.id ?? 0 } } }))
+        .status,
+    ).toBe(200)
   })
 })
