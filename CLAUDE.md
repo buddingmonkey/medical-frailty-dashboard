@@ -61,8 +61,10 @@ approves. Never run `wrangler deploy` against production by hand.
   every milestone, add an entry to `docs/devlog/` (template in its README). Promote lessons to
   `docs/playbook.md` and notable moments and numbers to `docs/talk-notes.md`. The repo is
   public: roles, not names or emails.
-- When you learn something about a state's data or the federal rules, add it to
-  `docs/sources.md` or `docs/MedicalFrailtyCode-design-wiki.md`.
+- **Code only.** The repo holds code and docs about the code. Notes about the deployment's
+  actual data (state lists, loads, mappings) stay out of it (project lead, 2026-12-19).
+- Federal rules go in `docs/MedicalFrailtyCode-design-wiki.md`. Notes about a state's data go
+  in the deployment's private notes, never in the repo.
 
 ## Docs
 
@@ -73,11 +75,10 @@ Read the doc that matches the task. Do not load all of them.
 | [docs/getting-started.md](docs/getting-started.md) | First-time setup for non-technical contributors: accounts, installs (Windows, macOS, Linux), fork, local site |
 | [docs/status.md](docs/status.md) | **Read first.** Where things stand, open questions, how the user likes to work |
 | [docs/roadmap.md](docs/roadmap.md) | Milestones and steps, with acceptance checks |
-| [docs/MedicalFrailtyCode-design-wiki.md](docs/MedicalFrailtyCode-design-wiki.md) | Product goals, users and features (the user's spec) |
+| [docs/MedicalFrailtyCode-design-wiki.md](docs/MedicalFrailtyCode-design-wiki.md) | Product goals, users and features (the user's spec); federal law and court rulings |
 | [docs/architecture.md](docs/architecture.md) | Stack, repo layout, request flow, API shape, caching |
 | [docs/data-model.md](docs/data-model.md) | Tables, code normalization, wildcards/ranges, categories, "like" codes, glossary |
 | [docs/ingestion.md](docs/ingestion.md) | Upload, parse, review, map and publish flow; parser adapters; AI cleanup |
-| [docs/sources.md](docs/sources.md) | Each state's source documents, format quirks and category list |
 | [docs/legal-review.md](docs/legal-review.md) | Wording and rules waiting for the legal team (add new provisional text here) |
 | [docs/add-state-source.md](docs/add-state-source.md) | Adding or updating a state's list through the admin screens, step by step |
 | [docs/security.md](docs/security.md) | Threat model, Access setup, pre-launch gate, headers, upload safety |

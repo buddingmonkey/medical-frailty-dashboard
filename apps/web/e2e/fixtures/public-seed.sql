@@ -1,5 +1,5 @@
 -- Small published lists for the public e2e tests (playwright.config.ts runs this before the
--- Worker starts). Montana, three entries in the shape of its real list (docs/sources.md); the
+-- Worker starts). Montana, three entries in the shape of its real list; the
 -- source is DPHHS's real URL. Since M5 step 7 also a synthetic three-entry Nebraska list (fixed
 -- ids 9002), so two states can be compared. Safe to run again: it removes its own rows first.
 -- Fixed ids 9001 and 9002.

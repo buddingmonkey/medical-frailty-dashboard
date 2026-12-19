@@ -16,10 +16,9 @@ site takes, and change the software where it needs to.
    (HTTP 403); a `curl` with a browser user agent was refused by the permission check, which
    was right. The lead read the xlsx inside the project lead's browser (Claude in Chrome),
    unzipping it in the page, without saving it.
-2. Profile (details in `docs/sources.md`, New Hampshire): 9 sheets, about 16,600 codes: ICD-10-CM,
-   **MS-DRG** (824, a new code system), NDC, CPT and HCPCS, revenue codes, therapeutic classes,
-   and 3 procedure modifiers. A "Pregnancy or post-partum" category that NH itself says is not
-   medical frailty. 29 diagnosis codes need an inpatient or emergency claim.
+2. Profile (details in the deployment's private notes): several sheets, about twice the size
+   of any list so far, with ICD-10-CM, **MS-DRG** (a new code system), NDC, CPT and HCPCS,
+   revenue codes, therapeutic classes and procedure modifiers.
 3. The project lead answered four product questions (below). Two builders ran at once:
    - `drg-code-system`: MS-DRG as a code system, with migration 0019.
    - `nh-scale-test`: a 17,000-entry list through every admin step and the public pages.
@@ -43,11 +42,10 @@ site takes, and change the software where it needs to.
    ui-sdk beta.18 grew two on-demand chunks by about 1 KiB while the first load shrank 3 KiB;
    their budgets were raised.
 
-8. **Loaded and checked.** `v0.13.0` and `v0.13.1` were approved and deployed. Connecticut's
-   numbers on production matched those recorded on 2026-11-23 exactly, so migration 0019 kept
-   the data. The project lead loaded NH; the lead checked it through the browser. Every row is
-   there (the "missing" 440 are repeats in NH's own file), federal mappings are set, but the
-   DX sheet's Y/N qualification was swapped when mapping (`docs/sources.md`, New Hampshire).
+8. **Loaded and checked.** `v0.13.0` and `v0.13.1` were approved and deployed. Production's
+   counts after the deploy matched those recorded before it, so migration 0019 kept the data.
+   The project lead loaded the list; the lead checked it through the browser and found one
+   sheet's Y/N qualification swapped when mapping.
 
 9. **Correcting a published list without the file.** The lead's fix for the swapped
    qualification was to re-map all six sheets. The project lead: "I feel like I should be able
@@ -69,10 +67,7 @@ site takes, and change the software where it needs to.
 
 | Decision | Why | Who decided |
 | --- | --- | --- |
-| Add MS-DRG as a code system | 824 of NH's codes; other states will likely list DRGs too | Project lead |
-| Load the pregnancy/postpartum rows, mapped to state-specific | Show everything the state published | Project lead |
-| Publish the proposal, saying it is proposed, with a watch item | Same as Connecticut's draft | Project lead |
-| Leave out the 3 procedure modifiers; name them in the source note | A modifier is not a code by itself | Project lead |
+| Add MS-DRG as a code system | The list has DRG codes; other states will likely list DRGs too | Project lead |
 | Copy a published version to a draft and edit it (bulk by filter + one row), from the Versions page | Re-mapping every sheet from the file to change one setting is slow and invites new mistakes | Project lead |
 | Qualification changes shown in the diff; "same files" asks only when nothing changed | The admin should see what they publish; a warning that always fires gets clicked through | AI (lead) |
 | Cut the stored diff, not the checks | Nothing reads the stored diff; the checks and totals stay whole | AI (builder; lead reviewed) |
@@ -84,7 +79,7 @@ site takes, and change the software where it needs to.
   production.
 - The size limit that broke was a stored JSON column, not CPU or queries. Only a test at full
   size found it.
-- The lead's NH notes were "merged" before they were committed, so the merge did nothing;
+- The lead's state notes were "merged" before they were committed, so the merge did nothing;
   `git status` showed it.
 
 ## What a non-technical builder should take from this
@@ -102,7 +97,4 @@ site takes, and change the software where it needs to.
 
 - Release with migration 0019: `v0.13.0` tagged; ran on preview first (counts checked). The
   dependency release follows as `v0.13.1`.
-- ~~Load NH~~: loaded 2026-12-03 (version 2). Open: fix the swapped DX qualification (copy v2,
-  two bulk changes, publish, once the copy-and-edit release is live); approve the comparison mappings; clear the source date or set the state's.
-- Not yet read: NH's hearing presentation PDF.
 - Full backup reads 500 rows per query; it reaches D1's 1,000-query limit at about 480,000 rows.

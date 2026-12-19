@@ -9,7 +9,7 @@ import {
   type RawTable,
 } from './ingest'
 
-// Real header rows from docs/sources.md.
+// Header rows in the shape of the states' published files.
 const GA = ['Code', 'Code Type', 'Description', 'Yes/ No', 'Rationale']
 const LA = ['Category', 'Sub-Category', 'Group', 'Code Designation', 'Description', 'Code']
 const MT = ['Category (tier)', 'Category', 'Condition Name', 'Code', 'Code Name']

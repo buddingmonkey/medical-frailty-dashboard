@@ -27,9 +27,10 @@ ignoredOptionalDependencies:
 overrides:
   # minimatch: "DoS via globparts amplification" (< 11.0.1), then quadratic compile time for
   # long wildcard patterns (<= 11.0.6) and a pattern cache that keeps large expansions
-  # (<= 11.0.7), Dependabot alerts 14 and 16 (2026-12-03). Parents: eslint
-  # (@eslint/config-array) and others. Remove when they require minimatch >= 11.0.8.
-  'minimatch@<11.0.8': 11.0.9
+  # (<= 11.0.7), Dependabot alerts 14 and 16 (2026-12-03), then a proto key that bypasses the
+  # cache's size weighting (11.0.6 to 11.0.9, alert 17, 2026-12-19). Parents: eslint
+  # (@eslint/config-array) and others. Remove when they require minimatch >= 11.0.10.
+  'minimatch@<11.0.10': 11.0.10
   # glob (>= 9.0.0, <= 14.0.1), then `ignore` patterns without the braceExpandMax limit
   # (<= 14.0.5, Dependabot alert 15, 2026-12-03). Parent: js-beautify < @vue/test-utils <
   # @testing-library/vue. Remove when js-beautify requires glob >= 14.0.6.

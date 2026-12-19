@@ -43,11 +43,11 @@ project lead. The steps below are kept as the record of what each milestone set 
    what `docs/seo.md` needs: a stable URL slug per state and code, and the state's publish date
    plus our last-updated date on each published version.
 2. `packages/shared/src/codes.ts`: normalization, wildcards, ranges, list splitting,
-   code-system inference. Table-driven tests from every pattern in `docs/sources.md`.
+   code-system inference. Table-driven tests from every code pattern in the seed files.
 3. `packages/reference-data`: build `ref_codes` from the CMS ICD-10-CM and HCPCS Level II files
    (current fiscal year) into seed SQL. The yearly update is in its README.
 4. Federal categories + auto-mapping keyword table. Statute wording confirmed and linked in
-   `docs/sources.md`.
+   `docs/MedicalFrailtyCode-design-wiki.md`.
 5. Diff + checks engine (pure functions in `packages/shared`) with tests for every check in
    `docs/ingestion.md`.
 6. Deploy: `wrangler d1 migrations apply --remote` in `.github/workflows/deploy.yml`, with the

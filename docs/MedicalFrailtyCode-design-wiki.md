@@ -39,3 +39,41 @@ The site's goal is to take this disparate information and make it comparable acr
   - A protected admin panel, ideally signed into with a Google account (a separate account can be created if needed).
   - Ingestion and type mapping are behind the admin panel.
   - The admin panel also provides a way to back up the database manually to the administrator's computer.
+
+# Federal law and court rulings
+
+Public law and guidance. Moved here on 2026-12-19 from the state sources doc, which left the
+repo with the other notes about the deployment's data.
+
+- **H.R.1, Public Law 119-21, §71119** (enrolled text:
+  https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm): adds the
+  community engagement requirement as Social Security Act §1902(xx). The medically frail
+  exclusion is §1902(xx)(9)(A)(ii)(V), "medically frail or otherwise has special medical needs
+  (as defined by the Secretary)", including clauses (aa)–(ee); verbatim in
+  `packages/shared/src/categories.ts` (checked 2026-11-01). "As defined by the Secretary" is
+  what the CMS IFR filled in, and the part *Massachusetts v. Oz* vacated.
+- **CMS IFR**, 91 FR 33348 (2026-06-03): states must keep an auditable condition list,
+  revise it regularly, and track changes.
+  https://www.federalregister.gov/documents/2026/06/03/2026-11094/medicaid-program-community-engagement-requirement-for-certain-individuals
+- **CMS "Implementing Medical Frailty" deck** (released 2026-09-08): an optional three-tier
+  model (1 = a code alone qualifies; 2 = a diagnosis plus utilization/pharmacy/DME/other data;
+  3 = manual review). It encourages states to label tiers on their lists. Z codes alone
+  should not qualify.
+  https://www.medicaid.gov/resources-for-states/working-families-tax-cut-legislation/community-engagement/ImplementingMedicalFrailtyDeck.pdf
+- ***Massachusetts v. Oz*, D. Mass. No. 1:26-cv-12962-RGS, Dkt. 147, 2026-10-29** (Judge
+  Stearns, summary judgment). Opinion:
+  https://hpmmatters.publichealth.gwu.edu/sites/g/files/zaxdzs6671/files/2026-10/MSJ%20Decision%20(Mass%20v.%20Oz)%20(1).pdf
+  - Vacated the IFR's extra requirement (42 CFR 435.554(c)(5)(i)) that a condition must
+    "significantly impair[] the individual's ability to comply with the community engagement
+    requirement", on top of the five statutory categories. Permanent injunction; a 6-month
+    enforcement stay for the 26 plaintiffs (25 states + DC).
+  - **The opinion never mentions tiers** (checked: zero hits for "tier"). It does not strike
+    down any state's code list, tiers or combination rules. Its effect on tiers is indirect:
+    CMS's tier model existed to show the now-vacated "ability to comply" element, so states
+    may loosen combination rules.
+  - Secondary sources say the vacatur applies nationwide (not confirmed from the opinion).
+    No appeal found as of 2026-11-01; the appeal window runs to about 2026-12-28. Re-check then.
+  - Related: *Taylor v. Kennedy*, D. Md. No. 1:26-cv-03705 (filed 2026-09-18), pending.
+- CMS ICD-10-CM code files (public domain): https://www.cms.gov/medicare/coding-billing/icd-10-codes
+- CMS HCPCS Level II quarterly files (public domain):
+  https://www.cms.gov/medicare/coding-billing/healthcare-common-procedure-system/quarterly-update

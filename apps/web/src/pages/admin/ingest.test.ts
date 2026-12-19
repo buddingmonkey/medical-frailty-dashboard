@@ -9,7 +9,7 @@ import { makeXlsx } from '../../ingest/fixtures/make-xlsx'
 import { server } from '../../test/msw-server'
 import { renderRoute } from '../../test/render-route'
 
-// Louisiana's real header row (docs/sources.md); code is the last column.
+// Louisiana's real header row; code is the last column.
 const laPaste = [
   'Category\tSub-Category\tGroup\tCode Designation\tDescription\tCode',
   'Mental Health\tSMI\tG1\t0\tSchizophrenia\tF20.0',

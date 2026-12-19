@@ -1,17 +1,17 @@
 # Adding or updating a state's code list
 
-For admins, and for an AI assistant helping one. Written from loading the four seed states
-(GA, LA, MT, NE) on 2026-11-02 (`docs/devlog/2026-11-02-m2-step11-seed-run.md`). Nothing is
-public until you publish in step 6, and every step before it can be undone.
+For admins, and for an AI assistant helping one. Written from loading the first seed lists on
+2026-11-02 (`docs/devlog/2026-11-02-m2-step11-seed-run.md`). Nothing is public until you
+publish in step 6, and every step before it can be undone.
 
-For the December 2026 batch (GA, MT, ME, MA, MI, MN, NV, NC, OH, UT, WA), the hand fixes for
-each state are in `docs/load-batch-2026-12.md`.
+Notes about a particular state's files (quirks, hand fixes, category choices) belong in the
+deployment's private notes, not in this repo.
 
 ## Before you start
 
 - Find the state's **official** list: a PDF, Excel or CSV from the state Medicaid agency's site.
-  Note its address and the date printed on it. Read `docs/sources.md` for that state; add a
-  section if it is new.
+  Note its address and the date printed on it. Read the deployment's private notes for that
+  state; add a section if it is new.
 - Check how the state says a code qualifies: alone, only with another code, or as supporting
   evidence. Write down what the state says and where. If it says nothing, the answer is "State
   doesn't say". **Do not guess**; mark anything you deduced as "Inferred by us". The legal team
@@ -36,23 +36,24 @@ show the new citation right away.
    browser and not stored here; a draft cites only a file stored on Source files.
    To fix a page the reader gets wrong, copy its cells from a spreadsheet into **Paste a
    table** instead, header row first. Give it a **Part name** that says where it came from
-   (Nebraska: "Page 321 (CPT/HCPCS)"); left empty, the part is called "Pasted table". Sending
+   (for example "Page 321 (CPT/HCPCS)"); left empty, the part is called "Pasted table". Sending
    another paste with the same part name for the same source file replaces its rows, so give
    each paste its own name.
-2. If the file has several tables (Nebraska: diagnoses, then a CPT/HCPCS page) or sheets, the
+2. If the file has several tables (for example diagnoses, then a CPT/HCPCS page) or sheets, the
    **Table** list shows them. Each Excel sheet, and each PDF table with its own header, is its
    own table. Map and send each one; they go to the same draft, and sending a table again
    replaces only its rows.
 3. **Columns:** check what each column "means". The guess is usually right; fix it where two
-   columns share a name (Montana: the first "Category" is the tier). A column that names one of
-   the five federal categories per code (Indiana's "Federal category") is **Federal category
+   columns share a name (for example two "Category" columns, the first of them the tier). A
+   column that names one of the five federal categories per code (such as "Federal category") is **Federal category
    (the state's own)**, not Category. In an **Included (Yes/No)** column, No, N, False, 0 or
    Excluded marks a row excluded: it is stored but never shown as a frail code.
 4. **Does a code qualify on its own?** One value for the whole file, or per value of a column
-   (Louisiana's 0/1/2 "Code Designation"; Montana's tier). Pick "The state says so" or
+   (for example a 0/1/2 "Code Designation" column, or the tier). Pick "The state says so" or
    "Inferred by us" honestly.
 5. **Category for every row** and **Tier for every row** appear when the file has no such column.
-   Georgia publishes each tier as a file: "Attachment A" for one, "Attachment B" for the other.
+   Use them when a state publishes each tier as its own file ("Attachment A" for one,
+   "Attachment B" for the other).
 6. Click **Save column profile**: the next file with the same headers maps itself.
 7. **PDF wrapped lines:** look at the first mapped rows. If a description sits next to the wrong
    code, change "Wrapped lines". The PDF is read again, so the column roles and review edits
@@ -62,24 +63,24 @@ show the new citation right away.
 
 The review table shows what needs you first.
 
-- **Cannot be read**: fix the code (Edit) or Drop the row. Montana's `L89.500-L89` is cut off
-  in the state's own PDF: drop it or type the full range if you know it from the state.
+- **Cannot be read**: fix the code (Edit) or Drop the row. A range cut off in the state's own
+  PDF (`L89.500-L89`): drop it or type the full range if you know it from the state.
 - **Whole category or this code only?** for bare 3-character codes (`F20`). We read them as the
-  whole category for the seed states; check the state's wording.
-- **ICD-10-CM or HCPCS?** for codes written without dots (Nebraska). The CMS lists settle most
+  whole category unless the state's wording says otherwise; check it.
+- **ICD-10-CM or HCPCS?** for codes written without dots. The CMS lists settle most
   of them; for the rest, filter and use "Code system for the rows shown".
-- **Not in the CMS lists**: worth a look. Louisiana's pharmacy codes (`H2G`) are drug classes:
+- **Not in the CMS lists**: worth a look. Pharmacy codes such as `H2G` may be drug classes:
   filter "Not in the CMS lists" plus each "… / Pharmacy" category, then set "Drug class".
   Outdated codes (`T40.4X1A`) are the state's; keep them as published.
 - **NDCs that lost their leading zeros** (a spreadsheet stored `00054017713` as `54017713`):
   show them, set their code system to NDC if the file did not, and click **Pad N NDCs to 11
   digits**. Check a few against the source first: the button cannot tell a lost zero from a
   short code.
-- **A category that names the federal categories** (North Carolina's "Serious or Complex
+- **A category that names the federal categories** (for example "Serious or Complex
   Medical Condition / Physical/IDD"): **Use the category as the state's federal category**
   copies it into each row's federal category cell, so a row keeps every category the state
   named. The button counts only rows whose category is made of federal categories.
-- **Rows that are not codes at all** (North Carolina's modifier codes, a page the PDF reader
+- **Rows that are not codes at all** (modifier codes, a page the PDF reader
   got wrong): filter or search for them, then click **Drop the N rows shown**. It drops every
   row the filters and search list, on every page of the table, not just the page you see. To
   undo it, show **Dropped** and click **Restore** on each row you want back.
@@ -97,8 +98,8 @@ this is the second file or table of the same list. Sending the same table again 
 
 - **Blocks publishing**: fix it first (too many unreadable rows, an upload that stopped).
 - **Needs the state code typed**: stop and read. "The file names NE, but this draft is for MT"
-  or "44% of codes are gone" usually means the wrong file. On 2026-11-02 loading Nebraska's file
-  as Montana produced exactly these two.
+  or "44% of codes are gone" usually means the wrong file: loading one state's file as another
+  state's produces exactly these two.
 - **Needs a confirmation**: unknown codes, missing categories, open flags. Read each one.
 - Download the diff (CSV) if you want to check the changes offline.
 
@@ -131,7 +132,7 @@ When the published list is wrong in a way you can describe by its rows (for exam
 5. The checks run again by themselves after each change. The diff lists each changed code, for
    example under **Qualification changed**. Publish as usual (steps 5 and 6).
 
-New Hampshire example (DX Codes sheet read the wrong way round): **Sheet** = DX Codes,
+Example (a DX Codes sheet whose Y/N column was read the wrong way round): **Sheet** = DX Codes,
 **Source value** = Y, **Change** = Qualification, **New value** = Needs another code or
 documentation, preview, apply. Then **Source value** = N, **New value** = Enough by itself,
 preview, apply.
@@ -164,14 +165,14 @@ A code's federal category follows its comparison categories. The mapping here is
 for codes in no comparison category. When you publish, the site guesses a federal category from
 the name of each new state category. The public pages use these guesses right away, marked
 "Not yet reviewed". Read each guess, then click **Confirm**, or **Confirm all guesses** after
-reading them all. For states without categories (Georgia, Nebraska), map "(no category)" and use
+reading them all. For a list without categories, map "(no category)" and use
 **chapter overrides**. A change that moves published codes shows a preview first.
 
 **Suggestions by code.** When another state's list names a federal category for each code
-(Indiana does), publishing also suggests one for each ICD-10-CM code of the new list: the same
+(some states' lists do), publishing also suggests one for each ICD-10-CM code of the new list: the same
 code's, else the most common one for codes with the same first three characters, else (rarely)
 the chapter's. A suggestion wins over a guessed mapping, not over a confirmed one, and shows
-publicly as "Not yet reviewed (suggested from Indiana's list)". The Entries column says how many
+publicly as "Not yet reviewed (suggested from <state>'s list)". The Entries column says how many
 codes follow suggestions; click **Confirm suggestions** on a row, or **Confirm all guesses**.
 After that state's list changes, press **Re-run automatic suggestions** for each other state: it
 shows how many codes gain, change or lose a suggestion before you save. It never changes
@@ -181,8 +182,8 @@ confirmed suggestions or anything you set by hand.
 
 Use **Get help from an AI assistant** on the Read and map page (it opens by itself when a file
 will not read): copy each part's prompt into an AI assistant, paste its JSON answer back, and
-review the rows as above. Tested on Montana and Nebraska: the answers matched the PDF reader
-code for code.
+review the rows as above. Tested on two seed PDFs: the answers matched the PDF reader code for
+code.
 
 - A long file is split into **parts** small enough for one answer. Each answer becomes its own
   table, mapped, reviewed and sent on its own.
@@ -224,6 +225,6 @@ passed or there was none (UTC).
 ```
 Read CLAUDE.md, docs/status.md and docs/add-state-source.md.
 I want to add <state>'s list from <URL>. Profile the file first (columns, code shapes, how the
-state says codes qualify) and add a section to docs/sources.md. Tell me anything the admin
+state says codes qualify) and give me notes for the deployment's private notes (not the repo). Tell me anything the admin
 screens cannot handle before changing code.
 ```
