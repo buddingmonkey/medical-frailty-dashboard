@@ -325,7 +325,7 @@ export const STATES_COMPARE_BASIS_NOTE =
   'counts.'
 
 /** The intro under the heading. */
-/** Shortened 2026-11-17; keeps the "State doesn't say" rule (docs/legal-review.md, item 10). */
+/** Shortened 2026-11-17; keeps the "State doesn't say" rule (docs/legal-review.md, item 9). */
 export const STATES_COMPARE_INTRO =
   'This page shows where these states’ lists differ, grouped by comparison category. A code ' +
   'differs when some of the states include it and others do not, or when all include it with ' +

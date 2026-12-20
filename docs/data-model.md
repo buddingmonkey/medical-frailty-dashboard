@@ -718,7 +718,7 @@ and left out of the states still to publish. The fact is said once per row: such
 marker beside the name. A published list wins: such a state with a list shows it as usual, with
 a note. A `partial` state needs a list like a `full` one: normal colours, "No list yet", counted
 as still to publish, with a "Partial Medicaid expansion" marker and note. Wording and helpers:
-`packages/shared/src/expansion.ts` (provisional, `docs/legal-review.md`, item 17). The local and
+`packages/shared/src/expansion.ts` (provisional, `docs/legal-review.md`, item 13). The local and
 preview seed sets eight test states to `none` and two to `partial`.
 
 
