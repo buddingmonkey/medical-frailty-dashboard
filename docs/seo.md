@@ -13,7 +13,7 @@ state's source cited.
 | Topic | Decision |
 | --- | --- |
 | Crawlers | All crawlers welcome on public pages, AI crawlers included. Admin pages and `/api/` are disallowed (`apps/api/src/routes/robots.ts`) |
-| Content signals | `Content-Signal: search=yes, ai-input=yes, ai-train=yes` (project lead, 2026-11-01). **Provisional:** pages quote states' CPT descriptions, which are AMA-copyrighted, so the legal team may ask to change `ai-train` (`docs/legal-review.md`, item 8) |
+| Content signals | `Content-Signal: search=yes, ai-input=yes, ai-train=yes` (project lead, 2026-11-01). **Provisional:** pages quote states' CPT descriptions, which are AMA-copyrighted, so the legal team may ask to change `ai-train` (`docs/legal-review.md`, item 7) |
 | Rendering | The Worker sends real HTML for every public page (below). Vue takes over in the browser |
 | Domain | Bought in M8, or the site is given to an organization that hosts it on its own domain. Either way, nothing may hard-code the `workers.dev` host |
 
