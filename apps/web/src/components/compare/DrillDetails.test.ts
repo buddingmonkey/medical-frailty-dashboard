@@ -28,7 +28,7 @@ const detail: DrillDetailResponse = {
       id: 'AL',
       slug: 'al',
       name: 'Alabama',
-      medicaidExpansion: true,
+      medicaidExpansion: 'full',
       hasList: false,
       cell: { status: 'no_list', ...none },
     },
@@ -36,7 +36,7 @@ const detail: DrillDetailResponse = {
       id: 'KY',
       slug: 'ky',
       name: 'Kentucky',
-      medicaidExpansion: true,
+      medicaidExpansion: 'full',
       hasList: true,
       cell: { status: 'not_listed', ...none },
     },
@@ -44,7 +44,7 @@ const detail: DrillDetailResponse = {
       id: 'LA',
       slug: 'la',
       name: 'Louisiana',
-      medicaidExpansion: true,
+      medicaidExpansion: 'full',
       hasList: true,
       cell: { status: 'not_listed', ...none },
     },
@@ -84,8 +84,10 @@ describe('DrillDetails', () => {
         detail: {
           ...detail,
           states: [
-            { ...al, medicaidExpansion: false },
+            { ...al, medicaidExpansion: 'none' },
             { ...al, id: 'OH', slug: 'oh', name: 'Ohio' },
+            // A partial expansion needs a list: it is "no list", not left out.
+            { ...al, id: 'WI', slug: 'wi', name: 'Wisconsin', medicaidExpansion: 'partial' },
             ...rest,
           ],
         },
@@ -96,8 +98,8 @@ describe('DrillDetails', () => {
     expect(screen.getByText(`${NO_EXPANSION_MARKER} (1)`).parentElement?.textContent).toContain(
       'Alabama',
     )
-    expect(screen.getByText('No list on this site (1)').parentElement?.textContent).toContain(
-      'Ohio',
+    expect(screen.getByText('No list on this site (2)').parentElement?.textContent).toContain(
+      'Wisconsin',
     )
   })
 })

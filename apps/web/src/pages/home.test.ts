@@ -6,6 +6,8 @@ import {
   NO_EXPANSION_MARKER,
   NO_EXPANSION_OWN_PROGRAM_TEXT,
   NO_EXPANSION_TEXT,
+  PARTIAL_EXPANSION_MARKER,
+  PARTIAL_EXPANSION_TEXT,
   federalCategories,
   type PublicStateSummary,
   qualifications,
@@ -29,7 +31,7 @@ const georgia: PublicStateSummary = {
   slug: 'ga',
   name: 'Georgia',
   fips: '13',
-  medicaidExpansion: true,
+  medicaidExpansion: 'full',
   status: 'published',
   published: {
     versionNo: 2,
@@ -48,7 +50,7 @@ const montana: PublicStateSummary = {
   slug: 'mt',
   name: 'Montana',
   fips: '30',
-  medicaidExpansion: true,
+  medicaidExpansion: 'full',
   status: 'announced',
   published: null,
 }
@@ -58,7 +60,7 @@ const alabama: PublicStateSummary = {
   slug: 'al',
   name: 'Alabama',
   fips: '01',
-  medicaidExpansion: true,
+  medicaidExpansion: 'full',
   status: 'none',
   published: null,
 }
@@ -69,13 +71,24 @@ const texas: PublicStateSummary = {
   slug: 'tx',
   name: 'Texas',
   fips: '48',
-  medicaidExpansion: false,
+  medicaidExpansion: 'none',
   status: 'none',
   published: null,
 }
 
 // Without expansion, yet a list from its own program: a published list wins.
-const georgiaOwn: PublicStateSummary = { ...georgia, medicaidExpansion: false }
+const georgiaOwn: PublicStateSummary = { ...georgia, medicaidExpansion: 'none' }
+
+// A partial expansion through a waiver: it needs a list like any other state.
+const wisconsin: PublicStateSummary = {
+  id: 'WI',
+  slug: 'wi',
+  name: 'Wisconsin',
+  fips: '55',
+  medicaidExpansion: 'partial',
+  status: 'none',
+  published: null,
+}
 
 function serve(items: PublicStateSummary[]) {
   server.use(http.get('/api/public/states', () => HttpResponse.json({ dataVersion: 3, items })))
@@ -306,6 +319,40 @@ describe('home page', () => {
     // Without a list, the status cell says it; no marker beside the name as well.
     expect(within(tx).queryByRole('button', { name: NO_EXPANSION_MARKER })).toBeNull()
     expect(tx.textContent.split(NO_EXPANSION_MARKER).length).toBe(2)
+  })
+
+  it('draws a partial expansion like a state without a list yet, and counts it apart', async () => {
+    serve([alabama, georgia, texas, wisconsin])
+    const user = userEvent.setup()
+    await renderRoute('/')
+
+    const map = await screen.findByRole('group', {
+      name: 'Map of state medical frailty code lists',
+    })
+    const wi = within(map).getByRole('link', {
+      name: 'Wisconsin: no list yet, partial Medicaid expansion',
+    })
+    expect(wi.querySelector('path')?.getAttribute('fill')).toBeNull()
+    expect(screen.getByText(/of the 50 states and DC have a list/).textContent).toBe(
+      '1 of the 50 states and DC have a list on this site. 1 state has not adopted Medicaid ' +
+        'expansion, and 1 has a partial expansion through a waiver.',
+    )
+
+    await user.hover(wi)
+    const card = screen.getByRole('region', { name: 'Wisconsin' })
+    expect(card.textContent).toContain('No list yet')
+    expect(card.textContent.split(PARTIAL_EXPANSION_TEXT).length).toBe(2)
+
+    await user.click(screen.getByRole('button', { name: 'Table' }))
+    const table = screen.getByRole('table', { name: 'State medical frailty code lists' })
+    const row = within(table).getByRole('row', { name: /Wisconsin/ })
+    expect(
+      within(row).getByRole('button', {
+        name: PARTIAL_EXPANSION_MARKER,
+        description: PARTIAL_EXPANSION_TEXT,
+      }),
+    ).toBeTruthy()
+    expect(row.textContent).toContain('No list yet')
   })
 
   it('says so when the states cannot be loaded', async () => {

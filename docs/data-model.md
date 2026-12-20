@@ -386,7 +386,7 @@ same loader, and the page is cached on `data_version`).
 ```
 states              id (2-letter), slug (URL: lowercase postal code, `ga`), name, fips, status ('none'|'announced'|'published'),
                     published_version_id → dataset_versions, notes_md,
-                    medicaid_expansion (0/1, default 1; migration 0022), updated_at
+                    medicaid_expansion ('full' | 'partial' | 'none', default 'full'; migrations 0022, 0023), updated_at
 
 source_documents    id, state_id, title, url, publisher_date, retrieved_at,
                     file_type, sha256, r2_key, byte_size, uploaded_by
@@ -706,15 +706,20 @@ admin write query filters by `state_id` or `version_id`.
 ## Medicaid expansion (added 2026-12-19)
 
 H.R.1's work requirements, and so the medically frail exemption, apply to the Medicaid expansion
-group. `states.medicaid_expansion` says whether a state has adopted expansion. It is an admin
+group and to adults covered through a waiver equivalent to minimum essential coverage
+(SSA §1902(xx)(9)(A)(i)(II)). `states.medicaid_expansion` is `full`, `partial` (a waiver) or
+`none` (text since migration 0023, which mapped the 0022 boolean: true to `full`, false to
+`none`; no CHECK, the zod schema guards writes). It is an admin
 setting (Admin → Versions, `PUT /api/admin/states/:stateId/medicaid-expansion`, audit action
 `state.medicaid_expansion`, bumps the data version); the code holds no list of states. Every
-public response that lists states carries `medicaidExpansion`. A state without expansion and
+public response that lists states carries `medicaidExpansion`. A `none` state
 without a published list shows "No Medicaid expansion" as its status: a grey hatch on the maps,
 and left out of the states still to publish. The fact is said once per row: such a row shows no
 marker beside the name. A published list wins: such a state with a list shows it as usual, with
-a note. Wording and helpers: `packages/shared/src/expansion.ts` (provisional,
-`docs/legal-review.md`, item 17). The local and preview seed sets it false for ten test states.
+a note. A `partial` state needs a list like a `full` one: normal colours, "No list yet", counted
+as still to publish, with a "Partial Medicaid expansion" marker and note. Wording and helpers:
+`packages/shared/src/expansion.ts` (provisional, `docs/legal-review.md`, item 17). The local and
+preview seed sets eight test states to `none` and two to `partial`.
 
 
 ## Licensing of code text

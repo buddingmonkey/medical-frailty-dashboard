@@ -89,10 +89,15 @@ export function overviewPage(
           <tbody>
             ${rows.map((s) => {
               if (!s.hasList) {
-                // The cell says "No Medicaid expansion" once: no note beside the name as well.
-                const noListText = s.medicaidExpansion ? OVERVIEW_NO_LIST : NO_EXPANSION_MARKER
+                // Without expansion, the cell says "No Medicaid expansion" once: no note beside
+                // the name as well. A partial expansion needs a list: its note is beside the name.
+                const none = s.medicaidExpansion === 'none'
+                const noListText = none ? NO_EXPANSION_MARKER : OVERVIEW_NO_LIST
+                const name = none
+                  ? html`<a href="/states/${s.slug}">${s.name}</a>`
+                  : stateLinkHtml(s, false)
                 return html`<tr>
-                  <th scope="row"><a href="/states/${s.slug}">${s.name}</a></th>
+                  <th scope="row">${name}</th>
                   <td colspan="${categories.length + 1}">${noListText}</td>
                 </tr>`
               }

@@ -7,6 +7,7 @@ import {
   codeSystemLabels,
   codeSystemSchema,
   matchKindSchema,
+  medicaidExpansionSchema,
   type Qualification,
   type QualificationBasis,
   qualificationBasisSchema,
@@ -81,8 +82,8 @@ export const codeDetailStateSchema = z.object({
   id: z.string().regex(/^[A-Z]{2}$/),
   slug: z.string().regex(/^[a-z]{2}$/),
   name: z.string(),
-  /** Has adopted Medicaid expansion (`expansion.ts`). */
-  medicaidExpansion: z.boolean(),
+  /** Full, partial (waiver) or no Medicaid expansion (`expansion.ts`). */
+  medicaidExpansion: medicaidExpansionSchema,
   status: z.enum(codeDetailStatuses),
   /** For `narrower`: how many of the state's entries sit under the code. */
   narrowerCount: z.number().int().min(0),

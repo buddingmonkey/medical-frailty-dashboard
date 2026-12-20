@@ -20,7 +20,7 @@ describe('all states page', () => {
               name: 'Alabama',
               fips: '01',
               status: 'none',
-              medicaidExpansion: false,
+              medicaidExpansion: 'none',
               published: null,
             },
             {
@@ -29,7 +29,7 @@ describe('all states page', () => {
               name: 'Montana',
               fips: '30',
               status: 'announced',
-              medicaidExpansion: true,
+              medicaidExpansion: 'full',
               published: null,
             },
           ],

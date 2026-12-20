@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { NO_EXPANSION_OWN_PROGRAM_TEXT, NO_EXPANSION_TEXT } from './expansion'
+import {
+  NO_EXPANSION_OWN_PROGRAM_TEXT,
+  NO_EXPANSION_TEXT,
+  PARTIAL_EXPANSION_TEXT,
+} from './expansion'
 import type {
   OverviewCategory,
   OverviewCell,
@@ -87,7 +91,7 @@ const state = (id: string, name: string, cells: OverviewCell[]): OverviewState =
   name,
   status: cells.length > 0 ? 'published' : 'none',
   hasList: cells.length > 0,
-  medicaidExpansion: true,
+  medicaidExpansion: 'full',
   cells,
 })
 
@@ -186,7 +190,7 @@ describe('tileMapTiles', () => {
 describe('tileMapTiles and Medicaid expansion', () => {
   const noExpansion: PublicOverviewResponse = {
     ...data,
-    states: data.states.map((s) => (s.id === 'MT' ? s : { ...s, medicaidExpansion: false })),
+    states: data.states.map((s) => (s.id === 'MT' ? s : { ...s, medicaidExpansion: 'none' })),
   }
   const [psychoses] = data.categories
   if (!psychoses) throw new Error('fixture')
@@ -213,6 +217,27 @@ describe('tileMapTiles and Medicaid expansion', () => {
     expect(tileMapTiles(noExpansion, psychoses).find((t) => t.id === 'MT')?.expansionNote).toBe(
       null,
     )
+  })
+
+  it('a partial expansion needs a list: the usual shades, with the note in its name', () => {
+    const partial: PublicOverviewResponse = {
+      ...data,
+      states: data.states.map((s) => ({ ...s, medicaidExpansion: 'partial' })),
+    }
+    const tiles = tileMapTiles(partial, psychoses)
+    expect(tiles.find((t) => t.id === 'AL')).toMatchObject({
+      text: 'No list',
+      tableText: 'No list on this site yet',
+      shade: 'nolist',
+      medicaidExpansion: 'partial',
+      expansionNote: PARTIAL_EXPANSION_TEXT,
+      label: `Alabama, Psychoses: No list on this site yet. ${PARTIAL_EXPANSION_TEXT}`,
+    })
+    expect(tiles.find((t) => t.id === 'NE')).toMatchObject({
+      shade: 'none',
+      medicaidExpansion: 'partial',
+      label: `Nebraska, Psychoses: 0%, none listed. ${PARTIAL_EXPANSION_TEXT}`,
+    })
   })
 })
 

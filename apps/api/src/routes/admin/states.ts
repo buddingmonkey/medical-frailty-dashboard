@@ -33,8 +33,9 @@ export const adminStates = new Hono<AppEnv>()
   })
 
   // Medicaid expansion (project lead, 2026-12-19): H.R.1's work requirements, and so the
-  // medically frail exemption, apply to the expansion group. Public pages read the flag, so the
-  // data version moves with it (public caches); the audit row records the change.
+  // medically frail exemption, apply to the expansion group and to waiver coverage: `full`,
+  // `partial` (a waiver) or `none`. Public pages read the value, so the data version moves with
+  // it (public caches); the audit row records the change.
   .get('/:stateId/medicaid-expansion', async (c) => {
     const stateId = stateIdParam(c)
     if (!stateId) return notFound(c)

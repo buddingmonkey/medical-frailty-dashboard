@@ -1,5 +1,6 @@
 import {
   expansionNote,
+  type MedicaidExpansion,
   AMA_NOTICE_SHORT,
   dataUpdatedText,
   FOOTER_NAV_LABEL,
@@ -261,11 +262,11 @@ export async function renderInto(indexHtml: string, parts: PageParts): Promise<s
 }
 
 /**
- * A state without Medicaid expansion (packages/shared/src/expansion.ts): its note after its
- * name, in words, since this HTML has no tooltips. Null for an expansion state.
+ * A state without full Medicaid expansion (packages/shared/src/expansion.ts): its note after its
+ * name, in words, since this HTML has no tooltips. Null for a full-expansion state.
  */
 export function expansionNoteHtml(s: {
-  medicaidExpansion: boolean
+  medicaidExpansion: MedicaidExpansion
   hasList: boolean
 }): Html | null {
   const note = expansionNote(s)
@@ -274,7 +275,7 @@ export function expansionNoteHtml(s: {
 
 /** A state's name as a link to its page, then its Medicaid expansion note when it has one. */
 export function stateLinkHtml(
-  s: { slug: string; name: string; medicaidExpansion: boolean },
+  s: { slug: string; name: string; medicaidExpansion: MedicaidExpansion },
   hasList: boolean,
 ): Html {
   const link = html`<a href="/states/${s.slug}">${s.name}</a>`

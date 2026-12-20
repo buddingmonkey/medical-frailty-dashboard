@@ -17,6 +17,7 @@ import {
   mappingMethods,
   mappingRelations,
   matchKinds,
+  medicaidExpansions,
   overrideSystems,
   placementBases,
   qualificationBases,
@@ -76,11 +77,15 @@ export const states = sqliteTable(
     ),
     notesMd: text('notes_md'),
     /**
-     * Has the state adopted Medicaid expansion? H.R.1's work requirements, and so the medically
-     * frail exemption, apply to the expansion group only. An admin setting, never a list in code.
-     * No CHECK: adding one would rebuild this table; the admin route's zod schema guards writes.
+     * The state's Medicaid expansion: `full`, `partial` (some adults through a waiver) or `none`
+     * (`medicaidExpansions` in packages/shared). H.R.1's work requirements, and so the medically
+     * frail exemption, apply to the expansion group and to waiver coverage. An admin setting,
+     * never a list in code. Text since 0023 (a boolean in 0022). No CHECK: adding one would
+     * rebuild this table; the admin route's zod schema guards writes.
      */
-    medicaidExpansion: integer('medicaid_expansion', { mode: 'boolean' }).notNull().default(true),
+    medicaidExpansion: text('medicaid_expansion', { enum: medicaidExpansions })
+      .notNull()
+      .default('full'),
     updatedAt: timestamp('updated_at'),
   },
   (t) => [

@@ -1,6 +1,8 @@
 import {
   NO_EXPANSION_MARKER,
   NO_EXPANSION_OWN_PROGRAM_TEXT,
+  PARTIAL_EXPANSION_MARKER,
+  PARTIAL_EXPANSION_TEXT,
   type OverviewCell,
   type OverviewState,
   type PublicOverviewResponse,
@@ -33,7 +35,7 @@ const state = (id: string, name: string, cells: OverviewCell[] = []): OverviewSt
   id,
   slug: id.toLowerCase(),
   name,
-  medicaidExpansion: true,
+  medicaidExpansion: 'full',
   status: cells.length > 0 ? 'published' : 'none',
   hasList: cells.length > 0,
   cells,
@@ -180,7 +182,7 @@ describe('the tile map and Medicaid expansion', () => {
         HttpResponse.json({
           ...overview,
           states: overview.states.map((s) =>
-            s.id === 'MT' ? s : { ...s, medicaidExpansion: false },
+            s.id === 'MT' ? s : { ...s, medicaidExpansion: 'none' },
           ),
         }),
       ),
@@ -202,6 +204,35 @@ describe('the tile map and Medicaid expansion', () => {
     // The status cell says it once; no marker beside the name as well.
     expect(alRow.textContent.split(NO_EXPANSION_MARKER).length).toBe(2)
     expect(within(alRow).queryByRole('button', { name: NO_EXPANSION_MARKER })).toBeNull()
+  })
+
+  it('draws a partial expansion without a list as “no list”, with its marker in the table', async () => {
+    server.use(
+      http.get('/api/public/overview', () =>
+        HttpResponse.json({
+          ...overview,
+          states: overview.states.map((s) => ({ ...s, medicaidExpansion: 'partial' })),
+        }),
+      ),
+    )
+    await renderRoute('/compare/map')
+
+    const map = await screen.findByRole('group', { name: ALCOHOL_MAP })
+    const al = within(map).getByText(
+      `Alabama, Alcohol use: No list on this site yet. ${PARTIAL_EXPANSION_TEXT}`,
+    )
+    expect(al.closest('li')?.className).not.toContain('hatch-no-expansion')
+    expect(screen.getByRole('list', { name: 'Legend' }).textContent).not.toContain(
+      NO_EXPANSION_MARKER,
+    )
+    const table = screen.getByRole('table', { name: ALCOHOL_MAP })
+    const alRow = within(table).getByRole('row', { name: /^Alabama/ })
+    expect(
+      within(alRow).getByRole('button', {
+        name: PARTIAL_EXPANSION_MARKER,
+        description: PARTIAL_EXPANSION_TEXT,
+      }),
+    ).toBeTruthy()
   })
 
   it('leaves the legend alone when every state has adopted expansion', async () => {

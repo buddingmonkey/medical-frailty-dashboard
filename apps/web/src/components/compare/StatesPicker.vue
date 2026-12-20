@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  type MedicaidExpansion,
   STATES_COMPARE_MAX,
   STATES_COMPARE_MIN,
   STATES_PICKER_LABELS,
@@ -11,7 +12,7 @@ import { computed, ref, watch } from 'vue'
 // the states with a list. "Compare" emits the chosen states in order, each once.
 
 const props = defineProps<{
-  choices: readonly { id: string; name: string; medicaidExpansion: boolean }[]
+  choices: readonly { id: string; name: string; medicaidExpansion: MedicaidExpansion }[]
   /** The states compared now, in column order. */
   current: readonly string[]
 }>()

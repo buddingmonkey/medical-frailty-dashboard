@@ -1,12 +1,17 @@
 <script setup lang="ts">
-import { stateExpansionSentences } from '@mfcd/shared'
+import { type MedicaidExpansion, stateExpansionSentences } from '@mfcd/shared'
 import { computed } from 'vue'
 
-// A line per state without Medicaid expansion, under a view whose state columns are too narrow
-// for a marker (the Overlaps table). Nothing when every state has adopted expansion.
+// A line per state without full Medicaid expansion, under a view whose state columns are too narrow
+// for a marker (the Overlaps table). Nothing when every state has adopted full expansion.
 
 const props = defineProps<{
-  states: readonly { id: string; name: string; medicaidExpansion: boolean; hasList: boolean }[]
+  states: readonly {
+    id: string
+    name: string
+    medicaidExpansion: MedicaidExpansion
+    hasList: boolean
+  }[]
 }>()
 
 const lines = computed(() =>

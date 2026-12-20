@@ -1,3 +1,4 @@
+import type { MedicaidExpansion } from './enums'
 import { expansionNote, NO_EXPANSION_MARKER } from './expansion'
 import {
   coverageBand,
@@ -107,7 +108,7 @@ export const TILE_MAP_NONE = 'None'
 
 /**
  * The overview's four bands, plus the shade of a state without a list, and the grey hatch of a
- * state without Medicaid expansion and without a list (`expansion.ts`).
+ * state without Medicaid expansion and without a list (`expansion.ts`; not a partial one).
  */
 export type TileMapShade = CoverageBand | 'nolist' | 'noexpansion'
 
@@ -124,7 +125,9 @@ export interface TileMapTile extends TileMapPlace {
   href: string | null
   /** The accessible name: the state, the category and the full text. */
   label: string
-  /** The Medicaid expansion note (`expansionNote`); null for an expansion state. */
+  /** The state's Medicaid expansion (`full` for a state missing from the response). */
+  medicaidExpansion: MedicaidExpansion
+  /** The Medicaid expansion note (`expansionNote`); null for a full-expansion state. */
   expansionNote: string | null
 }
 
@@ -171,7 +174,9 @@ export function tileMapTiles(
       const note = state
         ? expansionNote({ medicaidExpansion: state.medicaidExpansion, hasList: state.hasList })
         : null
-      if (state && !state.hasList && note !== null) {
+      const medicaidExpansion = state?.medicaidExpansion ?? 'full'
+      const withNote = (label: string) => (note === null ? label : `${label}. ${note}`)
+      if (state && !state.hasList && medicaidExpansion === 'none') {
         return {
           ...p,
           name,
@@ -182,6 +187,7 @@ export function tileMapTiles(
           notReviewed: false,
           href: null,
           label: `${name}, ${category.label}: ${NO_EXPANSION_MARKER}`,
+          medicaidExpansion,
           expansionNote: note,
         }
       }
@@ -195,7 +201,8 @@ export function tileMapTiles(
           shade: 'nolist',
           notReviewed: false,
           href: null,
-          label: `${name}, ${category.label}: ${OVERVIEW_NO_LIST}`,
+          label: withNote(`${name}, ${category.label}: ${OVERVIEW_NO_LIST}`),
+          medicaidExpansion,
           expansionNote: note,
         }
       }
@@ -209,10 +216,8 @@ export function tileMapTiles(
         shade: coverageBand(cell.share),
         notReviewed: overviewCellNotReviewed(cell),
         href: overviewDrillDownPath(category.slug, p.id),
-        label:
-          note === null
-            ? overviewCellLabel(name, category, cell)
-            : `${overviewCellLabel(name, category, cell)}. ${note}`,
+        label: withNote(overviewCellLabel(name, category, cell)),
+        medicaidExpansion,
         expansionNote: note,
       }
     })

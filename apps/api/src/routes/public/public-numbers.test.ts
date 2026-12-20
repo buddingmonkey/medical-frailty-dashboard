@@ -56,7 +56,7 @@ beforeAll(async () => {
   // TX has not adopted Medicaid expansion, so every response pins the flag both ways.
   await db
     .insert(states)
-    .values({ id: 'TX', slug: 'tx', name: 'Texas', fips: '48', medicaidExpansion: false })
+    .values({ id: 'TX', slug: 'tx', name: 'Texas', fips: '48', medicaidExpansion: 'none' })
   await db.insert(refCodes).values(
     ['E0600', 'E0605', 'E0610', 'E0611'].map((codeNorm) => ({
       codeSystem: 'hcpcs' as const,

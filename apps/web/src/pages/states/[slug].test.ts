@@ -25,7 +25,7 @@ const georgia: PublicStateDetail = {
     slug: 'ga',
     name: 'Georgia',
     fips: '13',
-    medicaidExpansion: true,
+    medicaidExpansion: 'full',
     status: 'published',
     published: {
       versionNo: 2,
@@ -94,7 +94,7 @@ const georgia: PublicStateDetail = {
       id: 'NE',
       slug: 'ne',
       name: 'Nebraska',
-      medicaidExpansion: true,
+      medicaidExpansion: 'full',
       jaccard: 0.6054,
       shared: 5874,
       onlyThis: 1558,
@@ -104,7 +104,7 @@ const georgia: PublicStateDetail = {
       id: 'LA',
       slug: 'la',
       name: 'Louisiana',
-      medicaidExpansion: true,
+      medicaidExpansion: 'full',
       jaccard: 0.2194,
       shared: 3032,
       onlyThis: 4400,
@@ -114,7 +114,7 @@ const georgia: PublicStateDetail = {
       id: 'MT',
       slug: 'mt',
       name: 'Montana',
-      medicaidExpansion: true,
+      medicaidExpansion: 'full',
       jaccard: 0.091,
       shared: 705,
       onlyThis: 6727,
@@ -124,7 +124,7 @@ const georgia: PublicStateDetail = {
       id: 'TX',
       slug: 'tx',
       name: 'Texas',
-      medicaidExpansion: true,
+      medicaidExpansion: 'full',
       jaccard: 0.05,
       shared: 5,
       onlyThis: 6000,
@@ -253,7 +253,7 @@ describe('/states/:slug', () => {
         slug: 'mt',
         name: 'Montana',
         fips: '30',
-        medicaidExpansion: true,
+        medicaidExpansion: 'full',
         status: 'announced',
         published: null,
       },
@@ -285,7 +285,7 @@ describe('/states/:slug', () => {
         slug: 'tx',
         name: 'Texas',
         fips: '48',
-        medicaidExpansion: false,
+        medicaidExpansion: 'none',
         status: 'none',
         published: null,
       },
@@ -309,7 +309,7 @@ describe('/states/:slug', () => {
   })
 
   it('shows the list of a state without expansion, with one line about its own program', async () => {
-    serve('ga', { ...georgia, state: { ...georgia.state, medicaidExpansion: false } })
+    serve('ga', { ...georgia, state: { ...georgia.state, medicaidExpansion: 'none' } })
 
     await renderRoute('/states/ga')
 
@@ -318,6 +318,49 @@ describe('/states/:slug', () => {
         'Georgia has not adopted Medicaid expansion. This list is from the state’s own program.',
       ),
     ).toBeTruthy()
+    expect(screen.getByRole('table', { name: 'Entries by federal category' })).toBeTruthy()
+  })
+
+  it('says a partial expansion once, and that the state has no list yet', async () => {
+    serve('wi', {
+      dataVersion: 4,
+      state: {
+        id: 'WI',
+        slug: 'wi',
+        name: 'Wisconsin',
+        fips: '55',
+        medicaidExpansion: 'partial',
+        status: 'none',
+        published: null,
+      },
+      notesMd: null,
+      sources: [],
+      versions: [],
+      categories: [],
+      similar: [],
+    })
+
+    await renderRoute('/states/wi')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Wisconsin' })).toBeTruthy()
+    expect(
+      screen.getAllByText(
+        'Wisconsin covers some adults through a Medicaid waiver instead of full expansion. The ' +
+          'work requirement can apply to waiver coverage.',
+      ),
+    ).toHaveLength(1)
+    expect(screen.getByText(/knows of no published medical frailty code list/)).toBeTruthy()
+  })
+
+  it('shows the list of a state with a partial expansion, with its note, not “own program”', async () => {
+    serve('ga', { ...georgia, state: { ...georgia.state, medicaidExpansion: 'partial' } })
+
+    await renderRoute('/states/ga')
+
+    expect(
+      await screen.findAllByText(/^Georgia covers some adults through a Medicaid waiver/),
+    ).toHaveLength(1)
+    expect(screen.queryByText(/own program/)).toBeNull()
     expect(screen.getByRole('table', { name: 'Entries by federal category' })).toBeTruthy()
   })
 

@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { COMPARE_STATES, compareStatesSummary, sortStateIds, stateOptionText } from '@mfcd/shared'
+import {
+  COMPARE_STATES,
+  compareStatesSummary,
+  type MedicaidExpansion,
+  sortStateIds,
+  stateOptionText,
+} from '@mfcd/shared'
 import { computed, ref, useId } from 'vue'
 
 // The states to compare (project lead, 2026-11-13), as GOV.UK's "option select" and the search
@@ -8,7 +14,7 @@ import { computed, ref, useId } from 'vue'
 
 const props = defineProps<{
   /** The states that can be chosen (those with a list), by name. */
-  choices: readonly { id: string; name: string; medicaidExpansion: boolean }[]
+  choices: readonly { id: string; name: string; medicaidExpansion: MedicaidExpansion }[]
   legend: string
 }>()
 const states = defineModel<string[]>('states', { required: true })

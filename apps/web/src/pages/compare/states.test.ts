@@ -42,10 +42,10 @@ function row(display: string, cells: DrillCell[], differs = true): StatesCompare
 }
 
 const choices = [
-  { id: 'GA', slug: 'ga', name: 'Georgia', medicaidExpansion: true },
-  { id: 'LA', slug: 'la', name: 'Louisiana', medicaidExpansion: true },
-  { id: 'MT', slug: 'mt', name: 'Montana', medicaidExpansion: true },
-  { id: 'NE', slug: 'ne', name: 'Nebraska', medicaidExpansion: true },
+  { id: 'GA', slug: 'ga', name: 'Georgia', medicaidExpansion: 'full' as const },
+  { id: 'LA', slug: 'la', name: 'Louisiana', medicaidExpansion: 'full' as const },
+  { id: 'MT', slug: 'mt', name: 'Montana', medicaidExpansion: 'full' as const },
+  { id: 'NE', slug: 'ne', name: 'Nebraska', medicaidExpansion: 'full' as const },
 ]
 
 /** The fake API, for GA and MT; `diff` is echoed back as the real one does. */
@@ -55,8 +55,8 @@ function body(url: URL): StatesCompareResponse {
   return {
     dataVersion: 3,
     states: [
-      { id: 'GA', slug: 'ga', name: 'Georgia', medicaidExpansion: true, hasList: true },
-      { id: 'MT', slug: 'mt', name: 'Montana', medicaidExpansion: true, hasList: true },
+      { id: 'GA', slug: 'ga', name: 'Georgia', medicaidExpansion: 'full', hasList: true },
+      { id: 'MT', slug: 'mt', name: 'Montana', medicaidExpansion: 'full', hasList: true },
     ],
     choices,
     query: { diff },
@@ -115,8 +115,8 @@ beforeEach(() => {
         return HttpResponse.json({
           ...body(url),
           states: [
-            { id: 'GA', slug: 'ga', name: 'Georgia', medicaidExpansion: true, hasList: true },
-            { id: 'LA', slug: 'la', name: 'Louisiana', medicaidExpansion: true, hasList: false },
+            { id: 'GA', slug: 'ga', name: 'Georgia', medicaidExpansion: 'full', hasList: true },
+            { id: 'LA', slug: 'la', name: 'Louisiana', medicaidExpansion: 'full', hasList: false },
           ],
           summary: null,
           totalRows: 0,

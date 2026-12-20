@@ -3,6 +3,7 @@ import {
   ENTRY_DEFINITION,
   formatCount,
   formatDay,
+  noExpansionNoList,
   type PublicStateSummary,
   SOURCE_DATE_HEADING,
   stateStatusText,
@@ -38,7 +39,7 @@ defineProps<{ states: readonly PublicStateSummary[] }>()
           <th scope="row" class="py-2 pr-4 font-normal">
             <RouterLink :to="`/states/${s.slug}`" class="text-link">{{ s.name }}</RouterLink>
             <ExpansionMarker
-              v-if="s.published !== null"
+              v-if="!noExpansionNoList(s)"
               :medicaid-expansion="s.medicaidExpansion"
               :has-list="true"
             />

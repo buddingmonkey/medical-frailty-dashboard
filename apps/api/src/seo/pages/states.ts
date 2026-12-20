@@ -7,6 +7,7 @@ import {
   pageTitles,
   type PublicStateSummary,
   expansionNote,
+  noExpansionNoList,
   SOURCE_DATE_HEADING,
   stateCountsText,
   stateStatusText,
@@ -17,11 +18,15 @@ import { type PageParts } from './shared'
 
 // The state list (`/states`). Moved from seo/pages.ts (2026-11-04).
 
-/** A state without Medicaid expansion: the note after its status, in words (no tooltip here). */
-// Without a list, the status says "No Medicaid expansion" once; with one, the note follows it.
+/** A state without full Medicaid expansion: the note after its status, in words (no tooltip). */
+// Without expansion and a list, the status says "No Medicaid expansion" once; else the note
+// follows the status.
 function expansionCell(s: PublicStateSummary): Html | null {
-  if (s.published === null) return null
-  const note = expansionNote({ medicaidExpansion: s.medicaidExpansion, hasList: true })
+  if (noExpansionNoList(s)) return null
+  const note = expansionNote({
+    medicaidExpansion: s.medicaidExpansion,
+    hasList: s.published !== null,
+  })
   return note ? html`<br />${note}` : null
 }
 

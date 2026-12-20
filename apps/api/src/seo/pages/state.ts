@@ -15,6 +15,7 @@ import {
   formatDay,
   noListText,
   pageTitles,
+  noExpansionNoList,
   stateExpansionSentences,
   stateMetaDescription,
   type PublicStateDetail,
@@ -72,10 +73,13 @@ const categoryName = stateCategoryName
 function summarySentences(detail: PublicStateDetail): string[] {
   const { state } = detail
   const p = state.published
-  // Medicaid expansion (packages/shared/src/expansion.ts): replaces "no list" without one.
+  // Medicaid expansion (packages/shared/src/expansion.ts): replaces "no list" for a state that
+  // needs none; a partial expansion needs a list, so it follows "no list".
   const expansion = stateExpansionSentences(state.name, state)
   if (!p)
-    return expansion.length > 0 ? expansion : [noListText(state.name, state.status === 'announced')]
+    return noExpansionNoList(state)
+      ? expansion
+      : [noListText(state.name, state.status === 'announced'), ...expansion]
   const dated = p.sourceDate
     ? `from the state’s document dated ${formatDay(p.sourceDate)}`
     : 'from a state document that gives no date'

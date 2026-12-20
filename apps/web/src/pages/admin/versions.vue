@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   draftSummarySchema,
+  type MedicaidExpansion,
   medicaidExpansionResponseSchema,
   rollbackResponseSchema,
   stateListResponseSchema,
@@ -39,7 +40,8 @@ const versionsQuery = useQuery({
 })
 
 // Medicaid expansion (project lead, 2026-12-19): H.R.1's work requirements, and so the medically
-// frail exemption, apply to the expansion group. One setting per state; public pages read it.
+// frail exemption, apply to the expansion group and to waiver coverage. One setting per state,
+// full, partial (a waiver) or none; public pages read it.
 const expansionQuery = useQuery({
   queryKey: computed(() => ['admin', 'medicaid-expansion', stateId.value]),
   queryFn: async () =>
@@ -50,21 +52,31 @@ const expansionQuery = useQuery({
   enabled: computed(() => stateId.value !== ''),
 })
 /** The box as the admin left it; null until they change it. */
-const expansionChoice = ref<boolean | null>(null)
-const expansionChecked = computed(
-  () => expansionChoice.value ?? expansionQuery.data.value?.medicaidExpansion ?? true,
+const expansionChoice = ref<MedicaidExpansion | null>(null)
+const expansionValue = computed(
+  () => expansionChoice.value ?? expansionQuery.data.value?.medicaidExpansion ?? 'full',
 )
+const expansionOptions: readonly { value: MedicaidExpansion; label: string }[] = [
+  { value: 'full', label: 'Full expansion' },
+  { value: 'partial', label: 'Partial expansion (waiver)' },
+  { value: 'none', label: 'No expansion' },
+]
+const expansionSavedText: Record<MedicaidExpansion, string> = {
+  full: 'has adopted Medicaid expansion.',
+  partial: 'has a partial Medicaid expansion through a waiver.',
+  none: 'has not adopted Medicaid expansion.',
+}
 const expansionSaved = ref<string | null>(null)
 watch(stateId, () => {
   expansionChoice.value = null
   expansionSaved.value = null
 })
-function chooseExpansion(checked: boolean) {
-  expansionChoice.value = checked
+function chooseExpansion(value: MedicaidExpansion) {
+  expansionChoice.value = value
   expansionSaved.value = null
 }
 const saveExpansion = useMutation({
-  mutationFn: (value: boolean) =>
+  mutationFn: (value: MedicaidExpansion) =>
     sendJson(
       'PUT',
       `/api/admin/states/${stateId.value}/medicaid-expansion`,
@@ -73,14 +85,12 @@ const saveExpansion = useMutation({
     ),
   onSuccess: async (saved) => {
     expansionChoice.value = null
-    expansionSaved.value = saved.medicaidExpansion
-      ? `Saved: ${stateName.value} has adopted Medicaid expansion.`
-      : `Saved: ${stateName.value} has not adopted Medicaid expansion.`
+    expansionSaved.value = `Saved: ${stateName.value} ${expansionSavedText[saved.medicaidExpansion]}`
     await queryClient.invalidateQueries({ queryKey: ['admin', 'medicaid-expansion'] })
   },
 })
 const expansionHelp =
-  'H.R.1’s work requirements, and so the medically frail exemption, apply to the Medicaid expansion group. Clear the box for a state that has not adopted expansion: public pages then say it does not need a list, and the map shows it hatched grey. A list the state publishes anyway still shows as usual.'
+  'H.R.1’s work requirements, and so the medically frail exemption, apply to the Medicaid expansion group and to adults covered through a waiver equivalent to minimum essential coverage. Choose “No expansion” for a state that has not adopted expansion: public pages then say it does not need a list, and the map shows it hatched grey. Choose “Partial expansion (waiver)” for a state that covers some adults through such a waiver: it needs a list like any other state, and public pages mark it. A list the state publishes anyway still shows as usual.'
 
 const statusLabels: Record<VersionListItem['status'], string> = {
   draft: 'Draft',
@@ -143,8 +153,8 @@ const copyHelp =
       <h2 class="font-display text-2xl font-medium text-heading">Versions</h2>
       <p class="max-w-prose text-muted-foreground">
         This page lists every version of a state’s list. One version is public at a time, and an
-        earlier one can be made public again. It also says whether the state has adopted Medicaid
-        expansion.
+        earlier one can be made public again. It also sets the state’s Medicaid expansion: full,
+        partial through a waiver, or none.
       </p>
     </div>
     <div class="max-w-xs">
@@ -163,19 +173,25 @@ const copyHelp =
 
     <div v-if="stateId && expansionQuery.data.value" class="space-y-2">
       <div class="flex flex-wrap items-center gap-3">
-        <span class="flex items-center">
-          <input
-            :id="`${id}-expansion`"
-            type="checkbox"
-            class="size-4"
-            :checked="expansionChecked"
-            @change="chooseExpansion(($event.target as HTMLInputElement).checked)"
-          />
-          <label :for="`${id}-expansion`" class="ml-2"
-            >{{ stateName }} has adopted Medicaid expansion</label
-          >
-          <InfoTip label="Medicaid expansion" :text="expansionHelp" />
-        </span>
+        <div role="radiogroup" :aria-labelledby="`${id}-expansion`" class="space-y-1">
+          <p class="font-medium">
+            <span :id="`${id}-expansion`">{{ stateName }}: Medicaid expansion</span
+            ><InfoTip label="Medicaid expansion" :text="expansionHelp" />
+          </p>
+          <span class="flex flex-wrap gap-x-4 gap-y-1">
+            <label v-for="o in expansionOptions" :key="o.value" class="flex items-center gap-2">
+              <input
+                type="radio"
+                :name="`${id}-expansion-choice`"
+                class="size-4"
+                :value="o.value"
+                :checked="expansionValue === o.value"
+                @change="chooseExpansion(o.value)"
+              />
+              {{ o.label }}
+            </label>
+          </span>
+        </div>
         <button
           type="button"
           :class="smallButton"
@@ -185,7 +201,7 @@ const copyHelp =
             saveExpansion.isPending.value
           "
           aria-label="Save Medicaid expansion"
-          @click="saveExpansion.mutate(expansionChecked)"
+          @click="saveExpansion.mutate(expansionValue)"
         >
           Save
         </button>

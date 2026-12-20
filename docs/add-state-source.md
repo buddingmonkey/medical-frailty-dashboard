@@ -180,11 +180,17 @@ confirmed suggestions or anything you set by hand.
 
 ## Medicaid expansion (Admin → Versions)
 
-Choose the state on **Versions**. The box **… has adopted Medicaid expansion** is ticked for
-every state at first. Clear it, then press **Save**, for a state that has not adopted
-expansion. Public pages then show "No Medicaid expansion" for the state (the tooltip says why it
-needs no list), and the maps draw it hatched grey. If such a state publishes a list anyway, add it as usual: the list shows like any other,
-with a note that it is from the state's own program.
+Choose the state on **Versions**. Under **… : Medicaid expansion**, every state starts at
+**Full expansion**. Pick another choice, then press **Save**:
+
+- **No expansion**, for a state that has not adopted expansion. Public pages then show "No
+  Medicaid expansion" for the state (the tooltip says why it needs no list), and the maps draw it
+  hatched grey. If such a state publishes a list anyway, add it as usual: the list shows like any
+  other, with a note that it is from the state's own program.
+- **Partial expansion (waiver)**, for a state that covers some adults through a Medicaid waiver
+  instead of full expansion. The work requirement can apply to them, so the state needs a list
+  like any other: it keeps the usual map colours and "No list yet", with a "Partial Medicaid
+  expansion" marker.
 
 
 ## If a file will not read

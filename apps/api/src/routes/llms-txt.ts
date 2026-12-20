@@ -1,5 +1,5 @@
 import {
-  NO_EXPANSION_OWN_PROGRAM_TEXT,
+  expansionNote,
   aboutPage,
   CATEGORIES_DESCRIPTION,
   COMPARE_DESCRIPTION,
@@ -103,9 +103,12 @@ export const llmsTxt = new Hono<AppEnv>()
         item(
           s.name,
           `${base}/states/${s.slug}`,
-          s.medicaidExpansion
-            ? `${formatCount(s.published?.totalEntries ?? 0)} entries`
-            : `${formatCount(s.published?.totalEntries ?? 0)} entries. ${NO_EXPANSION_OWN_PROGRAM_TEXT}`,
+          [
+            `${formatCount(s.published?.totalEntries ?? 0)} entries`,
+            expansionNote({ medicaidExpansion: s.medicaidExpansion, hasList: true }),
+          ]
+            .filter((t) => t !== null)
+            .join('. '),
         ),
       ),
       '',

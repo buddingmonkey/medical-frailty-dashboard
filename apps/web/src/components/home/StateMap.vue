@@ -30,7 +30,7 @@ const shapes = computed(() => {
         name: shape.name,
         fips: shape.fips,
         status: 'none',
-        medicaidExpansion: true,
+        medicaidExpansion: 'full',
         published: null,
       }
       return {

@@ -49,9 +49,9 @@ const alcohol: OverlapsResponse = {
   dataVersion: 2,
   category: { id: 2, slug: 'alcohol-use', label: 'Alcohol use', federalCategory: 'sud' },
   states: [
-    { id: 'MT', slug: 'mt', name: 'Montana', medicaidExpansion: true, codeCount: 5 },
-    { id: 'GA', slug: 'ga', name: 'Georgia', medicaidExpansion: true, codeCount: 3 },
-    { id: 'NE', slug: 'ne', name: 'Nebraska', medicaidExpansion: true, codeCount: 1 },
+    { id: 'MT', slug: 'mt', name: 'Montana', medicaidExpansion: 'full', codeCount: 5 },
+    { id: 'GA', slug: 'ga', name: 'Georgia', medicaidExpansion: 'full', codeCount: 3 },
+    { id: 'NE', slug: 'ne', name: 'Nebraska', medicaidExpansion: 'full', codeCount: 1 },
   ],
   totalCodes: 6,
   intersections: [
@@ -72,7 +72,7 @@ const alcohol: OverlapsResponse = {
 const psychoses: OverlapsResponse = {
   ...alcohol,
   category: { id: 1, slug: 'psychoses', label: 'Psychoses', federalCategory: 'sud' },
-  states: [{ id: 'GA', slug: 'ga', name: 'Georgia', medicaidExpansion: true, codeCount: 1 }],
+  states: [{ id: 'GA', slug: 'ga', name: 'Georgia', medicaidExpansion: 'full', codeCount: 1 }],
   totalCodes: 1,
   intersections: [{ stateIds: ['GA'], size: 1, codes: [code('F20.0')] }],
 }
@@ -230,7 +230,7 @@ describe('the Overlaps tab', () => {
         HttpResponse.json({
           ...alcohol,
           states: alcohol.states.map((s) =>
-            s.id === 'GA' ? { ...s, medicaidExpansion: false } : s,
+            s.id === 'GA' ? { ...s, medicaidExpansion: 'none' } : s,
           ),
         }),
       ),

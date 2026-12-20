@@ -24,7 +24,7 @@ const published = (id: string, name: string): PublicStateSummary => ({
   slug: id.toLowerCase(),
   name,
   fips: '00',
-  medicaidExpansion: true,
+  medicaidExpansion: 'full',
   status: 'published',
   published: {
     versionNo: 1,
@@ -45,7 +45,7 @@ const states: PublicStateSummary[] = [
     name: 'Alabama',
     fips: '01',
     status: 'none',
-    medicaidExpansion: true,
+    medicaidExpansion: 'full',
     published: null,
   },
   published('GA', 'Georgia'),
@@ -118,7 +118,7 @@ describe('search page', () => {
       http.get('/api/public/states', () =>
         HttpResponse.json({
           dataVersion: 1,
-          items: states.map((s) => (s.id === 'GA' ? { ...s, medicaidExpansion: false } : s)),
+          items: states.map((s) => (s.id === 'GA' ? { ...s, medicaidExpansion: 'none' } : s)),
         }),
       ),
     )

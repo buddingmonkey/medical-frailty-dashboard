@@ -28,7 +28,7 @@ const listed = (
   id,
   slug: id.toLowerCase(),
   name,
-  medicaidExpansion: true,
+  medicaidExpansion: 'full' as const,
   status,
   narrowerCount: 0,
   entries: [
@@ -57,7 +57,7 @@ const other = (id: string, name: string, status: CodeDetailState['status'], n = 
   id,
   slug: id.toLowerCase(),
   name,
-  medicaidExpansion: true,
+  medicaidExpansion: 'full' as const,
   status,
   narrowerCount: n,
   entries: [],
@@ -177,7 +177,7 @@ describe('/codes/:system/:code', () => {
     serve('icd-10-cm/F20.0', {
       ...f200,
       states: f200.states.map((s) =>
-        s.id === 'AL' || s.id === 'GA' ? { ...s, medicaidExpansion: false } : s,
+        s.id === 'AL' || s.id === 'GA' ? { ...s, medicaidExpansion: 'none' } : s,
       ),
     })
     await renderRoute('/codes/icd-10-cm/F20.0')
