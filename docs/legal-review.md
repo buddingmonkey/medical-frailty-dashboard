@@ -1,7 +1,8 @@
 # Legal review: Medical Frailty Coding Dashboard
 
-*Prepared for the legal team, 4 November 2026. Every item below is live on the site as provisional
-wording. Nothing here is final until the legal team approves it.*
+*Prepared for the legal team. The wording below was checked against the site's code on
+19 December 2026. All of it is live as provisional wording, and none of it is final until the
+legal team approves it.*
 
 ## About the site
 
@@ -10,23 +11,16 @@ Medicaid members as "medically frail", which exempts them from the work requirem
 (Pub. L. 119-21, §71119). The site shows each state's list next to the others, by code and by
 category. It holds public state policy only, never patient data.
 
-The site is not open to the public yet; a sign-in is needed to view it. That is why this
-document quotes the text in full, not as links. The appendix holds the full Disclaimer, Privacy
-and About pages.
+The site is not open to the public yet, and a sign-in is needed to view it. For that reason this
+document quotes the text in full. The appendix holds the full About, Disclaimer, Privacy and
+Accessibility pages.
 
 ## How to answer
 
-For each item, please write one of these:
-
-- **Approve** (keep as is)
-- **Change to:** the new wording
-- **Remove**
-- **Question:** anything you need from us first
-
-Words in [square brackets] are filled in by the site, for example [state] becomes "Georgia".
-
-Part 1 holds the decisions. Part 2 lists every piece of public wording, by page, for a
-line-by-line check. Changes are made in one place in the code, so any rewording is quick.
+For each item, write one of these: **Approve**, **Change to:** (the new wording), **Remove**, or
+**Question:** (anything you need from us first). Words in [square brackets] are filled in by the
+site; for example, [state] becomes "Georgia". Part 1 holds the decisions. Part 2 lists the public
+wording page by page for a line-by-line check.
 
 ---
 
@@ -34,48 +28,47 @@ line-by-line check. Changes are made in one place in the code, so any rewording 
 
 ### 1. Licence for the compiled lists
 
-The site offers each state's list as a download (CSV and JSON), and the pages describe the
-lists to search engines as datasets. Search engines recommend naming a licence for a dataset.
-We have left the licence out until you decide.
+The site offers each state's list as a download (CSV and JSON), and describes the lists to search
+engines as datasets. Search engines recommend naming a licence for a dataset. The site names none
+until you decide.
 
-**Question:** Which licence (if any) should the compiled lists and downloads carry? The source
+**Question:** Which licence, if any, should the compiled lists and downloads carry? The source
 documents are public state records; the site adds its own categories, matching and notes.
 
 ### 2. Qualification badges (each state's rule for a code)
 
 Each code shows a badge for the state's rule on whether that code, by itself, is enough to count
-as medically frail. The badges describe the state's rule, never whether a person is eligible.
-The column heading over them is **"State’s rule"**.
+as medically frail. The badges describe the state's rule, never whether a person is eligible. The
+heading over them is "State’s rule" on state and code pages, and "State rules" on a category's
+code table.
 
-| Badge | Help text shown with it |
+| Badge | Help text |
 | --- | --- |
 | Enough by itself | The state’s list says this code, by itself, meets its medically frail criteria. |
 | Needs another code or documentation | The state says this code counts only with another listed code or documentation. |
 | Supporting only | The state treats this code as supporting evidence; it never counts by itself. |
 | State doesn’t say | The state’s document does not say whether this code is enough by itself. |
 
-Each badge also says where the rule came from:
+Each badge also says where the rule came from: "Stated by the state" or "Inferred by this site
+from the state’s documents (not stated by the state)". Counts read, for example, "Enough by
+itself: 3 states (1 inferred)". The Single codes table can be filtered to "Only codes that are
+enough by themselves in at least one state (by the state’s rule)".
 
-- "Stated by the state"
-- "Inferred by this site from the state’s documents (not stated by the state)"
-
-Search and compare can filter to codes that are "Enough by itself". Counts on the pages read,
-for example, "Enough by itself: 3 states (1 inferred)".
+On code pages, a site setting can already hide the inferred badges, or all badges.
 
 **Questions:**
 
 1. Keep, reword or remove the badges?
-2. Is it acceptable for the site to show a rule it *inferred* (labelled as inferred)? Example:
-   Louisiana's "Code Designation" column; we have asked the state (LDH) to confirm its meaning.
-3. Should the badge read "Enough by itself (state’s rule)" everywhere, or is the column heading
-   "State’s rule" enough?
+2. May the site show a rule it inferred, labelled as inferred? Example: Louisiana's "Code
+   Designation" column, whose meaning we have asked the state to confirm.
+3. Should the badge read "Enough by itself (state’s rule)" everywhere, or is the heading enough?
 
 ### 3. Federal category labels
 
 The site sorts each state's categories into the five groups in the law (Social Security Act
-§1902(xx)(9)(A)(ii)(V)). Labels, and the law's text shown with them:
+§1902(xx)(9)(A)(ii)(V)), plus two of its own. Each label is shown with the law's text.
 
-| Clause | Label on the site | Text shown from the law |
+| Clause | Label | Text shown with it |
 | --- | --- | --- |
 | (aa) | Blind or disabled | who is blind or disabled (as defined in section 1614) |
 | (bb) | Substance use disorder | with a substance use disorder |
@@ -88,429 +81,330 @@ The site sorts each state's categories into the five groups in the law (Social S
 **Questions:**
 
 1. Approve the labels?
-2. The site places **dementia** under (cc) and **chromosomal conditions** under (dd). These are
-   the site's own choices; the About page will say so. Approve?
+2. The site files **dementia** under (cc) and **chromosomal conditions** under (dd). The About
+   page says these are the site's choices and that a state may place them differently. Approve?
 
 ### 4. Court ruling note
 
-The About page has a dated note on *Massachusetts v. Oz* (D. Mass., decided 29 October 2026)
-and the pending *Taylor v. Kennedy* (D. Md.). Full text: appendix, About, "Court rulings".
+The About page has a dated note (as of 3 November 2026) on *Massachusetts v. Oz* (D. Mass.,
+decided 29 October 2026) and the pending *Taylor v. Kennedy* (D. Md.). It says "This note is not
+legal advice." Full text: appendix, About, "Court rulings". The note says the time to appeal runs
+to about the end of December 2026.
 
 **Questions:** Is the note accurate and fair? Should it stay, and how often should it be
-re-dated? It says "This note is not legal advice."
+re-dated?
 
-### 5. Disclaimer, footer and "not an eligibility decision" wording
+### 5. Footer, Disclaimer and Privacy pages
 
-Footer text on every page (**Changed 2026-11-17**, shortened from 42 to 25 words in three full
-sentences, followed by a "Disclaimer" link):
+Footer on every page, followed by a "Disclaimer" link:
 
 > Codes are copied from each state’s published documents. This site is not an official source
-> and does not determine eligibility. It holds no patient data. [Disclaimer]
+> and does not determine eligibility. It holds no patient data.
 
-Old text: "Every code comes from a state’s own published documents, linked on each state’s page.
-This site is not a state or federal source and does not determine anyone’s eligibility; check
-the state’s document before relying on a code. No patient data." The advice to check the
-state's document is still on the Disclaimer page ("Not an official source").
+The home page intro ends "It does not decide anyone’s eligibility." The Disclaimer page has four
+sections: Not an official source, Not an eligibility decision, Not legal advice, and Accuracy
+(which says "The site is provided as is, without warranty."). The advice to check the state's
+document before relying on a code is on the Disclaimer page, not in the footer.
 
-The home page intro still ends: "It does not decide anyone’s eligibility." (intro **Changed
-2026-11-17**, see Part 2).
+The Privacy page describes Cloudflare Web Analytics, which is built but switched off. When on, it
+"counts page views and how fast pages load, by page, referring site, browser and country. It sets
+no cookies, stores nothing in your browser and does not track you across sites."
 
-The Disclaimer page has four sections: Not an official source, Not an eligibility decision, Not
-legal advice, and Accuracy. Full text: appendix. Accuracy **Changed 2026-11-17**: its About
-cross-reference names the page "About" instead of "About and methodology"; "provided as is,
-without warranty" is unchanged.
+Full text of both pages: appendix.
 
-**Question:** Approve, or change the footer and the Disclaimer page?
+**Question:** Approve, or change, the footer, the Disclaimer page and the Privacy page?
 
-### 6. CPT text (AMA copyright)
+### 6. Code text owned by others: CPT, SNOMED CT and drug codes
 
-CPT descriptions are copyrighted by the American Medical Association. The site never uses the
-AMA's own descriptions. Where a CPT code has a description, it is the text **the state
-published**, shown with a link to the state's document.
+The site's rule is to show a code's description only as the state published it, with a link to
+the state's document. It never adds descriptions from the code set's owner. The same rule applies
+to every licensed code set below.
 
-Footer notice on every page:
+**CPT (American Medical Association).** Footer notice on every page:
 
 > CPT is a registered trademark of the American Medical Association. This site shows CPT
 > descriptions only as states published them.
 
-The full notice is on the About page (appendix, "CPT codes (AMA notice)").
+The full notice is on the About page (appendix, "CPT codes (AMA notice)"). A code page for a CPT
+code says "CPT descriptions are not shown here. Each state below shows the text it published,
+with its source." The downloads and the table CSVs carry the states' descriptions in bulk, CPT
+text included.
+
+Most states write their own CPT text. Michigan's list instead reprints AMA short descriptors (8
+codes, for example "Chemo iv infusion 1 hr"), and every page of its PDF says: "CPT codes,
+descriptions and two-digit modifiers only are copyright American Medical Association. All Rights
+Reserved."
+
+**SNOMED CT (SNOMED International).** North Carolina's list has about 11,000 SNOMED CT concepts
+with descriptions. The project lead decided (16 December 2026) to add SNOMED CT as a code system
+so they can load. In the US, the National Library of Medicine distributes SNOMED CT under the UMLS
+license, which has terms for products that show SNOMED CT content.
+
+**Drug codes (First Databank).** Louisiana's pharmacy rows include 3-character drug class codes
+(for example `H2G` "ANTIPSYCHOTICS,PHENOTHIAZINES"), which look like First Databank's licensed
+HIC3 classes (not confirmed). The site also has a code system for First Databank MedIDs, which
+some state lists use. The site shows only the state's own text for both.
 
 **Questions:**
 
-1. Is showing the state's own published CPT text, with its citation, acceptable?
-2. The downloads and the compare page's CSV carry those state descriptions **in bulk** (CPT text
-   included). Acceptable?
-3. Approve the short and full notices?
+1. Is showing a state's own published CPT text, with its citation, acceptable, including in bulk
+   downloads?
+2. Does that cover AMA text that a state reprints under the AMA's notice (Michigan), or should
+   the site show those codes without descriptions?
+3. May the site show SNOMED CT codes and descriptions as a state published them, or does it need
+   a UMLS license, or should it show the codes without descriptions?
+4. May the site show First Databank codes and the state's text as published?
+5. Approve the short and full AMA notices?
 
-### 7. Louisiana drug class codes
-
-Louisiana's pharmacy rows include 3-character drug class codes (for example `H2G`
-"ANTIPSYCHOTICS,PHENOTHIAZINES"; 67 rows). They look like First Databank's licensed HIC3
-classes (not confirmed). The site shows only Louisiana's own published text for them.
-
-**Question:** Is it acceptable to show these codes and Louisiana's text as published?
-
-### 8. Permission for AI training
+### 7. Permission for AI training
 
 The site's `robots.txt` tells crawlers:
 
 > Content-Signal: search=yes, ai-input=yes, ai-train=yes
 
-That allows search engines, AI answers and AI training. We chose this so AI tools give
-correct answers about the lists. Because some pages quote CPT text (item 6), you may want
-`ai-train=no`.
+That allows search engines, AI answers and AI training. The project lead chose this (1 November
+2026) so that AI tools give correct answers about the lists. Because some pages quote CPT text
+(item 6), you may prefer `ai-train=no`.
 
 **Question:** Keep `ai-train=yes`, or change it to `no`?
 
-### 9. CCSR (federal diagnosis groups) licence and citation
+### 8. CCSR citation
 
 The comparison categories use AHRQ's Clinical Classifications Software Refined (CCSR) for
 ICD-10-CM, v2026.1, cited by name with a link. AHRQ's site states no terms of use.
 
-**Question:** Is the citation enough? Any notice needed?
+**Question:** Is the citation enough, or is a notice needed?
 
-### 10. Two rules the site applies as best guesses
+### 9. Two comparison rules the site applies as best guesses
 
-1. When comparing two states, a code marked "State doesn’t say" in one state is **not** counted as
-   a disagreement with the other state.
-2. When the site maps a whole ICD-10-CM chapter to a federal category (a "chapter override"), a
-   code in that chapter counts as confirmed even if it has no comparison category.
+1. When two states are compared, a code marked "State doesn’t say" in one state is **not**
+   counted as a difference from the other state.
+2. When the site maps a whole ICD-10-CM chapter to a federal category, a code in that chapter
+   counts as confirmed even if it is in no comparison category.
+
+Both were kept as built at the 2 November 2026 review.
 
 **Question:** Approve these rules, or should the site change them?
 
-### 11. Draft categories and groups written by AI
+### 10. Categories and groups first drafted by AI
 
-The site's starting comparison categories (19) and its 8 "like code" condition groups (Cancer and
-chemotherapy, Kidney failure and dialysis, Organ transplant, HIV, Serious mental illness, Substance
-use disorder, Hemophilia and clotting factor disorders, Multiple sclerosis) were first drafted by
-AI. The labels, definitions and members are drafts. The groups' CPT ranges are numbers only and
-are not checked against a CPT file. The site calls like codes "not an official crosswalk".
+The 19 starting comparison categories and the 8 "like code" condition groups (Cancer and
+chemotherapy, Kidney failure and dialysis, Organ transplant, HIV, Serious mental illness,
+Substance use disorder, Hemophilia and clotting factor disorders, Multiple sclerosis) were first
+drafted by AI. Their labels, definitions and members are drafts, and the groups' CPT ranges are
+numbers only, not checked against a CPT file. The About page says the first set "was drafted with
+the help of AI", and the site calls like codes "not an official crosswalk".
 
 **Question:** May these drafts stay public with that note while experts review them, or should
 they be hidden until reviewed?
 
-### 12. Search: a known difference
+### 11. Search: word forms
 
-Word search over CMS code descriptions matches word forms ("disorders" finds "disorder"). Search
-over the states' own published text does not. So the same word can find a code through the CMS
-text and miss it in a state's text. We left this as is for now.
+Search over CMS code descriptions matches word forms ("disorders" finds "disorder"); search over
+the states' own text does not. So a word can find a code through the CMS text and miss it in a
+state's text. The project lead chose to leave this as is (3 November 2026).
 
-**Question:** Does the site need to say this on the search page?
+**Question:** Does the search page need to say this?
 
-### 13. Analytics in the Privacy page
+### 12. Pregnancy codes filed as medical frailty
 
-The site is ready to use Cloudflare Web Analytics (it is off until we turn it on). The Privacy
-page says it "counts page views and how fast pages load, by page, referring site, browser and
-country. It sets no cookies, stores nothing in your browser and does not track you across sites."
-
-**Question:** Approve the Privacy page (full text in the appendix)?
-
-### 14. Michigan's CPT text, printed under the AMA's notice (added 2026-12-16)
-
-Michigan's list (revised 2026-12-08) has 8 CPT codes (`77300`, `77334`, `77427`, `96413`,
-`96415`, `96416`, `99291`, `99292`). Their descriptions are AMA short descriptors, for example
-"Chemo iv infusion 1 hr". Every page of Michigan's PDF says: "CPT codes, descriptions and
-two-digit modifiers only are copyright American Medical Association. All Rights Reserved."
-
-Our rule (item 6) is to show only the text the state published, with its citation. Here the
-state's published text is the AMA's own, and the state says so. The other states' CPT text is
-their own wording.
-
-**Question:** Does item 6 cover AMA text that a state reprints under the AMA's notice? Or should
-the site show these 8 codes without descriptions?
-
-### 15. Pregnancy codes filed as a medical frailty category (added 2026-12-16)
-
-Maine's list (2026-12-08) files 43 pregnancy and delivery codes under "Serious or Complex
-Medical Condition", for example `O09.*` (supervision of high-risk pregnancy), `O60.*` (preterm
-labor) and `O80.*` ("Encounter for full-term uncomplicated delivery"). It also lists
-`O35.5XX0`–`O35.5XX9` under Substance Use Disorder. Maine names no separate pregnancy exemption.
-
-New Hampshire treats pregnancy and postpartum as a separate exclusion, not medical frailty. The
-site shows NH's pregnancy rows under a state-specific category (project lead, 2026-12-03).
-Massachusetts and Minnesota also say pregnancy is handled outside their lists. Nevada marks 78
-pregnancy codes "Serious or Complex Medical Condition\*" with an asterisk it does not explain.
+Maine's list files 43 pregnancy and delivery codes under "Serious or Complex Medical Condition",
+for example `O80.*` ("Encounter for full-term uncomplicated delivery"), and names no separate
+pregnancy exemption. New Hampshire treats pregnancy and postpartum as a separate exclusion, not
+medical frailty, and the site shows New Hampshire's pregnancy rows under a state-specific category
+(project lead, 3 December 2026). Massachusetts and Minnesota also say pregnancy is handled outside
+their lists.
 
 **Questions:**
 
-1. May the site show Maine's pregnancy codes under Serious or Complex Medical Condition, as
-   Maine filed them?
-2. Should the site add a note where a state counts pregnancy as medical frailty and another
+1. May the site show Maine's pregnancy codes under Serious or Complex Medical Condition, as Maine
+   filed them?
+2. Should the site add a note where one state counts pregnancy as medical frailty and another
    treats it as a separate exclusion?
 
-### 16. SNOMED CT codes and their text (added 2026-12-16)
+### 13. Medicaid expansion
 
-North Carolina's list (posted 2026-12-04) has 11,169 SNOMED CT concepts with descriptions. The
-project lead decided (2026-12-16) to add SNOMED CT as a code system so these load. SNOMED CT is
-owned by SNOMED International. In the US, the National Library of Medicine distributes it
-under the UMLS license, and that license has terms for products that show SNOMED CT content.
-The site would show only the codes and text the state published, with the state's citation, as
-it does for CPT (item 6).
+H.R.1's work requirement, and so the medically frail exemption, applies to the Medicaid expansion
+group (§1902(xx)(9)(A)(i)(I)). It also applies to adults aged 19 to 64 enrolled "under a waiver
+of such plan that provides coverage that is equivalent to minimum essential coverage"
+(§1902(xx)(9)(A)(i)(II)). The project lead decided (19 December 2026) that admins mark each state
+as full expansion, partial expansion (waiver) or no expansion, and that the site shows this
+wherever a state appears. The fact is said once per row or view, with the explanation in the
+marker's tooltip.
 
-**Question:** May the site show SNOMED CT codes and descriptions as a state published them? Or
-does it need a UMLS license, or should it show the codes without descriptions?
+**No expansion.** A state without a list is drawn with a grey hatch on the maps and is not counted
+among the states still to publish. A state that publishes a list anyway shows it like any other
+state.
 
-### 17. States that have not adopted Medicaid expansion (added 2026-12-19, provisional)
-
-H.R.1's work requirements, and so the medically frail exemption, apply to the Medicaid
-expansion group. The project lead decided (2026-12-19) that the site shows, wherever a state
-appears, when the state has not adopted expansion. Admins set this per state (Admin → Versions);
-the site's code holds no list of states. A state that has not adopted expansion and has no list is
-drawn with a grey diagonal hatch on the maps, and is not counted among the states still to
-publish. A state that has not adopted expansion but published a list anyway shows its list like
-any other state. The wording (in `packages/shared/src/expansion.ts`):
-
-The project lead (2026-12-19, second pass): say the fact once per row or view; explanations stay
-in the marker's tooltip.
-
-- Marker beside a state's name (its tooltip holds one of the two sentences below): "No Medicaid
-  expansion". Not shown in a row whose status cell already says it (a state without a list).
-- No list: "Has not adopted Medicaid expansion, so it does not need to exempt medically frail
-  members." On the map's card, and on the state page with the state's name first.
-- A published list: "Has not adopted Medicaid expansion. This list is from the state’s own
-  program."
-- Status in tables, and the map key: "No Medicaid expansion". The map's name for such a state:
-  "Texas: No Medicaid expansion".
-- State pickers (a native option holds no tooltip): "Texas (no Medicaid expansion)", for every
-  state without expansion, list or not.
-- Home page and All states, after the count of lists: "N states have not adopted Medicaid
-  expansion." It counts every such state, with a list or not.
+- Marker beside the state's name, and status in tables and the map key: "No Medicaid expansion".
+  A map tile reads "No expansion".
+- Tooltip and note for a state without a list: "Has not adopted Medicaid expansion, so it does not
+  need to exempt medically frail members." The state page starts it with the state's name.
+- Tooltip and note for a state with a list: "Has not adopted Medicaid expansion. This list is from
+  the state’s own program."
+- State pickers: "Texas (no Medicaid expansion)".
 - Under a search result: "Georgia has not adopted Medicaid expansion; its list is from the state’s
-  own program." (or the plural, "their lists are from the states’ own programs").
+  own program." (plural: "… have not adopted Medicaid expansion; their lists are from the states’
+  own programs.")
 
-**Partial expansion (added 2026-12-19, provisional).** §1902(xx)(9)(A)(i)(II) also covers adults
-19–64 enrolled "under a waiver of such plan that provides coverage that is equivalent to minimum
-essential coverage" (quoted in `docs/MedicalFrailtyCode-design-wiki.md`, "Federal law and court
-rulings"). The project lead decided that admins can mark a state "Partial expansion (waiver)". Such
-a state is treated as one that needs a list: normal map colours, "No list yet" without one, and
-counted among the states still to publish. The wording:
+**Partial expansion (waiver).** Such a state is treated as one that needs a list: normal map
+colours, "No list yet" without one, and counted among the states still to publish.
 
-- Marker beside a state's name, with or without a list: "Partial Medicaid expansion".
-- Its tooltip, and the note on the map's card and the state page (with the state's name first):
-  "Covers some adults through a Medicaid waiver instead of full expansion. The work requirement
-  can apply to waiver coverage."
-- The map's name for such a state: "Wisconsin: no list yet, partial Medicaid expansion".
-- State pickers: "Wisconsin (partial Medicaid expansion)".
-- Home page and All states, after the count of lists: "8 states have not adopted Medicaid
-  expansion, and 2 have a partial expansion through a waiver." (only when any are partial; with
-  no `none` state, "2 states have a partial Medicaid expansion through a waiver.").
+- Marker: "Partial Medicaid expansion". State pickers: "Wisconsin (partial Medicaid expansion)".
+- Tooltip, and the note on the map's card and the state page: "Covers some adults through a
+  Medicaid waiver instead of full expansion. The work requirement can apply to waiver coverage."
 
-**Question:** Is it right to say such a state "does not need to exempt medically frail members"
-and "does not need" a list? Is "the state’s own program" a fair description of a list a state
-without expansion publishes? Does a waiver that covers some adults (not all of the expansion
-group) meet "equivalent to minimum essential coverage", and is "The work requirement can apply
-to waiver coverage" a fair summary?
+**Count line** on the home page and All states, after "[N] of the 50 states and DC have a list on
+this site.": "[N] states have not adopted Medicaid expansion." With partial states: "[N] states
+have not adopted Medicaid expansion, and [M] have a partial expansion through a waiver." Each
+number counts every such state, with a list or not.
+
+**Questions:**
+
+1. Is it right to say a state without expansion "does not need to exempt medically frail
+   members"?
+2. Is "the state’s own program" a fair description of a list such a state publishes?
+3. Does a waiver that covers some adults (not the whole expansion group) meet "equivalent to
+   minimum essential coverage", and is "The work requirement can apply to waiver coverage" a fair
+   summary?
 
 ---
 
 ## Part 2: Public wording by page
 
-Every string below is live and provisional. Please mark any you want changed.
-
-> **2026-11-17: wording rewritten for brevity.** A copy review cut the public pages' intros and
-> notes. None of the old wording had been vetted by legal either, so the project lead had the
-> new text applied now. A second pass the same day set the cut text in complete, formal
-> sentences where the first had left fragments; the text below is the result of both passes,
-> and each "Old" is the text live before 17 November. **Legal to sign off on all of it**, changed or not. Each changed item is
-> marked "Changed 2026-11-17". Every disclaimer keeps its substance: not an official source, not
-> an eligibility decision, not legal advice, no patient data, and the AMA notice. The AMA
-> notice, the code page's CPT note and the CPT licensing rule are unchanged.
+Every string below is live and provisional. The public wording was shortened on 17 November 2026
+at the project lead's request; none of it, before or after, has had legal review. Please mark any
+you want changed.
 
 ### Every page
 
-- Footer disclaimer (item 5, **Changed 2026-11-17**) and AMA notice (item 6, unchanged)
-- Footer links: About, Disclaimer, Privacy, Accessibility
+- Footer text (item 5) and AMA notice (item 6).
+- Footer links: About and methodology, Disclaimer, Privacy, Accessibility, Source code, Report a
+  problem (opens a GitHub issue form).
 - "Data last updated [date]"
-- "Report a problem" (opens a GitHub issue form)
 
 ### Home page
 
 - Title: "Medical Frailty Coding Dashboard"
 - Tagline: "Compare the code lists US states use to mark Medicaid members as medically frail."
-- Intro (**Changed 2026-11-17**): "Medicaid members who are medically frail are excluded from
-  the H.R.1 work requirements. States publish lists of the diagnosis and service codes they use
-  to identify these members, and this site places those lists side by side. It does not decide
-  anyone’s eligibility." Old: "Under H.R.1 (Pub. L.
-  119-21), Medicaid members who are medically frail are excluded from the new community
-  engagement (work) requirements. States are publishing lists of the diagnosis and service codes
-  they use to identify medically frail members. This site puts those lists side by side so you
-  can compare them. It does not decide anyone’s eligibility." It keeps "excluded from", the
-  statute's term ("specified excluded individuals").
-- What an entry is (**Changed 2026-11-17**, moved, wording unchanged): "An entry is one line of a
-  state’s list: a single code, or a group of codes written with a wildcard or a range." Now a
-  tooltip on the word "entries" (home card and table, All states table, state page) instead of a
-  paragraph.
-- Federal count notes (**Changed 2026-11-17**), on the home card and the state page: "A code can
-  count under more than one federal category, so these counts can add up to more than the number
-  of entries." (old: "A code can count under more than one federal category, so these numbers
-  can add up to more than the number of entries."). On the home card, when some mappings are not
-  reviewed, a * on "By federal category" and the footnote "* These counts include automatic
-  suggestions that have not yet been reviewed." (old: "This site has not yet reviewed how all of this
-  state’s categories fit the federal ones, so some of the federal counts above come from
-  automatic suggestions.")
-- "Read the law" links
-- Map placeholder: "Point at a state on the map, or tab to it, to see its list."
-- Link: "See one category across the country on the map"
+- Intro: "Medicaid members who are medically frail are excluded from the H.R.1 work requirements.
+  States publish lists of the diagnosis and service codes they use to identify these members, and
+  this site places those lists side by side. It does not decide anyone’s eligibility." ("Excluded
+  from" follows the statute's term, "specified excluded individuals".)
+- Count line (item 13).
+- Tooltip on the word "entries" (also on All states and state pages): "An entry is one line of a
+  state’s list: a single code, or a group of codes written with a wildcard or a range."
+- Under the federal counts (also on state pages): "A code can count under more than one federal
+  category, so these counts can add up to more than the number of entries." When some mappings
+  are not reviewed: "* These counts include automatic suggestions that have not yet been
+  reviewed."
+- "Read the law" links; map prompt "Point at a state on the map, or tab to it, to see its list.";
+  link "See one category across the country on the map".
 
-### State pages
+### All states and state pages
 
-- Categories intro (**Changed 2026-11-17**): "This table shows how [state]’s own categories line
-  up with the five federal categories in the law." followed by the link "How categories are assigned" (to About,
-  "How mapping and review work"; the link was named after that section before). The rest of the
-  old intro, how a federal category is assigned and what "Not yet reviewed" means, moved to that
-  About section (appendix). The "Review status" column keeps its labels.
-- Review status heading, with "Reviewed" / "Not yet reviewed (automatic suggestion)" /
-  "Stated by the state" (added 2026-11-13, provisional: the state's own list names the federal
-  category, as Indiana's does)
-- Review status "Not yet reviewed (suggested from Indiana’s list)" (added 2026-11-13,
-  provisional; the state is named from the reference list, not fixed): the site suggested the
-  federal category from another state's per-code list. Also the categories intro sentence
-  "Where another state’s list names a federal category for the same code, or for codes like it,
-  this site may suggest that one instead (“suggested from” that state’s list)." (**Changed
-  2026-11-17**: moved to About, "How mapping and review work"), and the About page's glossary
-  entry "Not yet reviewed (suggested from another state’s list)"
-- The sentence "Where the state’s list names a federal category for a code, this site uses it
-  (“Stated by the state”)." (added 2026-11-13, provisional; **Changed 2026-11-17**: moved from
-  the categories intro to About), and the About page's glossary entry for "Stated by the state"
-- Source document date labels
-- The sentences shown for a state with no list on the site
-- All states page (**Changed 2026-11-17**): the sentence "Choose a state to see its list,
-  sources and history." after "N of the 50 states and DC have a list on this site." is gone.
+- Status words: "List on this site", "List announced, not on this site yet", "No list yet", and
+  "No Medicaid expansion" (item 13).
+- A state without a list: "[State] has announced a medical frailty code list; this site has not
+  added it yet." or "This site knows of no published medical frailty code list for [state].",
+  then "Know of a published medical frailty code list for [state]? Tell us on GitHub".
+- Dates: "Date on the state’s document", "No date on the document", "Added to this site", and
+  per source "[PDF] · state’s date [date] · retrieved by this site [date]".
+- Count tables: "Entries by code system", "Entries by federal category", "Entries by the state’s
+  rule on whether a code is enough by itself".
+- Categories intro: "This table shows how [state]’s own categories line up with the five federal
+  categories in the law." with the link "How categories are assigned" (About, "How mapping and
+  review work").
+- Review status: "Reviewed", "Not yet reviewed (automatic suggestion)", "Not yet reviewed
+  (suggested from [state]’s list)", "Stated by the state". Each is explained on About.
+- Similar states, and States side by side: "Similarity is the share of codes the two lists have
+  in common, from 0 (nothing shared) to 1 (identical). It compares every billable ICD-10-CM code
+  each list includes (listed, or covered by a wildcard or range) plus each list’s other entries,
+  each counted once." Tooltip on "Similarity (0–1)": "This is the Jaccard index, which divides
+  the number of codes both lists include by the number of codes in either list."
 
-### Compare tabs
+### Compare: tabs and Categories
 
-- Tab labels: Overview, Categories, Map, Overlaps, States side by side, Single codes (Overlaps
-  added 2026-11-12)
-- Each tab's heading, intro and search-engine description
-- Buttons and prompts: "Start from your state", "Your state", "Choose 2 to 4 states", "Show
-  similar states", "Choose states to compare", "Sort by [category]"
-- "Fewer than 2 states have a list on this site yet."
-- "Comparison categories" heading and intro (**Changed 2026-11-17**): "These are this site’s
-  own categories, used to measure every state’s list the same way. They are not a state’s or
-  CMS’s categories. Choose one to see its codes and how many states include each." followed by
-  the link "How the comparison categories were built". Dropped: how they are built from CCSR
-  groups and state categories (on About, "Categories").
+- Tabs: Overview, Categories, Map, Overlaps, States side by side, Single codes.
+- Categories intro: "These are this site’s own categories, used to measure every state’s list the
+  same way. They are not a state’s or CMS’s categories. Choose one to see its codes and how many
+  states include each." with the link "How the comparison categories were built".
 
 ### Overview ("How much of each category each state lists")
 
-- Heading, intro, table caption and search-engine description. Intro **Changed 2026-11-17**:
-  "Each row is a state, and each column is one of this site’s comparison categories, grouped
-  under its federal category. Select a number to open that category’s codes with the state
-  highlighted." Old: "Each row is a state; each column is one of this site’s comparison
-  categories, grouped under the federal category it belongs to. A number is the share of the
-  category’s diagnosis codes that the state’s list includes (see “Reading this table” below).
-  Select a number to open that category’s codes with the state highlighted." (What a number
-  counts now sits just above the table.)
-- "Overall (average)"
-- "Reading this table" notes: counts use billable ICD-10-CM codes only; a plain average;
-  "* Not yet reviewed". **Changed 2026-11-17** (presentation): the first sentence ("Each number
-  is the share of the category’s billable ICD-10-CM diagnosis codes that the state’s list
-  includes, either listed one by one or covered by a wildcard or range.") now sits above the
-  table; the other notes are in a "Reading this table" disclosure, open on wide screens and
-  closed on phones. Wording unchanged, including "It is not a measure of how many people the
-  list reaches." The "* Not yet reviewed" note is now one text shared with the Map tab: "* Not
-  yet reviewed means that some of the state’s entries were placed in the category
-  automatically, by the CCSR group of their code, and this site has not yet checked those
-  placements against the state’s own categories. The number may change after review." Old: "*
-  Not yet reviewed: some of this state’s entries were put in the category automatically (by the
-  CCSR group of their code), and this site has not yet checked that against the state’s own
-  categories. The number may change after review."
-- The card shown when a reader pauses on a cell (added 2026-11-12, provisional): "Covers N of
-  the category’s D diagnosis codes" (or, for † categories, "N of the D distinct entries any
-  state lists here"); "N entries placed here; Q are enough by themselves (P%)" or "none is
-  enough by itself"; "Every placement here was reviewed" or "Not yet reviewed: some entries
-  were placed here automatically, by the CCSR group of their code"; "Select the number to see
-  the codes". Since 2026-11-13 the Map tab's tiles show the same card.
+- Intro: "Each row is a state, and each column is one of this site’s comparison categories,
+  grouped under its federal category. Select a number to open that category’s codes with the
+  state highlighted."
+- Above the table: "Each number is the share of the category’s billable ICD-10-CM diagnosis codes
+  that the state’s list includes, either listed one by one or covered by a wildcard or range."
+- "Reading this table" notes, including "Overall is the plain average of the state’s percentages
+  across every category (each category counts the same, whatever its size). It is not a measure
+  of how many people the list reaches."
+- Not-reviewed note (also on the Map tab): "* Not yet reviewed means that some of the state’s
+  entries were placed in the category automatically, by the CCSR group of their code, and this
+  site has not yet checked those placements against the state’s own categories. The number may
+  change after review."
+- The card shown on a cell: "Covers [n] of the category’s [d] diagnosis codes"; "[n] entries
+  placed here; [q] are enough by themselves ([p]%)" or "… none is enough by itself"; "Every
+  placement here was reviewed" or "Not yet reviewed: some entries were placed here
+  automatically, by the CCSR group of their code".
 
-### Category drill-down
+### A category's codes
 
-- Under the header (**Changed 2026-11-17**): "A comparison category is this site’s own grouping
-  of codes, which lets every state’s list be measured the same way." (old: "A comparison
-  category: this site’s own grouping of codes, so that every state’s list can be measured the
-  same way.")
-- "n of N states", "States that include it", "State’s rule"
-- "Enough by itself: 3 states (1 inferred)", "2 of 4 include any", and the count note
-  (**Changed 2026-11-17**: "A state includes a code when its list has the code itself or a
-  wildcard or range that covers it. Each count is out of the states with a list on this
-  site. Codes are grouped by their first three characters (ICD-10-CM) or by code system." Old:
-  "A state includes a code when its list has the code itself or a wildcard or range that covers
-  it. The second number is the number of states with a list on this site. Codes are grouped by
-  their first 3 characters (ICD-10-CM) or by code system." The details panel's placeholder
-  "Choose “Details” on a code…" is gone.)
+- "A comparison category is this site’s own grouping of codes, which lets every state’s list be
+  measured the same way."
+- Headings "States that include it" and "State rules"; counts such as "2 of 4 states" and "Enough
+  by itself: 3 states (1 inferred)".
+- Count note: "A state includes a code when its list has the code itself or a wildcard or range
+  that covers it. Each count is out of the states with a list on this site. Codes are grouped by
+  their first three characters (ICD-10-CM) or by code system."
 - Filters: "Included by every state with a list", "Included by fewer than half", "Included by
-  one state only"
-- "Also show codes no state includes" and the reference-list note
+  one state only", "Also show codes no state includes".
 
-### Map tab
+### Map tab ("One category, every state")
 
-- "One category, every state", intro, caption, "None", and the not-reviewed note
-- Intro **Changed 2026-11-17**: "Choose a comparison category to see, for every state, the share
-  of its diagnosis codes that the state’s list includes. Select a state to see its codes in that
-  category." Old: "Pick a comparison category to see every state at once. Each number is the
-  share of the category’s billable ICD-10-CM diagnosis codes that the state’s list includes (for
-  a category with no reference list of diagnosis codes, the share of the entries any state lists
-  there); select a state to see its codes in the category." The old parenthetical became a note shown for a †
-  category only: "† This category has no reference list of diagnosis codes, so each number is
-  the share of the entries any state lists there." The not-reviewed note is the overview's
-  (above).
+- Intro: "Choose a comparison category to see, for every state, the share of its diagnosis codes
+  that the state’s list includes. Select a state to see its codes in that category."
+- For a category marked †: "† This category has no reference list of diagnosis codes, so each
+  number is the share of the entries any state lists there."
+- Tile words: "No list", "No expansion" (item 13), "None".
 
-### Overlaps tab (added 2026-11-12, provisional)
+### Overlaps tab ("Which states list the same codes")
 
-- Heading "Which states list the same codes", intro, count note and search-engine description
-- Intro **Changed 2026-11-17**: "Choose a comparison category to see the groups of states whose
-  lists include exactly the same codes in it." Old: "Choose a comparison category. Each row is a
-  group of states and the codes that exactly those states include: every state in the group
-  includes them and no other state does. Each code is counted in one row only. Rows are sorted
-  by how many codes they have." The row rules moved into the count note, now under the table: "Every state in a
-  row includes its codes and no other state does; each code is in one row only, and rows are
-  sorted by how many codes they have." followed by the old count note, unchanged.
-- Row headers: "N codes listed by exactly these K states: …", "… listed only by [state]", and
-  "… listed by all K states that list codes in this category" (that row does not name the
-  states)
-- Table headings "Group of states", "Codes", "The codes"; "In this group" / "Not in this
-  group" (read to screen readers); "Show the codes"; "Show all N groups" / "Show the top 20"
-- "No state includes any code in this category yet."
-- Question: the word "exactly" matters here (a row's codes are listed by those states and by no
-  other). Is the heading clear enough without it?
+- Intro: "Choose a comparison category to see the groups of states whose lists include exactly
+  the same codes in it."
+- Note: "Every state in a row includes its codes and no other state does; each code is in one row
+  only, and rows are sorted by how many codes they have. A state includes a code when its list
+  has the code itself or a wildcard or range that covers it. A wildcard or range placed in the
+  category counts as one code. Only states that include at least one code in the category are
+  shown."
+- Rows: "[N] codes listed by exactly these [K] states: …", "[N] codes listed only by [state]",
+  "[N] codes listed by all [K] states that list codes in this category".
+- **Question:** "exactly" carries the meaning (those states and no other). Is the heading clear
+  without it?
 
 ### States side by side
 
-- "Only [state] includes", "Both include", "All 3 include"
-- "Similarity (0–1)" and the similarity note. **Changed 2026-11-17**: "(This is the Jaccard
-  index: shared codes divided by all codes in either list.)" left the note; it is now a tooltip
-  on "Similarity (0–1)": "This is the Jaccard index, which divides the number of codes both
-  lists include by the number of codes in either list."
-  The note is otherwise unchanged (it also shows on state pages).
-- Intro (states the "State doesn’t say" rule from item 10), summary and basis notes. Intro
-  **Changed 2026-11-17**: "This page shows where these states’ lists differ, grouped by
+- Landing: "Compare the lists of 2 to 4 states code by code. Start from your state to see the
+  states whose lists are most like it, or choose the states yourself. Only states with a list on
+  this site can be chosen." and "Fewer than 2 states have a list on this site yet."
+- Intro (applies item 9): "This page shows where these states’ lists differ, grouped by
   comparison category. A code differs when some of the states include it and others do not, or
-  when all include it with different rules on whether it is enough by itself. “State doesn’t
-  say” is not counted as a difference." Old: "Where these states’ medical frailty code
-  lists differ, grouped by the same comparison categories as the overview. A code differs when
-  some of these states include it (listed, or covered by a wildcard or range) and others do not,
-  or when all include it but with different rules on whether it is enough by itself. When a
-  state does not say whether a code is enough by itself, that is not treated as a difference."
-  The second pass restored what "differs" means.
-- "Not in any comparison category"
+  when all include it with different rules on whether it is enough by itself. “State doesn’t say”
+  is not counted as a difference."
+- Notes: "These counts are entries from the chosen lists (a single code, a wildcard or a range
+  each). A state includes an entry when its list has it or covers it with a wildcard or range."
+  and "Similarity compares the expanded ICD-10-CM codes, so it is on a different basis from the
+  counts."
 
 ### Single codes ("Compare single codes")
 
-Intro **Changed 2026-11-17**: "Choose a federal category, or one state’s own category, and the
-states to compare. Each row is one code, wildcard or range, and each state’s column shows
-whether that state’s list includes it, and how." (old: "Pick a federal category (or one state’s own
-category) and the states to compare. Each row is one code, wildcard or range that at least one
-of them lists there; each state’s column shows whether its whole list includes that code, and
-how.")
+- Intro: "Choose a federal category, or one state’s own category, and the states to compare. Each
+  row is one code, wildcard or range, and each state’s column shows whether that state’s list
+  includes it, and how."
+- Legend, under every code table (also on About):
 
-Cell words and legend, shown under every code table. **Changed 2026-11-17**: a compact legend,
-two columns of word and meaning on wide screens; on phones a row of words, each meaning in a
-tooltip. Each meaning now starts with a capital letter, since it stands alone in a tooltip. The
-"No list on this site" meaning adds "about the code", and the Badges meaning reads "A badge
-shows the state’s rule…" and joins its two clauses with "because" (old: "the state’s rule on
-whether the code is enough by itself. “Inferred” means this site worked the rule out from the
-state’s documents; the state does not say so directly."). The other meanings are unchanged.
-
-| Word | Meaning shown |
+| Word | Meaning |
 | --- | --- |
 | Listed | The state’s list has this code, wildcard or range itself. |
 | Covered by a broader entry | A wildcard or range on the state’s list includes it. |
@@ -519,76 +413,59 @@ state’s documents; the state does not say so directly."). The other meanings a
 | No list on this site | This site has no list from the state yet, so nothing is known about the code. |
 | Badges | A badge shows the state’s rule on whether the code is enough by itself. “Inferred” means this site worked the rule out from the state’s documents, because the state does not say so directly. |
 
-Also: "As published by [state]", "No description from CMS or the state", "State’s category:",
-"Download this table (CSV, N rows)" (item 6: the CSV carries state descriptions in bulk).
+- Also: "As published by [state]", "No description from CMS or the state", "State’s category:",
+  "Download this table (CSV, [N] rows)" (item 6), and the state picker ("States to compare: 3
+  chosen (Georgia, Montana, Nebraska)", "All states with a list", "To compare a state’s own
+  category, turn on JavaScript or start from the state’s page.").
 
-State picker (provisional, 2026-11-13; `COMPARE_STATES` in `packages/shared/src/compare.ts`):
-"States to compare: None chosen", "States to compare: 3 chosen (Georgia, Montana, Nebraska)",
-"… (Alabama, Alaska, Arizona and 12 more)", "All states with a list", "Clear", "Filter states",
-"12 states shown", "Show the table" (the form without JavaScript), and "To compare a state’s
-own category, turn on JavaScript or start from the state’s page."
+### Code pages
 
-### Code pages (one page per code)
+- Title: "[code] [CMS text]: medical frailty status in [N] states" ("CPT [code]: …" when there is
+  no CMS text).
+- Summary: "[n] of [N] states with a list on this site include [code]."; "[State]’s list includes
+  [code] through its entry [entry]. State’s rule: [badge] (inferred by this site)."; "[State]’s
+  list does not include [code] itself, but lists [n] more specific codes under it."; "Last
+  updated on this site [date]."
+- Headings: "Included", with "These states’ lists include this code, either listed itself or
+  covered by a wildcard, a range or a parent code."; "Not included", with "These states’ lists do
+  not include this code. Listing only more specific codes under it does not count."
+- Description notes: "Official description from the CMS code set (public domain)."; "CPT
+  descriptions are not shown here. Each state below shows the text it published, with its
+  source."; "No official description in the CMS code sets this site holds. Each state below shows
+  the text it published, with its source."
+- Like codes (item 10): "A like code is a code in another code system that points at the same
+  condition, such as a cancer diagnosis for a chemotherapy service; it does not mean the state
+  lists or counts this code." and "These states’ lists do not include this code. Condition groups
+  are a short list this site keeps by hand, not an official crosswalk."
+- For search engines, a code with no CMS text is named by the first listing state's own text,
+  marked "As published by [state] ([document])".
 
-- Title: "[code] [CMS text]: medical frailty status in N states" (CPT: "CPT [code]: …") and
-  the search-engine description
-- Summary sentences:
-  - "n of N states with a list on this site include [code]."
-  - "[State]’s list includes [code] (through its entry [entry]). State’s rule: [badge]
-    (inferred by this site)."
-  - "[State]’s list does not include [code] (itself, but lists n more specific codes under it)."
-  - "Last updated on this site [day]."
-- "Included" / "Not included" headings and their help text (**Changed 2026-11-17**: "These states’
-  lists include this code, either listed itself or covered by a wildcard, a range or a parent
-  code." / "These states’ lists do not include this code. Listing only more specific codes under
-  it does not count." Old: "These states’ lists include this code: listed itself, or covered by a
-  wildcard, a range or a parent code." / "These states’ lists do not include this code. Listing
-  more specific codes under it does not count as including it.")
-- Description notes: CMS text; "CPT descriptions are not shown here…"
-- The not-found text
-- For search engines, a CPT code with no CMS text is named by the first listing state's own
-  text, marked "As published by [state] ([document])".
+### Search
 
-### Search page
+- Intro: "Find a diagnosis or service code and see which states list it. Type a code number or
+  words from its description." (The search-engine description adds "as a sign of medical
+  frailty".)
+- "Text published by [state]"; "Listed by [n] of [N] states with a list on this site: [names]."
+- The expansion sentence under a result (item 13).
 
-- Heading and intro (**Changed 2026-11-17**: the page shows "Find a diagnosis or service code
-  and see which states list it. Type a code number or words from its description."; the old
-  intro stays as the search-engine description)
-- "Text published by [state]"
-- "Listed by n of N states with a list on this site"
-- Empty, loading and error messages, and the filter labels
+### Other
 
-### Like codes
-
-- "Like codes" heading, its one-sentence explanation, and the note "not an official crosswalk"
-- The sentence naming a code's groups
-- The 8 draft groups (item 11)
-
-### Comparison categories (drafts, item 11)
-
-- 19 starter categories: labels, definitions and CCSR choices
-- Includes the SMI definition, "Chronic kidney disease and kidney failure", the transplant and
-  frailty indicator definitions, and "Diagnosis groups (CCSR):"
-- Match words: exact, close, broad, narrow
-
-### Other files
-
-- `/llms.txt` (a summary for AI tools): its section names, and "Each published list as CSV (one
-  row per entry) and JSON, with the source citation on every entry."
-- Category pages describe themselves to search engines as datasets, named by the table caption
-  and described by the category definition, with no licence (item 1).
-- The JSON download note.
+- The 19 comparison categories' labels and definitions, and the 8 condition groups (item 10).
+- `/llms.txt`, a summary for AI tools: "Each published list as CSV (one row per entry) and JSON,
+  with the source citation on every entry." Beside each state with a list it gives the state's
+  expansion note (item 13).
+- Category pages describe themselves to search engines as datasets, with no licence (item 1).
 
 ---
 
 ## Appendix: full text of the policy pages
 
-The text below is exported from the site's code as of 4 November 2026, with the changes of
-17 November 2026 (marked). Links to other pages on
-the site are shown as plain text.
+Exported from the site's code on 19 December 2026. Links to other pages on the site are shown as
+plain text.
 
 ### Disclaimer (`/disclaimer`)
 
+*Search-engine description:* This site compares published state Medicaid medical frailty code lists. It is not a state or federal source, does not decide eligibility and is not legal advice.
 
 #### Not an official source
 
@@ -604,12 +481,11 @@ Nothing on this site is legal advice, including the notes on the law and on cour
 
 #### Accuracy
 
-**Changed 2026-11-17** (old: "The site’s own categories, mappings and numbers are its own work, explained on the About and methodology page.")
-
 Lists are checked and reviewed before they are published, but mistakes can happen and states change their lists. The site’s categories, mappings and numbers are its own work, explained on the About page. The site is provided as is, without warranty. [Report a problem](https://github.com/buddingmonkey/medical-frailty-dashboard/issues/new?template=data-error.yml) if you find one.
 
 ### Privacy (`/privacy`)
 
+*Search-engine description:* This site sets no cookies for visitors and collects no personal data. It holds no patient data: only the code lists states publish.
 
 #### No personal data
 
@@ -632,6 +508,8 @@ The site runs on Cloudflare. Its request logs leave out the query string of each
 Problem reports go to GitHub, under GitHub’s own privacy terms. Anything written there is public. Please do not include patient or member information.
 
 ### About and methodology (`/about`)
+
+*Search-engine description:* How this site collects state Medicaid medical frailty code lists, matches codes, builds its categories and works out its numbers, with a guide to the downloads.
 
 This page explains where the lists come from and how every number and label on the site is worked out.
 
@@ -665,9 +543,6 @@ Codes are compared without dots or capital letters, so F20.0 and f200 are the sa
 - A bare category, such as F20, may or may not mean the codes under it. Where the state does not say, an admin decides for that state.
 
 For any code, each state shows one of these:
-
-**Changed 2026-11-17** (capital letters, and "about the code" added to the last; see Part 2,
-"Single codes"):
 
 - **Listed:** The state’s list has this code, wildcard or range itself.
 - **Covered by a broader entry:** A wildcard or range on the state’s list includes it.
@@ -721,10 +596,12 @@ CCSR: Clinical Classifications Software Refined (CCSR) for ICD-10-CM Diagnoses, 
 
 Each state’s own categories are mapped to comparison categories by an admin, or the admin decides that the state’s categories are not meaningful groups and each code is placed by its CCSR group instead. Until an admin approves a mapping, the site places codes automatically by their CCSR group.
 
-**Changed 2026-11-17** (moved here from the state page's categories intro): Where the state’s list names a federal category for a code, this site uses that category (“Stated by the state”). Otherwise the entry takes the federal category of the comparison category its code falls in; a code in no comparison category takes the federal category mapped to the state’s own category. Where another state’s list names a federal category for the same code, or for codes like it, this site may suggest that one instead (“suggested from” that state’s list).
+Where the state’s list names a federal category for a code, this site uses that category (“Stated by the state”). Otherwise the entry takes the federal category of the comparison category its code falls in; a code in no comparison category takes the federal category mapped to the state’s own category. Where another state’s list names a federal category for the same code, or for codes like it, this site may suggest that one instead (“suggested from” that state’s list).
 
 - **Reviewed:** An admin checked and approved how this state category is mapped.
 - **Not yet reviewed (automatic suggestion):** The site suggested the mapping automatically and nobody has checked it yet. Numbers that depend on it may change after review.
+- **Not yet reviewed (suggested from another state’s list):** Another state’s list names a federal category for each of its codes. The site suggested the same one for this code, or the one most codes like it have there, and nobody has checked it yet. The status names that state.
+- **Stated by the state:** The state’s own list names the federal category for these codes, and this site uses it as published.
 
 Every change an admin makes is recorded in an audit log.
 
@@ -747,9 +624,6 @@ Similarity is the share of codes two lists have in common, from 0 (nothing share
 - It is worked out again whenever a state’s list is published.
 
 #### What the downloads contain
-
-**Changed 2026-11-17** (presentation only): this section is now closed under its heading, behind
-"Show the details".
 
 Each state page offers its list as CSV and JSON. Every row is one entry of the published list. CSV columns:
 
@@ -795,3 +669,21 @@ If a code, description, category or date does not match the state’s document, 
 
 For anything else, such as a broken page, [open an issue](https://github.com/buddingmonkey/medical-frailty-dashboard/issues/new). The [source code](https://github.com/buddingmonkey/medical-frailty-dashboard) is public.
 
+### Accessibility (`/accessibility`)
+
+*Search-engine description:* This site aims to meet WCAG 2.2 level AA. How it is tested, in light and dark themes, and how to report a barrier.
+
+#### Our goal
+
+This site aims to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA, so that everyone, including people who use a screen reader, a keyboard or zoom, can read and compare the lists.
+
+#### How it is tested
+
+- Automated checks (axe) run on every public page type before each release, in both the light and the dark theme.
+- Every page works with a keyboard alone, and every table is a real table.
+- The map has a table with the same facts.
+- The main pages work without JavaScript.
+
+#### Report a barrier
+
+If something on the site is hard or impossible for you to use, [tell us on GitHub](https://github.com/buddingmonkey/medical-frailty-dashboard/issues/new). Say which page and what happened. A free GitHub account is needed.
