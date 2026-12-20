@@ -1,5 +1,7 @@
 import {
   NO_EXPANSION_OWN_PROGRAM_TEXT,
+  PARTIAL_EXPANSION_MARKER,
+  PARTIAL_EXPANSION_TEXT,
   type OverviewCell,
   type OverviewState,
   type PublicOverviewResponse,
@@ -34,7 +36,7 @@ function listed(id: string, name: string, shares: [number, number, number], revi
     id,
     slug: id.toLowerCase(),
     name,
-    medicaidExpansion: true,
+    medicaidExpansion: 'full',
     status: 'published' as const,
     hasList: true,
     cells: shares.map((s, i) => cell(i + 1, s, i === 0 ? reviewed : true)),
@@ -46,7 +48,7 @@ const noList = (id: string, name: string, status: 'none' | 'announced' = 'none')
     id,
     slug: id.toLowerCase(),
     name,
-    medicaidExpansion: true,
+    medicaidExpansion: 'full',
     status,
     hasList: false,
     cells: [],
@@ -118,7 +120,7 @@ describe('overview matrix', () => {
         HttpResponse.json({
           ...overview,
           states: overview.states.map((s) =>
-            s.id === 'AL' || s.id === 'GA' ? { ...s, medicaidExpansion: false } : s,
+            s.id === 'AL' || s.id === 'GA' ? { ...s, medicaidExpansion: 'none' } : s,
           ),
         }),
       ),
@@ -140,6 +142,31 @@ describe('overview matrix', () => {
     expect(within(table).getByRole('row', { name: /^Louisiana/ }).textContent).toContain(
       'No list on this site yet',
     )
+  })
+
+  it('shows a partial expansion without a list as “no list”, with its marker', async () => {
+    server.use(
+      http.get('/api/public/overview', () =>
+        HttpResponse.json({
+          ...overview,
+          states: overview.states.map((s) =>
+            s.id === 'AL' ? { ...s, medicaidExpansion: 'partial' } : s,
+          ),
+        }),
+      ),
+    )
+    await renderRoute('/compare')
+    const table = await matrix()
+
+    const al = within(table).getByRole('row', { name: /^Alabama/ })
+    expect(al.textContent).toContain('No list on this site yet')
+    expect(al.textContent).not.toContain('No Medicaid expansion')
+    expect(
+      within(al).getByRole('button', {
+        name: PARTIAL_EXPANSION_MARKER,
+        description: PARTIAL_EXPANSION_TEXT,
+      }),
+    ).toBeTruthy()
   })
 
   it('groups the categories under their federal category, with an overall column', async () => {

@@ -2,7 +2,13 @@ import { z } from 'zod'
 
 import { stateIdSchema } from './admin'
 import { compareDrillRows, type DrillRow } from './drill'
-import { type CodeSystem, codeSystemSchema, federalCategories } from './enums'
+import {
+  type CodeSystem,
+  codeSystemSchema,
+  federalCategories,
+  medicaidExpansionSchema,
+  type MedicaidExpansion,
+} from './enums'
 import { formatCount, SITE_NAME } from './public'
 import { unifiedSlugSchema } from './unified'
 
@@ -35,8 +41,8 @@ export const overlapStateSchema = z.object({
   id: stateIdSchema,
   slug: z.string().regex(/^[a-z]{2}$/),
   name: z.string(),
-  /** Has adopted Medicaid expansion (`expansion.ts`). */
-  medicaidExpansion: z.boolean(),
+  /** Full, partial (waiver) or no Medicaid expansion (`expansion.ts`). */
+  medicaidExpansion: medicaidExpansionSchema,
   /** The state's set size: rows of the category it includes. */
   codeCount: z.number().int().min(1),
 })
@@ -95,7 +101,12 @@ const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 /** States' set sizes and the exclusive intersections of their sets. */
 export function buildOverlaps(
   rows: readonly OverlapInputRow[],
-  states: readonly { id: string; slug: string; name: string; medicaidExpansion: boolean }[],
+  states: readonly {
+    id: string
+    slug: string
+    name: string
+    medicaidExpansion: MedicaidExpansion
+  }[],
 ): Pick<OverlapsResponse, 'states' | 'totalCodes' | 'intersections'> {
   const known = new Set(states.map((s) => s.id))
   const sizes = new Map<string, number>()

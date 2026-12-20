@@ -52,6 +52,18 @@ repo with the other notes about the deployment's data.
   (as defined by the Secretary)", including clauses (aa)–(ee); verbatim in
   `packages/shared/src/categories.ts` (checked 2026-11-01). "As defined by the Secretary" is
   what the CMS IFR filled in, and the part *Massachusetts v. Oz* vacated.
+  - Who it covers, §1902(xx)(9)(A)(i) (checked in the enrolled text, 2026-12-19): an
+    "applicable individual" is one "(I) who is eligible to enroll (or is enrolled) under the
+    State plan under subsection (a)(10)(A)(i)(VIII)" (the expansion group), or "(II) who—(aa) is
+    otherwise eligible to enroll (or is enrolled) under a waiver of such plan that provides
+    coverage that is equivalent to minimum essential coverage (as described in section
+    5000A(f)(1)(A) of the Internal Revenue Code of 1986 and as determined in accordance with
+    standards prescribed by the Secretary in regulations); and (bb) has attained the age of 19
+    and is under 65 years of age, is not pregnant, is not entitled to, or enrolled for, benefits
+    under part A of title XVIII, or enrolled for benefits under part B of title XVIII, and is not
+    otherwise eligible to enroll under such plan." So a state without full expansion that covers
+    some adults through such a waiver (a partial expansion) can be subject to the requirement,
+    and needs a list. The site's three-value setting (`full`, `partial`, `none`) follows this.
 - **CMS IFR**, 91 FR 33348 (2026-06-03): states must keep an auditable condition list,
   revise it regularly, and track changes.
   https://www.federalregister.gov/documents/2026/06/03/2026-11094/medicaid-program-community-engagement-requirement-for-certain-individuals

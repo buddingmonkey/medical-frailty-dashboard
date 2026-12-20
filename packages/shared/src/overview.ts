@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { federalCategoryInfo } from './categories'
-import { federalCategories, stateStatusSchema } from './enums'
+import { federalCategories, medicaidExpansionSchema, stateStatusSchema } from './enums'
 import { unifiedSlugSchema } from './unified'
 
 // Body of `GET /api/public/overview` (roadmap M5 step 4; docs/data-model.md, "Coverage
@@ -63,8 +63,8 @@ export const overviewStateSchema = z.object({
   status: stateStatusSchema,
   /** The state has a published list here. */
   hasList: z.boolean(),
-  /** Has adopted Medicaid expansion (`expansion.ts`). */
-  medicaidExpansion: z.boolean(),
+  /** Full, partial (waiver) or no Medicaid expansion (`expansion.ts`). */
+  medicaidExpansion: medicaidExpansionSchema,
   /** One per category, in `categories` order; empty when the state has no list. */
   cells: z.array(overviewCellSchema),
 })

@@ -17,10 +17,10 @@ import {
 // drill's own matching, grouped into exclusive intersections.
 
 const states = [
-  { id: 'GA', slug: 'ga', name: 'Georgia', medicaidExpansion: true },
-  { id: 'MT', slug: 'mt', name: 'Montana', medicaidExpansion: true },
-  { id: 'NE', slug: 'ne', name: 'Nebraska', medicaidExpansion: true },
-  { id: 'LA', slug: 'la', name: 'Louisiana', medicaidExpansion: true },
+  { id: 'GA', slug: 'ga', name: 'Georgia', medicaidExpansion: 'full' as const },
+  { id: 'MT', slug: 'mt', name: 'Montana', medicaidExpansion: 'full' as const },
+  { id: 'NE', slug: 'ne', name: 'Nebraska', medicaidExpansion: 'full' as const },
+  { id: 'LA', slug: 'la', name: 'Louisiana', medicaidExpansion: 'full' as const },
 ]
 
 const row = (

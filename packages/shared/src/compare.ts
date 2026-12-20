@@ -10,6 +10,7 @@ import {
   federalCategorySchema,
   type MatchKind,
   matchKindSchema,
+  medicaidExpansionSchema,
   type Qualification,
   type QualificationBasis,
   qualificationBasisSchema,
@@ -191,8 +192,8 @@ export const compareStateSchema = z.object({
   name: z.string(),
   /** Has a list on this site. */
   published: z.boolean(),
-  /** Has adopted Medicaid expansion (`expansion.ts`). */
-  medicaidExpansion: z.boolean(),
+  /** Full, partial (waiver) or no Medicaid expansion (`expansion.ts`). */
+  medicaidExpansion: medicaidExpansionSchema,
 })
 export type CompareState = z.infer<typeof compareStateSchema>
 

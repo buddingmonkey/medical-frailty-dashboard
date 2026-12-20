@@ -69,6 +69,22 @@ test('a state without Medicaid expansion and without a list is hatched grey, wit
   expect(await seriousA11yViolations(page)).toEqual([])
 })
 
+// A partial expansion (a waiver) needs a list: Wisconsin keeps the usual "no list" fill, its name
+// says the fact once, and the count line adds it to the same sentence.
+test('a state with a partial Medicaid expansion and no list is not hatched', async ({ page }) => {
+  await page.goto('/')
+  const wi = page
+    .getByRole('group', { name: MAP })
+    .getByRole('link', { name: 'Wisconsin: no list yet, partial Medicaid expansion' })
+  await expect(wi).toHaveCount(1)
+  expect(await wi.locator('path').getAttribute('fill')).toBeNull()
+  await expect(
+    page.getByText(
+      '1 state has not adopted Medicaid expansion, and 1 has a partial expansion through a waiver.',
+    ),
+  ).toBeVisible()
+})
+
 test('no serious accessibility problems in the light theme', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })
   await page.goto('/')

@@ -25,7 +25,7 @@ const state = (id: string, status: CodeDetailState['status']): CodeDetailState =
   id,
   slug: id.toLowerCase(),
   name: `State ${id}`,
-  medicaidExpansion: true,
+  medicaidExpansion: 'full',
   status,
   narrowerCount: status === 'narrower' ? 2 : 0,
   entries: [],

@@ -170,7 +170,7 @@ const tileClass =
               <RouterLink :to="`/states/${t.slug}`">{{ t.name }}</RouterLink>
               <ExpansionMarker
                 v-if="t.expansionNote && t.shade !== 'noexpansion'"
-                :medicaid-expansion="false"
+                :medicaid-expansion="t.medicaidExpansion"
                 :has-list="true"
               />
             </th>

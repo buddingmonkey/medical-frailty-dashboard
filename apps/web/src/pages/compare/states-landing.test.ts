@@ -2,6 +2,7 @@ import {
   codeSystems,
   federalCategories,
   type PublicStateDetail,
+  type MedicaidExpansion,
   type PublicStateSummary,
   qualifications,
   zeroCounts,
@@ -21,7 +22,7 @@ function summary(
   id: string,
   name: string,
   hasList: boolean,
-  medicaidExpansion = true,
+  medicaidExpansion: MedicaidExpansion = 'full',
 ): PublicStateSummary {
   return {
     id,
@@ -50,7 +51,7 @@ const items = [
   summary('GA', 'Georgia', true),
   summary('MT', 'Montana', true),
   // Without Medicaid expansion, with its own list: the pickers say so in the option.
-  summary('NE', 'Nebraska', true, false),
+  summary('NE', 'Nebraska', true, 'none'),
 ]
 
 const georgia: PublicStateDetail = {
@@ -65,7 +66,7 @@ const georgia: PublicStateDetail = {
       id: 'NE',
       slug: 'ne',
       name: 'Nebraska',
-      medicaidExpansion: true,
+      medicaidExpansion: 'full',
       jaccard: 0.6,
       shared: 6,
       onlyThis: 2,
@@ -75,7 +76,7 @@ const georgia: PublicStateDetail = {
       id: 'MT',
       slug: 'mt',
       name: 'Montana',
-      medicaidExpansion: true,
+      medicaidExpansion: 'full',
       jaccard: 0.1,
       shared: 1,
       onlyThis: 7,

@@ -19,7 +19,7 @@ const version = (id: number, versionNo: number, status: string) => ({
 
 function fakeApi() {
   const rollbacks: unknown[] = []
-  let expansion = true
+  let expansion = 'full'
   let items = [version(9, 3, 'draft'), version(8, 2, 'published'), version(5, 1, 'superseded')]
   server.use(
     http.get('/api/admin/whoami', () => HttpResponse.json({ email: 'admin@example.org' })),
@@ -32,7 +32,7 @@ function fakeApi() {
       HttpResponse.json({ stateId: 'MT', medicaidExpansion: expansion }),
     ),
     http.put('/api/admin/states/MT/medicaid-expansion', async ({ request }) => {
-      const body = (await request.json()) as { medicaidExpansion: boolean }
+      const body = (await request.json()) as { medicaidExpansion: string }
       rollbacks.push({ expansion: body.medicaidExpansion })
       expansion = body.medicaidExpansion
       return HttpResponse.json({ stateId: 'MT', medicaidExpansion: expansion })
@@ -76,27 +76,35 @@ describe('/admin/versions', () => {
     expect(screen.getByRole('link', { name: 'Versions' }).getAttribute('aria-current')).toBe('page')
   })
 
-  it('sets whether the state has adopted Medicaid expansion, after Save', async () => {
+  it('sets the state’s Medicaid expansion, full, partial or none, after Save', async () => {
     const sent = fakeApi()
     const user = userEvent.setup()
     await renderRoute('/admin/versions')
     await screen.findByRole('option', { name: 'Montana' })
     await user.selectOptions(screen.getByLabelText('State'), 'MT')
 
-    const box = await screen.findByRole('checkbox', {
-      name: 'Montana has adopted Medicaid expansion',
-    })
-    expect((box as HTMLInputElement).checked).toBe(true)
+    const group = await screen.findByRole('radiogroup', { name: 'Montana: Medicaid expansion' })
+    const radio = (name: string) => within(group).getByRole<HTMLInputElement>('radio', { name })
+    expect(radio('Full expansion').checked).toBe(true)
+    expect(radio('Partial expansion (waiver)').checked).toBe(false)
+    expect(radio('No expansion').checked).toBe(false)
     expect(screen.getByRole('button', { name: 'About Medicaid expansion' })).toBeTruthy()
     const save = screen.getByRole('button', { name: 'Save Medicaid expansion' })
     expect((save as HTMLButtonElement).disabled).toBe(true)
 
-    await user.click(box)
+    await user.click(radio('Partial expansion (waiver)'))
+    expect((save as HTMLButtonElement).disabled).toBe(false)
+    await user.click(save)
+    expect(
+      await screen.findByText('Saved: Montana has a partial Medicaid expansion through a waiver.'),
+    ).toBeTruthy()
+
+    await user.click(radio('No expansion'))
     await user.click(save)
     expect(
       await screen.findByText('Saved: Montana has not adopted Medicaid expansion.'),
     ).toBeTruthy()
-    expect(sent).toEqual([{ expansion: false }])
+    expect(sent).toEqual([{ expansion: 'partial' }, { expansion: 'none' }])
   })
 
   it('updates coverage itself when the rollback found the database busy', async () => {

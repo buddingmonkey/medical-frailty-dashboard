@@ -37,8 +37,8 @@ export function usePublicState(slug: MaybeRefOrGetter<string>) {
 
 /**
  * The accessible name of a state on the map: name, status and entry count, and whether it has
- * not adopted Medicaid expansion (in words, not only the hatch: WCAG 1.4.1). Said once: a state
- * without expansion and without a list reads "Texas: No Medicaid expansion".
+ * not adopted Medicaid expansion or has a partial one (in words, not only the hatch: WCAG 1.4.1).
+ * Said once: a state without expansion and without a list reads "Texas: No Medicaid expansion".
  */
 export function stateLinkLabel(
   state: Pick<PublicStateSummary, 'name' | 'status' | 'published' | 'medicaidExpansion'>,
@@ -48,6 +48,7 @@ export function stateLinkLabel(
   const parts = [
     state.published ? `${status}, ${formatCount(state.published.totalEntries)} entries` : status,
   ]
-  if (!state.medicaidExpansion) parts.push('has not adopted Medicaid expansion')
+  if (state.medicaidExpansion === 'none') parts.push('has not adopted Medicaid expansion')
+  if (state.medicaidExpansion === 'partial') parts.push('partial Medicaid expansion')
   return `${state.name}: ${parts.join(', ')}`
 }

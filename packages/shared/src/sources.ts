@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { stateIdSchema } from './admin'
-import { stateStatuses, versionStatuses } from './enums'
+import { medicaidExpansionSchema, stateStatuses, versionStatuses } from './enums'
 
 // Source documents: the state's original files, stored unchanged in R2 as evidence
 // (docs/ingestion.md, step 2; docs/security.md, "Upload safety").
@@ -146,7 +146,9 @@ export const stateListResponseSchema = z.object({
 export type StateListResponse = z.infer<typeof stateListResponseSchema>
 
 /** Body of `PUT /api/admin/states/:stateId/medicaid-expansion`. */
-export const medicaidExpansionRequestSchema = z.strictObject({ medicaidExpansion: z.boolean() })
+export const medicaidExpansionRequestSchema = z.strictObject({
+  medicaidExpansion: medicaidExpansionSchema,
+})
 
 /**
  * Body of `GET` and answer of `PUT /api/admin/states/:stateId/medicaid-expansion`: the stored
@@ -154,5 +156,5 @@ export const medicaidExpansionRequestSchema = z.strictObject({ medicaidExpansion
  */
 export const medicaidExpansionResponseSchema = z.object({
   stateId: z.string(),
-  medicaidExpansion: z.boolean(),
+  medicaidExpansion: medicaidExpansionSchema,
 })

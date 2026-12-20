@@ -42,9 +42,9 @@ const entry = (
 })
 
 const states = [
-  { id: 'GA', slug: 'ga', name: 'Georgia', published: true, medicaidExpansion: true },
-  { id: 'MT', slug: 'mt', name: 'Montana', published: true, medicaidExpansion: true },
-  { id: 'NE', slug: 'ne', name: 'Nebraska', published: false, medicaidExpansion: true },
+  { id: 'GA', slug: 'ga', name: 'Georgia', published: true, medicaidExpansion: 'full' as const },
+  { id: 'MT', slug: 'mt', name: 'Montana', published: true, medicaidExpansion: 'full' as const },
+  { id: 'NE', slug: 'ne', name: 'Nebraska', published: false, medicaidExpansion: 'full' as const },
 ]
 
 function input(entries: CompareEntry[], patch: Partial<CompareInput> = {}): CompareInput {

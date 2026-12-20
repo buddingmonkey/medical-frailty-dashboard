@@ -5,6 +5,8 @@ import {
   NO_EXPANSION_OWN_PROGRAM_TEXT,
   NO_EXPANSION_TEXT,
   OVERVIEW_DESCRIPTION,
+  OVERVIEW_NO_LIST,
+  PARTIAL_EXPANSION_TEXT,
   STATUTE_URL,
   pageTitles,
   stateCategoriesIntro,
@@ -192,7 +194,7 @@ describe('GET /states/:slug (server-rendered)', () => {
   })
 
   it('says when a state without Medicaid expansion needs no list, or has its own', async () => {
-    await db.update(states).set({ medicaidExpansion: false })
+    await db.update(states).set({ medicaidExpansion: 'none' })
 
     const ne = appHtml(await (await get('/states/ne')).text())
     expect(ne).toContain(
@@ -205,6 +207,21 @@ describe('GET /states/:slug (server-rendered)', () => {
     expect(ga).toContain(
       'Georgia has not adopted Medicaid expansion. This list is from the state’s own program.',
     )
+  })
+
+  it('says a partial expansion once, and still needs a list', async () => {
+    await db.update(states).set({ medicaidExpansion: 'partial' })
+    const sentence =
+      'covers some adults through a Medicaid waiver instead of full expansion. The work ' +
+      'requirement can apply to waiver coverage.'
+
+    const ne = appHtml(await (await get('/states/ne')).text())
+    expect(ne.split(`Nebraska ${sentence}`)).toHaveLength(2)
+    expect(ne).toContain('knows of no published')
+
+    const ga = appHtml(await (await get('/states/ga')).text())
+    expect(ga.split(`Georgia ${sentence}`)).toHaveLength(2)
+    expect(ga).not.toContain(NO_EXPANSION_OWN_PROGRAM_TEXT)
   })
 
   it('redirects upper case to the lowercase address', async () => {
@@ -266,7 +283,7 @@ describe('GET / (server-rendered)', () => {
   })
 
   it('says which states have not adopted expansion, once per row, not as still to publish', async () => {
-    await db.update(states).set({ medicaidExpansion: false }).where(eq(states.id, 'NE'))
+    await db.update(states).set({ medicaidExpansion: 'none' }).where(eq(states.id, 'NE'))
 
     const app = appHtml(await (await get('/')).text())
     expect(app).toContain(
@@ -277,6 +294,24 @@ describe('GET / (server-rendered)', () => {
       /<a href="\/states\/ne">Nebraska<\/a><\/th>\s*<td>No Medicaid expansion<\/td>/,
     )
     expect(app).not.toContain(NO_EXPANSION_TEXT)
+  })
+
+  it('counts partial expansions in the same sentence, as states that need a list', async () => {
+    await db.update(states).set({ medicaidExpansion: 'none' }).where(eq(states.id, 'MT'))
+    await db.update(states).set({ medicaidExpansion: 'partial' }).where(eq(states.id, 'NE'))
+
+    const app = appHtml(await (await get('/')).text())
+    expect(app).toContain(
+      '1 of the 50 states and DC have a list on this site. 1 state has not adopted Medicaid ' +
+        'expansion, and 1 has a partial expansion through a waiver.',
+    )
+    expect(app).toMatch(
+      new RegExp(
+        `<a href="/states/ne">Nebraska</a></th>\\s*<td>No list yet<br />${PARTIAL_EXPANSION_TEXT}</td>`,
+      ),
+    )
+    const all = appHtml(await (await get('/states')).text())
+    expect(all).toContain('1 has a partial expansion through a waiver.')
   })
 
   // The tile map moved to the Map tab (project lead, 2026-11-03); Home links to it.
@@ -599,7 +634,7 @@ describe('GET /compare (server-rendered overview, indexed)', () => {
   })
 
   it('says in words which states have not adopted Medicaid expansion, on the matrix and map', async () => {
-    await db.update(states).set({ medicaidExpansion: false })
+    await db.update(states).set({ medicaidExpansion: 'none' })
 
     const matrix = appHtml(await (await get('/compare')).text())
     // Without a list, the row's cell says it once; with one, a note beside the name.
@@ -613,6 +648,21 @@ describe('GET /compare (server-rendered overview, indexed)', () => {
     expect(map).toMatch(
       /<a href="\/states\/la">Louisiana<\/a><\/th>\s*<td>\s*No Medicaid expansion\s*<\/td>/,
     )
+  })
+
+  it('shows a partial expansion as a state without a list yet, with its note', async () => {
+    await db.update(states).set({ medicaidExpansion: 'partial' })
+
+    const matrix = appHtml(await (await get('/compare')).text())
+    expect(matrix).toMatch(
+      new RegExp(
+        `<a href="/states/ne">Nebraska</a> <small>${PARTIAL_EXPANSION_TEXT}</small></th>\\s*<td colspan="\\d+">\\s*${OVERVIEW_NO_LIST}\\s*</td>`,
+      ),
+    )
+    expect(matrix).not.toContain('No Medicaid expansion')
+    const map = appHtml(await (await get('/compare/map')).text())
+    expect(map).not.toContain('No Medicaid expansion')
+    expect(map).toContain(`Nebraska</a> <small>${PARTIAL_EXPANSION_TEXT}</small>`)
   })
 
   it('renders the whole matrix as a real table: federal groups, categories, numbers in words', async () => {

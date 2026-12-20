@@ -278,9 +278,28 @@ in the marker's tooltip.
 - Under a search result: "Georgia has not adopted Medicaid expansion; its list is from the state’s
   own program." (or the plural, "their lists are from the states’ own programs").
 
+**Partial expansion (added 2026-12-19, provisional).** §1902(xx)(9)(A)(i)(II) also covers adults
+19–64 enrolled "under a waiver of such plan that provides coverage that is equivalent to minimum
+essential coverage" (quoted in `docs/MedicalFrailtyCode-design-wiki.md`, "Federal law and court
+rulings"). The project lead decided that admins can mark a state "Partial expansion (waiver)". Such
+a state is treated as one that needs a list: normal map colours, "No list yet" without one, and
+counted among the states still to publish. The wording:
+
+- Marker beside a state's name, with or without a list: "Partial Medicaid expansion".
+- Its tooltip, and the note on the map's card and the state page (with the state's name first):
+  "Covers some adults through a Medicaid waiver instead of full expansion. The work requirement
+  can apply to waiver coverage."
+- The map's name for such a state: "Wisconsin: no list yet, partial Medicaid expansion".
+- State pickers: "Wisconsin (partial Medicaid expansion)".
+- Home page and All states, after the count of lists: "8 states have not adopted Medicaid
+  expansion, and 2 have a partial expansion through a waiver." (only when any are partial; with
+  no `none` state, "2 states have a partial Medicaid expansion through a waiver.").
+
 **Question:** Is it right to say such a state "does not need to exempt medically frail members"
 and "does not need" a list? Is "the state’s own program" a fair description of a list a state
-without expansion publishes?
+without expansion publishes? Does a waiver that covers some adults (not all of the expansion
+group) meet "equivalent to minimum essential coverage", and is "The work requirement can apply
+to waiver coverage" a fair summary?
 
 ---
 

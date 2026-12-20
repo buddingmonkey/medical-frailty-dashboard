@@ -26,10 +26,12 @@ const shown = computed(() =>
 const notListed = computed(() =>
   props.detail.states.filter((s) => s.hasList && s.cell.status === 'not_listed'),
 )
-const noList = computed(() => props.detail.states.filter((s) => !s.hasList && s.medicaidExpansion))
+const noList = computed(() =>
+  props.detail.states.filter((s) => !s.hasList && s.medicaidExpansion !== 'none'),
+)
 /** Without Medicaid expansion and without a list: not "no list yet" (`expansion.ts`). */
 const notNeeded = computed(() =>
-  props.detail.states.filter((s) => !s.hasList && !s.medicaidExpansion),
+  props.detail.states.filter((s) => !s.hasList && s.medicaidExpansion === 'none'),
 )
 
 const heading = useTemplateRef<HTMLHeadingElement>('heading')

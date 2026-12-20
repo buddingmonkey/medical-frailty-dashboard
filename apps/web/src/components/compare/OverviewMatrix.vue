@@ -160,9 +160,9 @@ const shade: Record<CoverageBand, string> = {
           >
             <RouterLink :to="`/states/${s.slug}`">{{ s.name }}</RouterLink>
             <ExpansionMarker
-              v-if="s.hasList"
+              v-if="s.hasList || s.medicaidExpansion !== 'none'"
               :medicaid-expansion="s.medicaidExpansion"
-              :has-list="true"
+              :has-list="s.hasList"
             />
           </th>
           <td
@@ -170,7 +170,7 @@ const shade: Record<CoverageBand, string> = {
             :colspan="data.categories.length + 1"
             class="border-b border-border bg-cover-nolist px-3 py-1 text-muted-foreground"
           >
-            {{ s.medicaidExpansion ? OVERVIEW_NO_LIST : NO_EXPANSION_MARKER }}
+            {{ s.medicaidExpansion === 'none' ? NO_EXPANSION_MARKER : OVERVIEW_NO_LIST }}
           </td>
           <template v-else>
             <td

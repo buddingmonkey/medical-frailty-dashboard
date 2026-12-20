@@ -103,14 +103,17 @@ describe('RESET_SQL', () => {
 })
 
 describe('expansionSql', () => {
-  it('sets every state to expansion, then the listed test states to none', () => {
-    expect(expansionSql(['TX', 'AL'])).toBe(
-      "UPDATE states SET medicaid_expansion = CASE WHEN id IN ('AL', 'TX') THEN 0 ELSE 1 END;",
+  it('sets every state to full expansion, then the listed test states to none or partial', () => {
+    expect(expansionSql(['TX', 'AL'], ['WI'])).toBe(
+      "UPDATE states SET medicaid_expansion = CASE WHEN id IN ('AL', 'TX') THEN 'none' " +
+        "WHEN id IN ('WI') THEN 'partial' ELSE 'full' END;",
     )
   })
 
-  it('refuses an id that is not a postal code', () => {
-    expect(() => expansionSql(["T'"])).toThrow(/state id/)
+  it('refuses an id that is not a postal code, or one in both lists', () => {
+    expect(() => expansionSql(["T'"], [])).toThrow(/state id/)
+    expect(() => expansionSql([], ["T'"])).toThrow(/state id/)
+    expect(() => expansionSql(['TX'], ['TX'])).toThrow(/both/)
   })
 })
 

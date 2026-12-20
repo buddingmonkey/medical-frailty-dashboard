@@ -1,6 +1,17 @@
-import { aboutPage, compareTabs, SITE_NAME } from '@mfcd/shared'
+import {
+  aboutPage,
+  compareTabs,
+  NO_EXPANSION_OWN_PROGRAM_TEXT,
+  PARTIAL_EXPANSION_TEXT,
+  SITE_NAME,
+} from '@mfcd/shared'
+import { env } from 'cloudflare:workers'
+import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 
+import { createDb } from '../db/client'
+import { bumpDataVersion } from '../db/meta'
+import { states } from '../db/schema'
 import { call } from '../test/access-fixtures'
 import { seedStatesCompare } from '../test/overview-fixtures'
 
@@ -83,6 +94,19 @@ describe('GET /llms.txt', () => {
     expect(found).not.toContain(`${ORIGIN}/states/la/codes.csv`)
     expect(found.every((url) => url.startsWith(`${ORIGIN}/`))).toBe(true)
     expect(new Set(found).size).toBe(found.length)
+  })
+
+  it('adds the expansion note to a listed state without full expansion', async () => {
+    const db = createDb(env.DB)
+    await db.update(states).set({ medicaidExpansion: 'partial' }).where(eq(states.id, 'GA'))
+    await db.update(states).set({ medicaidExpansion: 'none' }).where(eq(states.id, 'NE'))
+    await bumpDataVersion(db) // as the admin route does: the cached text moves with it
+    const lines = (await (await get('/llms.txt')).text()).split('\n')
+    const line = (name: string) => lines.find((l) => l.startsWith(`- [${name}](`)) ?? ''
+
+    expect(line('Georgia')).toMatch(new RegExp(` entries\\. ${PARTIAL_EXPANSION_TEXT}$`))
+    expect(line('Nebraska')).toContain(` entries. ${NO_EXPANSION_OWN_PROGRAM_TEXT}`)
+    expect(line('Montana')).toMatch(/ entries$/)
   })
 
   it('links only addresses that resolve', async () => {

@@ -43,7 +43,7 @@ const statesList: PublicStatesResponse = {
       name: 'Alabama',
       fips: '01',
       status: 'none',
-      medicaidExpansion: true,
+      medicaidExpansion: 'full',
       published: null,
     },
     {
@@ -51,7 +51,7 @@ const statesList: PublicStatesResponse = {
       slug: 'ga',
       name: 'Georgia',
       fips: '13',
-      medicaidExpansion: true,
+      medicaidExpansion: 'full',
       status: 'published',
       published: published(6046),
     },
@@ -60,7 +60,7 @@ const statesList: PublicStatesResponse = {
       slug: 'mt',
       name: 'Montana',
       fips: '30',
-      medicaidExpansion: true,
+      medicaidExpansion: 'full',
       status: 'published',
       published: published(309),
     },
@@ -126,8 +126,8 @@ const cell = (
 const comparison: CompareResponse = {
   dataVersion: 3,
   states: [
-    { id: 'GA', slug: 'ga', name: 'Georgia', medicaidExpansion: true, published: true },
-    { id: 'MT', slug: 'mt', name: 'Montana', medicaidExpansion: true, published: true },
+    { id: 'GA', slug: 'ga', name: 'Georgia', medicaidExpansion: 'full', published: true },
+    { id: 'MT', slug: 'mt', name: 'Montana', medicaidExpansion: 'full', published: true },
   ],
   totalRows: 230,
   page: 1,
@@ -225,7 +225,7 @@ describe('compare page', () => {
         HttpResponse.json({
           ...statesList,
           items: statesList.items.map((s) =>
-            s.id === 'GA' ? { ...s, medicaidExpansion: false } : s,
+            s.id === 'GA' ? { ...s, medicaidExpansion: 'none' } : s,
           ),
         }),
       ),

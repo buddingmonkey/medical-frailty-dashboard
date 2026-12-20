@@ -127,9 +127,10 @@ VALUES (9001, 'test-breathing-support', 'Test breathing support', 'Synthetic gro
 INSERT INTO condition_members (group_id, code_system, match_kind, code_norm)
 VALUES (9001, 'hcpcs', 'exact', 'E0465'), (9001, 'icd10cm', 'exact', 'Z9911');
 
--- Wyoming has not adopted Medicaid expansion and has no list: the maps hatch it grey (an admin
--- setting, migration 0022; the code holds no list of such states).
-UPDATE states SET medicaid_expansion = CASE WHEN id = 'WY' THEN 0 ELSE 1 END;
+-- Wyoming has not adopted Medicaid expansion and has no list: the maps hatch it grey. Wisconsin
+-- has a partial expansion (a waiver) and no list: it needs one, so it is not hatched (an admin
+-- setting, migrations 0022 and 0023; the code holds no list of such states).
+UPDATE states SET medicaid_expansion = CASE WHEN id = 'WY' THEN 'none' WHEN id = 'WI' THEN 'partial' ELSE 'full' END;
 
 -- A new data_version each run, so pages cached by an earlier run (miniflare keeps its cache in
 -- the persist folder) are never served.

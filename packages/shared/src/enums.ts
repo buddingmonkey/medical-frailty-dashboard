@@ -71,6 +71,14 @@ export const stateStatuses = ['none', 'announced', 'published'] as const
 export const stateStatusSchema = z.enum(stateStatuses)
 export type StateStatus = z.infer<typeof stateStatusSchema>
 
+/**
+ * A state's Medicaid expansion (`expansion.ts`): `full` expansion; `partial`, some adults covered
+ * through a waiver instead (SSA §1902(xx)(9)(A)(i)(II) can apply to them); `none`.
+ */
+export const medicaidExpansions = ['full', 'partial', 'none'] as const
+export const medicaidExpansionSchema = z.enum(medicaidExpansions)
+export type MedicaidExpansion = z.infer<typeof medicaidExpansionSchema>
+
 export const versionStatuses = ['draft', 'published', 'superseded', 'discarded'] as const
 export const versionStatusSchema = z.enum(versionStatuses)
 export type VersionStatus = z.infer<typeof versionStatusSchema>

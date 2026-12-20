@@ -2,7 +2,12 @@ import { z } from 'zod'
 
 import { stateIdSchema } from './admin'
 import { drillCellSchema, type DrillCell } from './drill'
-import { codeSystemSchema, matchKindSchema, type Qualification } from './enums'
+import {
+  codeSystemSchema,
+  matchKindSchema,
+  medicaidExpansionSchema,
+  type Qualification,
+} from './enums'
 import { formatCount, pageTitles } from './public'
 
 // Compare 2–4 states (roadmap M5 step 7; docs/data-model.md, "Compare states"). The page is
@@ -122,8 +127,8 @@ export const statesCompareStateSchema = z.object({
   slug: z.string().regex(/^[a-z]{2}$/),
   name: z.string(),
   hasList: z.boolean(),
-  /** Has adopted Medicaid expansion (`expansion.ts`). */
-  medicaidExpansion: z.boolean(),
+  /** Full, partial (waiver) or no Medicaid expansion (`expansion.ts`). */
+  medicaidExpansion: medicaidExpansionSchema,
 })
 export type StatesCompareState = z.infer<typeof statesCompareStateSchema>
 
