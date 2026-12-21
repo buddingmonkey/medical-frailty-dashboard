@@ -18,7 +18,7 @@
     "@mfcd/shared": "workspace:*",
     "@tanstack/vue-query": "5.108.7",
     "@ui-sdk/core": "0.1.0-beta.24",
-    "@ui-sdk/vue": "0.1.0-beta.24",
+    "@ui-sdk/vue": "0.1.0-beta.26",
     "pdfjs-dist": "6.5.438",
     "read-excel-file": "9.3.25",
     "vue": "3.5.47",
