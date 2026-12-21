@@ -17,7 +17,7 @@
     "@mfcd/shared": "workspace:*",
     "drizzle-orm": "0.45.4",
     "fflate": "0.8.4",
-    "hono": "4.13.24",
+    "hono": "5.0.2",
     "jose": "6.3.1"
   },
   "devDependencies": {
