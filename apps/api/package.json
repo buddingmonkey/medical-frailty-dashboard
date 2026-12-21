@@ -13,7 +13,7 @@
     "db:migrate:local": "wrangler d1 migrations apply DB --local"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "1.20.0",
+    "@anthropic-ai/sdk": "1.22.0",
     "@mfcd/shared": "workspace:*",
     "drizzle-orm": "0.45.4",
     "fflate": "0.8.4",
@@ -21,9 +21,9 @@
     "jose": "6.3.1"
   },
   "devDependencies": {
-    "@cloudflare/vitest-plugin": "1.11.3",
+    "@cloudflare/vitest-plugin": "1.13.0",
     "drizzle-kit": "0.31.11",
     "vitest": "5.1.2",
-    "wrangler": "4.173.1"
+    "wrangler": "4.176.0"
   }
 }
